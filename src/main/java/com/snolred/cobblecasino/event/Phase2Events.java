@@ -103,10 +103,9 @@ public final class Phase2Events {
         double yaw = Math.toRadians(p.getYRot());
         boolean crit = p.fallDistance > 0.0F && !p.onGround() && !p.isInWater();
         double power = crit ? 2.6 : 1.0;
-        v.knockback(power, Math.sin(yaw), -Math.cos(yaw));
+        v.push(-Math.sin(yaw) * power * 0.5, crit ? 0.45 : 0.1, Math.cos(yaw) * power * 0.5);
+        if (v instanceof ServerPlayer vp) vp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(vp));
         if (crit) {
-            v.setDeltaMovement(v.getDeltaMovement().add(0, 0.45, 0));
-            v.hurtMarked = true;
             p.level().playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.2F, 1.5F);
             p.level().playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5F, 1.8F);
             if (p instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.literal("⚾ 홈런!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));

@@ -83,7 +83,7 @@ public class WarAxeItem extends Item {
                     if (victim.isBlocking()) victim.stopUsingItem();
                 }
                 t.hurtServer(lv, thrower != null ? lv.damageSources().playerAttack(thrower) : lv.damageSources().generic(), 8.0F);
-                lv.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.TRIDENT_HIT.value(), SoundSource.PLAYERS, 1.0F, 0.9F);
+                lv.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.0F, 0.9F);
                 ie.setDeltaMovement(ie.getDeltaMovement().scale(-0.1));
                 it.remove();
                 break;

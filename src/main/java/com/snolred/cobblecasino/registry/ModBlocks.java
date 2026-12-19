@@ -91,7 +91,7 @@ public final class ModBlocks {
             p -> new com.snolred.cobblecasino.block.VipCurtainBlock(p, 7), () -> curtain());
 
     private static BlockBehaviour.Properties curtain() {
-        return BlockBehaviour.Properties.ofFullCopy(Blocks.RED_WOOL).strength(2.0F, 3_600_000.0F).noOcclusion()
+        return BlockBehaviour.Properties.of().sound(net.minecraft.world.level.block.SoundType.WOOL).strength(2.0F, 3_600_000.0F).noOcclusion()
                 .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false);
     }
 

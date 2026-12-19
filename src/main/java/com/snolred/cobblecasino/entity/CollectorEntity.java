@@ -115,7 +115,8 @@ public class CollectorEntity extends Vindicator {
             // 너무 멀어지면 가까이 따라붙는다 (끝까지 쫓아옴)
             if (dist > 40 * 40 && this.random.nextInt(3) == 0) {
                 Vec3 to = p.position().add((this.random.nextDouble() - 0.5) * 16, 0, (this.random.nextDouble() - 0.5) * 16);
-                this.randomTeleport(to.x, p.getY(), to.z, true);
+                this.teleportTo(to.x, p.getY(), to.z);
+                this.getNavigation().stop();
             }
             if (!p.isCreative()) super.setTarget(p);
         }

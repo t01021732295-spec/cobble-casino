@@ -30,7 +30,12 @@ public class DealerEntity extends WanderingTrader {
         super(type, level);
         this.setDespawnDelay(0);
         this.setPersistenceRequired();
-        this.setInvulnerable(true);
+    }
+
+    /** 딜러는 다치지 않는다 (/kill 만 통함) */
+    @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL) && super.hurtServer(level, source, amount);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
