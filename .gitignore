@@ -40,3 +40,4 @@ repo/
 !**/src/**/repo/
 rel/
 __pycache__/
+javac.*.args
