@@ -58,4 +58,47 @@ public final class RouletteGame {
         if (n == 0) return "초록 0";
         return n + " " + (isRed(n) ? "빨강" : "검정") + " · " + (n % 2 == 1 ? "홀수" : "짝수");
     }
+
+    /** 여럿이 같이 거는 판 규칙 */
+    public static final TableRound.Rules RULES = new TableRound.Rules() {
+        private final int[][] all = make();
+
+        private static int[][] make() {
+            int[][] o = new int[37][];
+            for (int i = 0; i < 37; i++) o[i] = new int[]{i};
+            return o;
+        }
+
+        public String game() {
+            return "룰렛";
+        }
+
+        public boolean validKey(String key) {
+            return RouletteGame.validKey(key);
+        }
+
+        public long[] units() {
+            return UNITS;
+        }
+
+        public int[] roll(net.minecraft.util.RandomSource rnd) {
+            return new int[]{rnd.nextInt(37)};
+        }
+
+        public int mult(String key, int[] r) {
+            return RouletteGame.mult(key, r[0]);
+        }
+
+        public String label(String key) {
+            return RouletteGame.label(key);
+        }
+
+        public String describe(int[] r) {
+            return RouletteGame.describe(r[0]);
+        }
+
+        public int[][] outcomes() {
+            return all;
+        }
+    };
 }

@@ -104,6 +104,27 @@ jobs:
             run "execute as @e[type=minecraft:item] run data get entity @s Item"
             run "execute if block 14 120 0 minecraft:air run say ROULETTE_BREAK_OK"
             run "kill @e[type=minecraft:item]"
+            run "setblock 1 120 6 cobblecasino:card_table[facing=north,extra=false]"
+            run "setblock 0 120 6 cobblecasino:card_table[facing=north,extra=true]"
+            run "setblock 4 120 6 cobblecasino:dice_table[facing=north,extra=false]"
+            run "setblock 3 120 6 cobblecasino:dice_table[facing=north,extra=true]"
+            run "setblock 6 120 6 cobblecasino:coin_duel[facing=north]"
+            run "setblock 7 120 6 cobblecasino:loan_shark_desk[facing=north]"
+            run "setblock 8 120 6 cobblecasino:black_market[facing=north]"
+            run "setblock 8 120 5 cobblecasino:vip_curtain"
+            run "setblock 7 120 5 cobblecasino:vvip_curtain"
+            for p in 0 1 2 3 4 5 6 7 8; do run "setblock $((0 - p % 3)) $((120 + p / 3)) 8 cobblecasino:vault_door[facing=north,part=$p]"; done
+            run "execute if block 0 120 6 cobblecasino:card_table if block 3 120 6 cobblecasino:dice_table if block 6 120 6 cobblecasino:coin_duel if block -2 122 8 cobblecasino:vault_door if block 8 120 6 cobblecasino:black_market if block 7 120 5 cobblecasino:vvip_curtain run say GAMES2_OK"
+            run "execute summon cobblecasino:dealer run say DEALER_SPAWN_OK"
+            run "execute summon cobblecasino:collector run say COLLECTOR_SPAWN_OK"
+            run "kill @e[type=minecraft:item]"
+            run "setblock -1 121 8 minecraft:air destroy"
+            sleep 1
+            run "execute if block 0 120 8 minecraft:air if block -2 122 8 minecraft:air run say VAULT_BIG_OK"
+            echo "say TEST vault door break middle"; sleep 1
+            run "execute as @e[type=minecraft:item] run data get entity @s Item"
+            run "kill @e[type=minecraft:item]"
+            run "duel accept"
             run "casino rtp"
             sleep 3
             run "casino economy"
@@ -119,6 +140,9 @@ jobs:
           grep -q 'Done (' server.log
           grep -q 'BLOCKS_OK' server.log
           grep -q 'GAMES_OK' server.log
+          grep -q 'GAMES2_OK' server.log
+          grep -q 'VAULT_BIG_OK' server.log
+          grep -q 'POKER_EVAL_OK' server.log
 
       - name: Client visual test
         id: client
@@ -211,6 +235,61 @@ jobs:
             click 646 232
             shot prize-ltd
             xdotool key Escape; sleep 1.5
+            cmd "/casino uitest dice"
+            click 706 246
+            click 706 246
+            click 850 522
+            snap dice-rolling
+            sleep 3
+            shot dice-result
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest blackjack"
+            shot blackjack-bet
+            click 390 536
+            click 826 536
+            shot blackjack-deal
+            click 566 536
+            sleep 1
+            shot blackjack-result
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest poker"
+            click 400 566
+            shot poker
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest coin"
+            shot coin
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest vaultdoor"
+            click 640 488
+            shot vaultdoor
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest shark"
+            click 518 402
+            xdotool type --delay 60 "1000"; sleep 0.5
+            click 686 402
+            shot shark
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest arms"
+            click 822 232
+            shot arms
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest house"
+            shot house
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest bank"
+            click 744 158
+            shot bank-loan
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest vip"
+            cmd "/casino uitest bank"
+            click 792 314
+            shot bank-vip
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest collector"
+            cmd "/tp @s ~ ~ ~ -90 5"
+            sleep 3
+            shot collector
+            cmd "/kill @e[type=cobblecasino:collector]"
             cmd "/casino log 8"
             shot log
             cmd "/give @s cobblecasino:gold_chip 3"
@@ -248,6 +327,24 @@ jobs:
             xdotool key F1 || true
             shot games-top
             xdotool key F1 || true
+            cmd "/fill -8 120 3 8 124 4 minecraft:air"
+            cmd "/setblock -5 120 4 cobblecasino:card_table[facing=south]"
+            cmd "/setblock -4 120 4 cobblecasino:card_table[facing=south,extra=true]"
+            cmd "/setblock -2 120 4 cobblecasino:dice_table[facing=south]"
+            cmd "/setblock -1 120 4 cobblecasino:dice_table[facing=south,extra=true]"
+            cmd "/setblock 1 120 4 cobblecasino:coin_duel[facing=south]"
+            cmd "/setblock 2 120 4 cobblecasino:loan_shark_desk[facing=south]"
+            cmd "/setblock 3 120 4 cobblecasino:black_market[facing=south]"
+            cmd "/setblock 4 120 4 cobblecasino:vip_curtain"
+            cmd "/setblock 4 121 4 cobblecasino:vvip_curtain"
+            for p in 0 1 2 3 4 5 6 7 8; do cmd "/setblock $((6 + p % 3)) $((120 + p / 3)) 4 cobblecasino:vault_door[facing=south,part=$p]"; done
+            cmd "/summon cobblecasino:dealer -4.5 120 3.5"
+            cmd "/give @s cobblecasino:pistol"
+            cmd "/give @s cobblecasino:war_axe"
+            cmd "/give @s cobblecasino:nailed_bat"
+            cmd "/tp @s 0.5 121 10.5 180 15"
+            sleep 4
+            shot games2
             cmd "/item replace entity @s armor.chest with cobblecasino:neon_jacket"
             cmd "/item replace entity @s armor.head with cobblecasino:gold_party_hat"
             cmd "/tp @s 0.5 120 8.5 0 0"

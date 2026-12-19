@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/vault_door_front_8",
+    "side": "cobblecasino:block/vault_door_side",
+    "top": "cobblecasino:block/vault_door_side",
+    "particle": "cobblecasino:block/vault_door_side"
+  }
+}

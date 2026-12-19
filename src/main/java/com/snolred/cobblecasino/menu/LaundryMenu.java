@@ -72,7 +72,7 @@ public class LaundryMenu extends CasinoMenu {
     }
 
     private double fee() {
-        return CasinoConfig.LAUNDRY_FEE.get();
+        return player != null ? com.snolred.cobblecasino.game.Perks.laundryFee(player) : CasinoConfig.LAUNDRY_FEE.get();
     }
 
     @Override
@@ -90,7 +90,7 @@ public class LaundryMenu extends CasinoMenu {
             tray.setChanged();
             long payout = (long) Math.floor(dirty * (1.0 - fee()));
             long cut = dirty - payout;
-            long ready = now + CasinoConfig.LAUNDRY_TICKS.get();
+            long ready = now + com.snolred.cobblecasino.game.Perks.laundryTicks(sp);
             if (l == null) {
                 d.laundry.put(sp.getUUID(), new BankData.Laundry(dirty, payout, ready));
             } else {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GWG",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "W": "minecraft:green_wool",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:coin_duel",
+    "count": 1
+  }
+}

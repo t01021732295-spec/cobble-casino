@@ -95,6 +95,32 @@ public final class ModItems {
             p -> new net.minecraft.world.item.Item(p.humanoidArmor(COSMETIC, net.minecraft.world.item.equipment.ArmorType.HELMET)
                     .rarity(Rarity.RARE).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE)));
 
+    // ───────── 2단계: 블록 ─────────
+    public static final DeferredItem<BlockItem> CARD_TABLE = ITEMS.registerSimpleBlockItem("card_table", ModBlocks.CARD_TABLE);
+    public static final DeferredItem<BlockItem> DICE_TABLE = ITEMS.registerSimpleBlockItem("dice_table", ModBlocks.DICE_TABLE);
+    public static final DeferredItem<BlockItem> COIN_DUEL = ITEMS.registerSimpleBlockItem("coin_duel", ModBlocks.COIN_DUEL);
+    public static final DeferredItem<BlockItem> VAULT_DOOR = ITEMS.registerSimpleBlockItem("vault_door", ModBlocks.VAULT_DOOR, p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<BlockItem> LOAN_SHARK_DESK = ITEMS.registerSimpleBlockItem("loan_shark_desk", ModBlocks.LOAN_SHARK_DESK);
+    public static final DeferredItem<BlockItem> BLACK_MARKET = ITEMS.registerSimpleBlockItem("black_market", ModBlocks.BLACK_MARKET);
+    public static final DeferredItem<BlockItem> VIP_CURTAIN = ITEMS.registerSimpleBlockItem("vip_curtain", ModBlocks.VIP_CURTAIN, p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<BlockItem> VVIP_CURTAIN = ITEMS.registerSimpleBlockItem("vvip_curtain", ModBlocks.VVIP_CURTAIN, p -> p.rarity(Rarity.RARE));
+
+    // ───────── 2단계: 뒷골목 무기 ─────────
+    public static final net.minecraft.world.item.ToolMaterial BAT_MATERIAL = new net.minecraft.world.item.ToolMaterial(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_WOODEN_TOOL, 400, 2.0F, 0.0F, 15, net.minecraft.tags.ItemTags.PLANKS);
+    public static final net.minecraft.world.item.ToolMaterial WAR_MATERIAL = new net.minecraft.world.item.ToolMaterial(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL, 600, 2.0F, 0.0F, 14, COSMETIC_REPAIR);
+    /** 빠따: 공격력 5, 공격 속도 1.2 (넉백 II · 홈런은 event.WeaponEvents) */
+    public static final DeferredItem<net.minecraft.world.item.Item> BAT = ITEMS.registerItem("bat",
+            p -> new net.minecraft.world.item.Item(p.sword(BAT_MATERIAL, 4.0F, -2.8F)));
+    public static final DeferredItem<net.minecraft.world.item.Item> NAILED_BAT = ITEMS.registerItem("nailed_bat",
+            p -> new net.minecraft.world.item.Item(p.sword(BAT_MATERIAL, 5.0F, -2.8F).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.snolred.cobblecasino.item.WarAxeItem> WAR_AXE = ITEMS.registerItem("war_axe",
+            p -> new com.snolred.cobblecasino.item.WarAxeItem(p.axe(WAR_MATERIAL, 7.0F, -3.0F).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.snolred.cobblecasino.item.PistolItem> PISTOL = ITEMS.registerItem("pistol",
+            p -> new com.snolred.cobblecasino.item.PistolItem(p.stacksTo(1).rarity(Rarity.RARE)));
+    public static final DeferredItem<net.minecraft.world.item.Item> BULLET = ITEMS.registerSimpleItem("bullet", p -> p.stacksTo(64));
+
     public static BankCardItem card(int tier) {
         return CARDS.get(Tiers.clamp(tier) - 1).get();
     }

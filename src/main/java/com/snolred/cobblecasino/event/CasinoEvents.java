@@ -58,6 +58,8 @@ public final class CasinoEvents {
         if (day == lastDay) return;
         lastDay = day;
         Rates.refresh(server);
+        com.snolred.cobblecasino.bank.Loans.daily(server, day);
+        com.snolred.cobblecasino.game.Perks.daily(server, day);
         BankData d = BankData.get(server);
         double rate = CasinoConfig.INTEREST.get();
         long cap = CasinoConfig.INTEREST_CAP.get();

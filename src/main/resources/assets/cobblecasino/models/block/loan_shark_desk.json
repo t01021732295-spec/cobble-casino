@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/loan_shark_desk_front",
+    "side": "cobblecasino:block/loan_shark_desk_side",
+    "top": "cobblecasino:block/loan_shark_desk_top",
+    "particle": "cobblecasino:block/loan_shark_desk_side"
+  }
+}

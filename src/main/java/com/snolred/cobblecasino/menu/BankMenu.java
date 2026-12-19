@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 public class BankMenu extends CasinoMenu {
     public static final int TRAY = 9;
     public static final int A_OPEN = 1, A_ISSUE_CARD = 2, A_CHANGE_PIN = 3, A_DEPOSIT = 4, A_WITHDRAW = 5, A_TRANSFER = 6, A_CHECK = 7,
-            A_STOP_CHECK = 8, A_REPORT_LOST = 9, A_UNLOCK = 10, A_BUY_ATM = 11;
+            A_STOP_CHECK = 8, A_REPORT_LOST = 9, A_UNLOCK = 10, A_BUY_ATM = 11, A_LOAN = 12, A_LOAN_REPAY = 13, A_LOAN_EXTEND = 14, A_UPGRADE = 15;
 
     private final SimpleContainer tray = new SimpleContainer(TRAY);
 
@@ -126,7 +126,47 @@ public class BankMenu extends CasinoMenu {
                 ding();
                 ok("카드 비밀번호를 바꿨어요");
             }
-            case A_DEPOSIT -> r = BankOps.deposit(sp, d, a, tray);
+            case A_DEPOSIT -> {
+                long before = a.balance;
+                r = BankOps.deposit(sp, d, a, tray);
+                long auto = com.snolred.cobblecasino.bank.Loans.autoCollectFromAccount(server(), a, Math.max(0, a.balance - before));
+                if (auto > 0 && r.ok()) r = new BankOps.Result(true, r.msg() + ". 연체 대출 " + fmt(auto) + "칩이 자동으로 갚아졌어요");
+            }
+            case A_LOAN -> {
+                var lr = com.snolred.cobblecasino.bank.Loans.borrow(sp, a, amount);
+                r = new BankOps.Result(lr.ok(), lr.msg());
+            }
+            case A_LOAN_REPAY -> {
+                var lr = com.snolred.cobblecasino.bank.Loans.repay(sp, a, amount);
+                r = new BankOps.Result(lr.ok(), lr.msg());
+            }
+            case A_LOAN_EXTEND -> {
+                var lr = com.snolred.cobblecasino.bank.Loans.extend(sp, a);
+                r = new BankOps.Result(lr.ok(), lr.msg());
+            }
+            case A_UPGRADE -> {
+                if (card == null || card.lost) {
+                    fail("먼저 카드를 받아 주세요");
+                    return;
+                }
+                int tier = a.tier();
+                if (tier <= card.tier) {
+                    fail("지금 등급(" + Tiers.NAME[tier - 1] + ") 카드를 이미 쓰고 있어요");
+                    return;
+                }
+                card.tier = tier;
+                d.setDirty();
+                // 같은 번호 · 같은 비밀번호로 새 등급 카드를 찍어 준다 (예전 카드는 회수)
+                var inv = sp.getInventory();
+                for (int i = 0; i < inv.getContainerSize(); i++) {
+                    ItemStack it = inv.getItem(i);
+                    if (it.getItem() instanceof BankCardItem && card.no.equals(BankCardItem.number(it))) inv.setItem(i, ItemStack.EMPTY);
+                }
+                Chips.giveStack(sp, BankCardItem.create(ModItems.card(tier), card.no, sp.getUUID(), a.name));
+                d.log(sp.getUUID(), day(), "카드 등급 올림", 0, a.balance, Tiers.CARD[tier - 1]);
+                ding();
+                ok(Tiers.CARD[tier - 1] + "로 바꿔 드렸어요. 번호와 비밀번호는 그대로예요. 특수 능력: " + Tiers.PERK[tier - 1]);
+            }
             case A_WITHDRAW -> r = BankOps.withdraw(sp, d, a, amount, false);
             case A_TRANSFER -> r = BankOps.transfer(sp, d, a, text, amount);
             case A_CHECK -> r = BankOps.issueCheck(sp, d, a, amount);
@@ -205,6 +245,23 @@ public class BankMenu extends CasinoMenu {
             t.putBoolean("card_locked", c.locked);
             t.putBoolean("card_lost", c.lost);
         }
+        // 대출 (2단계)
+        var cs = com.snolred.cobblecasino.world.CasinoState.get(server());
+        var loan = cs.loans.get(a.owner);
+        t.putInt("credit", com.snolred.cobblecasino.bank.Loans.credit(a));
+        t.putString("credit_name", com.snolred.cobblecasino.bank.Loans.CREDIT_NAME[com.snolred.cobblecasino.bank.Loans.credit(a)]);
+        t.putLong("loan_limit", Math.min(com.snolred.cobblecasino.bank.Loans.limit(a), com.snolred.cobblecasino.bank.Loans.poolLeft(server())));
+        t.putInt("loan_rate", (int) Math.round(com.snolred.cobblecasino.bank.Loans.rate(a) * 100));
+        t.putInt("loan_days", CasinoConfig.LOAN_DAYS.get());
+        t.putLong("today", day());
+        if (loan != null) {
+            t.putLong("loan_owed", loan.owed);
+            t.putLong("loan_principal", loan.principal);
+            t.putLong("loan_due", loan.dueDay);
+            t.putBoolean("loan_extended", loan.extended);
+        }
+        t.putBoolean("can_upgrade", c != null && !c.lost && a.tier() > c.tier);
+        t.putString("perk", Tiers.PERK[a.tier() - 1]);
         ListTag hist = new ListTag();
         for (BankData.Entry e : d.history(a.owner, 8)) {
             hist.add(StringTag.valueOf((e.day() + 1) + "일 · " + e.kind() + " " + (e.amount() > 0 ? "+" : "") + fmt(e.amount())

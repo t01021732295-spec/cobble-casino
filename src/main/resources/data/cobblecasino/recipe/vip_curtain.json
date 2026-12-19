@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "R": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "cobblecasino:vip_curtain",
+    "count": 6
+  }
+}

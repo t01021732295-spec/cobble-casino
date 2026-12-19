@@ -17,7 +17,8 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
-/** 코블 카지노: 라스베가스풍 대형 도박 모드. 0단계 = 칩 · 수표 · 은행 계좌와 카드 · 환전소 · ATM · 금고 · 세탁소 · 카지노 인장, 1단계 = 슬롯머신 · 룰렛 · 경품 상점 */
+/** 코블 카지노: 라스베가스풍 대형 도박 모드. 0단계 = 칩 · 수표 · 은행 계좌와 카드 · 환전소 · ATM · 금고 · 세탁소 · 카지노 인장, 1단계 = 슬롯머신 · 룰렛 · 경품 상점,
+ * 2단계 = 블랙잭 · 홀덤 · 대소 주사위 · 동전 결투 · 금고 털기 · 대출 · 사채와 수금꾼 · 뒷골목 무기 · 플레이어 하우스 · VIP 혜택 */
 @Mod(CobbleCasino.MODID)
 public class CobbleCasino {
     public static final String MODID = "cobblecasino";
@@ -29,10 +30,13 @@ public class CobbleCasino {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModTabs.TABS.register(modBus);
+        com.snolred.cobblecasino.registry.ModEntities.ENTITIES.register(modBus);
+        modBus.addListener(com.snolred.cobblecasino.registry.ModEntities::onAttributes);
         modBus.addListener(CasinoNet::register);
         NeoForge.EVENT_BUS.register(CasinoEvents.class);
         NeoForge.EVENT_BUS.register(CasinoCommands.class);
         NeoForge.EVENT_BUS.register(com.snolred.cobblecasino.event.PrizeEffects.class);
+        NeoForge.EVENT_BUS.register(com.snolred.cobblecasino.event.Phase2Events.class);
         container.registerConfig(ModConfig.Type.SYNCED, CasinoConfig.SPEC);
     }
 

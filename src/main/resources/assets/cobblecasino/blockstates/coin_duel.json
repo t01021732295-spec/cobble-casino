@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/coin_duel"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/coin_duel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/coin_duel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/coin_duel",
+      "y": 270
+    }
+  }
+}

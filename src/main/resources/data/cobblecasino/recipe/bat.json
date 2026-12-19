@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  L",
+    " L ",
+    "S  "
+  ],
+  "key": {
+    "L": "#minecraft:logs",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "cobblecasino:bat",
+    "count": 1
+  }
+}

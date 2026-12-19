@@ -45,6 +45,27 @@ public class BankCardItem extends Item {
         }
     }
 
+    /** 라임 카드(2등급)부터: 카드를 들고 우클릭하면 어디서든 잔액 확인 */
+    @Override
+    public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+                                                     net.minecraft.world.InteractionHand hand) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return net.minecraft.world.InteractionResult.SUCCESS;
+        ItemStack s = player.getItemInHand(hand);
+        if (tier < 2) {
+            sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("💳 잔액 확인은 라임 카드부터 돼요. ATM이나 /bank balance 를 쓰세요"));
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (!sp.getUUID().equals(owner(s))) {
+            sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("💳 내 카드가 아니에요"));
+            return net.minecraft.world.InteractionResult.FAIL;
+        }
+        var d = com.snolred.cobblecasino.bank.BankData.get(sp.level().getServer());
+        d.account(sp.getUUID()).ifPresent(a -> sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("💳 " + a.no + " · 잔액 "
+                + String.format("%,d", a.balance) + "칩 · " + com.snolred.cobblecasino.bank.Tiers.NAME[a.tier() - 1])
+                .withStyle(net.minecraft.ChatFormatting.GREEN)));
+        return net.minecraft.world.InteractionResult.SUCCESS;
+    }
+
     /** 1234 5678 9012 3456 */
     public static String pretty(String no) {
         if (no.length() != 16) return no;

@@ -81,6 +81,38 @@ public final class Wager {
             d.lostVault100 = Math.min(CasinoConfig.LOST_VAULT_CAP.get() * 100L, d.lostVault100 + add);
         }
         d.record(day, p.getName().getString(), game, bet, payout, detail);
+        var cs = com.snolred.cobblecasino.world.CasinoState.get(server);
+        cs.lastBetDay.put(p.getUUID(), day);
+        if (net != 0) cs.weekLoss.merge(p.getUUID(), -net, Long::sum); // 순손실 (딴 판은 빼 줌)
+        cs.setDirty();
+    }
+
+    /**
+     * 플레이어끼리 겨루는 게임(홀덤 · 동전 결투) · 플레이어 하우스 테이블의 기록.
+     * 칩이 사람 사이를 오갈 뿐이라 서버 칩 총량(유입·유출)과 잃은 칩 금고에는 넣지 않는다. 누적 베팅(등급)은 쌓인다.
+     */
+    public static void recordPvp(ServerPlayer p, String game, long bet, long payout, String detail) {
+        MinecraftServer server = p.level().getServer();
+        BankData d = BankData.get(server);
+        long day = GameTime.day(server);
+        d.addBet(p.getUUID(), bet);
+        d.record(day, p.getName().getString(), game, bet, payout, detail);
+        var cs = com.snolred.cobblecasino.world.CasinoState.get(server);
+        cs.lastBetDay.put(p.getUUID(), day);
+        cs.setDirty();
+    }
+
+    /** 두 판돈 합치기 (더블 · 스플릿) */
+    public static Stake plus(Stake a, Stake b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return new Stake(a.clean() + b.clean(), a.dirty() + b.dirty());
+    }
+
+    /** 가방의 칩을 몽땅 (올인) */
+    public static @Nullable Stake takeAll(ServerPlayer p) {
+        long all = available(p);
+        return all > 0 ? take(p, all) : null;
     }
 
     // ───────── 공유 잭팟 ─────────

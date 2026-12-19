@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IGI",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "G": "minecraft:gold_block"
+  },
+  "result": {
+    "id": "cobblecasino:vault_door",
+    "count": 1
+  }
+}

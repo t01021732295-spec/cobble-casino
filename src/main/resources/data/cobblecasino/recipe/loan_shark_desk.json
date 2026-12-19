@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPC",
+    "DDD",
+    "D D"
+  ],
+  "key": {
+    "L": "minecraft:lantern",
+    "P": "minecraft:paper",
+    "C": "cobblecasino:black_chip",
+    "D": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:loan_shark_desk",
+    "count": 1
+  }
+}

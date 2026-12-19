@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/loan_shark_desk"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/loan_shark_desk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/loan_shark_desk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/loan_shark_desk",
+      "y": 270
+    }
+  }
+}

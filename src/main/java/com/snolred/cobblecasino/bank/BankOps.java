@@ -23,11 +23,11 @@ public final class BankOps {
     private BankOps() {}
 
     public record Result(boolean ok, String msg) {
-        static Result ok(String m) {
+        public static Result ok(String m) {
             return new Result(true, m);
         }
 
-        static Result no(String m) {
+        public static Result no(String m) {
             return new Result(false, m);
         }
     }

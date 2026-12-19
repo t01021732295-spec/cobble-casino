@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/coin_duel_front",
+    "side": "cobblecasino:block/coin_duel_side",
+    "top": "cobblecasino:block/coin_duel_top",
+    "particle": "cobblecasino:block/coin_duel_side"
+  }
+}

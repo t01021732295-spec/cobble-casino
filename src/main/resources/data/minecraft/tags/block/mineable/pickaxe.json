@@ -15,6 +15,14 @@
     "cobblecasino:mini_slot",
     "cobblecasino:gold_stool",
     "cobblecasino:chandelier",
-    "cobblecasino:rabbit_statue"
+    "cobblecasino:rabbit_statue",
+    "cobblecasino:card_table",
+    "cobblecasino:dice_table",
+    "cobblecasino:coin_duel",
+    "cobblecasino:vault_door",
+    "cobblecasino:loan_shark_desk",
+    "cobblecasino:black_market",
+    "cobblecasino:vip_curtain",
+    "cobblecasino:vvip_curtain"
   ]
 }

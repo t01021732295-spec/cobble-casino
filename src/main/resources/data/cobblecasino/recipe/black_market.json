@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "ICI",
+    "DDD"
+  ],
+  "key": {
+    "I": "minecraft:iron_bars",
+    "B": "minecraft:iron_ingot",
+    "C": "minecraft:chest",
+    "D": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "id": "cobblecasino:black_market",
+    "count": 1
+  }
+}

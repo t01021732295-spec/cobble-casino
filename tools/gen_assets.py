@@ -715,11 +715,15 @@ os.makedirs(os.path.join(A, 'textures', 'entity', 'equipment', 'humanoid'), exis
 arm.save(os.path.join(A, 'textures', 'entity', 'equipment', 'humanoid', 'casino.png'))
 w(os.path.join(A, 'equipment', 'casino.json'), {'layers': {'humanoid': [{'texture': f'{NS}:casino'}]}})
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase2_assets.py'), encoding='utf-8').read())
+
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
                'slot_machine': 'slot_machine_lower', 'roulette_table': 'roulette_table_0', 'prize_shelf': 'prize_shelf_left',
                'neon_sign': 'neon_sign', 'chip_tile': 'chip_tile', 'mini_slot': 'mini_slot', 'gold_stool': 'gold_stool',
-               'chandelier': 'chandelier', 'rabbit_statue': 'rabbit_statue'}
+               'chandelier': 'chandelier', 'rabbit_statue': 'rabbit_statue',
+               'card_table': 'card_table_0', 'dice_table': 'dice_table_0', 'coin_duel': 'coin_duel', 'vault_door': 'vault_door_4',
+               'loan_shark_desk': 'loan_shark_desk', 'black_market': 'black_market', 'vip_curtain': 'vip_curtain', 'vvip_curtain': 'vvip_curtain'}
 for item, model in BLOCK_ITEMS.items():
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{model}'}})
 
@@ -728,6 +732,11 @@ SIMPLE_ITEMS = [c[0] for c in CHIPS] + ['dirty_' + c[0] for c in CHIPS] + ['chec
 for item in SIMPLE_ITEMS:
     w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{item}'}})
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
+for item in ['bat', 'nailed_bat', 'war_axe', 'pistol']:
+    w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{NS}:item/{item}'}})
+    w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
+w(os.path.join(A, 'models', 'item', 'bullet.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/bullet'}})
+w(os.path.join(A, 'items', 'bullet.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/bullet'}})
 
 # ───────── 언어 ─────────
 ko = {'itemGroup.cobblecasino': '코블 카지노'}
@@ -748,9 +757,15 @@ BLOCKS = {'exchange_counter': ('환전소 카운터', 'Exchange Counter'), 'bank
           'slot_machine': ('슬롯머신', 'Slot Machine'), 'roulette_table': ('룰렛 테이블', 'Roulette Table'),
           'prize_shelf': ('경품 진열대', 'Prize Shelf'), 'neon_sign': ('네온 간판 블록', 'Neon Sign'), 'chip_tile': ('칩 무늬 타일', 'Chip Tile'),
           'mini_slot': ('미니 슬롯머신 장식', 'Mini Slot Decoration'), 'gold_stool': ('골드 바 의자', 'Gold Bar Stool'),
-          'chandelier': ('샹들리에', 'Chandelier'), 'rabbit_statue': ('행운의 토끼 조각상', 'Lucky Rabbit Statue')}
+          'chandelier': ('샹들리에', 'Chandelier'), 'rabbit_statue': ('행운의 토끼 조각상', 'Lucky Rabbit Statue'),
+          'card_table': ('카드 테이블', 'Card Table'), 'dice_table': ('대소 주사위 테이블', 'Sic Bo Table'),
+          'coin_duel': ('동전 결투대', 'Coin Duel Stand'), 'vault_door': ('잃은 칩 금고 문', 'Lost Chip Vault Door'),
+          'loan_shark_desk': ('사채업자 책상', 'Loan Shark Desk'), 'black_market': ('암시장 무기상', 'Black Market'),
+          'vip_curtain': ('VIP 라운지 커튼', 'VIP Lounge Curtain'), 'vvip_curtain': ('VVIP 라운지 커튼', 'VVIP Lounge Curtain')}
 PRIZE_ITEMS = {'casino_map': ('카지노 지도', 'Casino Map'), 'lucky_rabbit_foot': ('행운의 토끼발', 'Lucky Rabbit Foot'),
-               'neon_jacket': ('네온 재킷', 'Neon Jacket'), 'gold_party_hat': ('금빛 파티 모자', 'Golden Party Hat')}
+               'neon_jacket': ('네온 재킷', 'Neon Jacket'), 'gold_party_hat': ('금빛 파티 모자', 'Golden Party Hat'),
+               'bat': ('빠따', 'Baseball Bat'), 'nailed_bat': ('못 박은 빠따', 'Nailed Bat'), 'war_axe': ('무기용 도끼', 'War Axe'),
+               'pistol': ('권총', 'Pistol'), 'bullet': ('탄환', 'Bullet')}
 for i, (k, e) in PRIZE_ITEMS.items():
     ko[f'item.{NS}.{i}'] = k
     en[f'item.{NS}.{i}'] = e
@@ -759,10 +774,17 @@ for b, (k, e) in BLOCKS.items():
     en[f'block.{NS}.{b}'] = e
 CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 'Cobble Bank'), 'atm': ('코블 은행 ATM', 'Cobble Bank ATM'),
         'vault': ('칩 금고', 'Chip Vault'), 'laundry': ('세탁소', 'Laundry'), 'slot': ('슬롯머신', 'Slot Machine'),
-        'roulette': ('룰렛', 'Roulette'), 'prize': ('경품 상점', 'Prize Shop')}
+        'roulette': ('룰렛', 'Roulette'), 'prize': ('경품 상점', 'Prize Shop'), 'house': ('플레이어 하우스', 'Player House'),
+        'dice': ('대소 주사위', 'Sic Bo'), 'blackjack': ('블랙잭', 'Blackjack'), 'poker': ('텍사스 홀덤', "Texas Hold'em"),
+        'coin_duel': ('동전 결투', 'Coin Duel'), 'vault_door': ('금고 털기', 'Vault Heist'), 'loan_shark': ('사채업자', 'Loan Shark'),
+        'arms': ('암시장', 'Black Market')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
+ko[f'entity.{NS}.dealer'] = '딜러'
+en[f'entity.{NS}.dealer'] = 'Dealer'
+ko[f'entity.{NS}.collector'] = '수금꾼'
+en[f'entity.{NS}.collector'] = 'Debt Collector'
 w(os.path.join(A, 'lang', 'ko_kr.json'), ko)
 w(os.path.join(A, 'lang', 'en_us.json'), en)
 
@@ -779,7 +801,7 @@ def loot(name, extra_check=False, part_check=False):
 
 
 for b in BLOCKS:
-    loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf'), b == 'roulette_table')
+    loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf', 'card_table', 'dice_table'), b in ('roulette_table', 'vault_door'))
 
 # ───────── 레시피 ─────────
 def shaped(name, pattern, key, count=1):
@@ -801,6 +823,21 @@ shaped('roulette_table', ['RCK', 'WWW', 'PGP'], {'R': 'minecraft:red_wool', 'C':
                                                  'W': 'minecraft:green_wool', 'P': 'minecraft:dark_oak_planks', 'G': 'minecraft:gold_block'})
 shaped('prize_shelf', ['GGG', 'ICI', 'PPP'], {'G': 'minecraft:glass', 'I': 'minecraft:gold_ingot', 'C': 'minecraft:chest',
                                               'P': 'minecraft:dark_oak_planks'})
+
+shaped('card_table', ['WWW', 'PGP', 'P P'], {'W': 'minecraft:green_wool', 'P': 'minecraft:dark_oak_planks', 'G': 'minecraft:gold_ingot'})
+shaped('dice_table', ['RRR', 'PBP', 'P P'], {'R': 'minecraft:red_wool', 'P': 'minecraft:dark_oak_planks', 'B': 'minecraft:bone_block'})
+shaped('coin_duel', [' G ', 'GWG', 'PPP'], {'G': 'minecraft:gold_ingot', 'W': 'minecraft:green_wool', 'P': 'minecraft:dark_oak_planks'})
+shaped('vault_door', ['III', 'IGI', 'III'], {'I': 'minecraft:iron_block', 'G': 'minecraft:gold_block'})
+shaped('loan_shark_desk', ['LPC', 'DDD', 'D D'], {'L': 'minecraft:lantern', 'P': 'minecraft:paper', 'C': f'{NS}:black_chip',
+                                                  'D': 'minecraft:dark_oak_planks'})
+shaped('black_market', ['IBI', 'ICI', 'DDD'], {'I': 'minecraft:iron_bars', 'B': 'minecraft:iron_ingot', 'C': 'minecraft:chest',
+                                               'D': 'minecraft:deepslate_bricks'})
+shaped('vip_curtain', ['GRG', 'RRR', 'RRR'], {'G': 'minecraft:gold_nugget', 'R': 'minecraft:red_wool'}, 6)
+shaped('vvip_curtain', ['GPG', 'PPP', 'PPP'], {'G': 'minecraft:gold_ingot', 'P': 'minecraft:purple_wool'}, 6)
+shaped('bat', ['  L', ' L ', 'S  '], {'L': '#minecraft:logs', 'S': 'minecraft:string'})
+w(os.path.join(D, 'recipe', 'bullet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+                                             'ingredients': ['minecraft:iron_ingot', 'minecraft:gunpowder'],
+                                             'result': {'id': f'{NS}:bullet', 'count': 6}})
 
 # ───────── 태그 ─────────
 w(os.path.join(ROOT, 'data', 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),

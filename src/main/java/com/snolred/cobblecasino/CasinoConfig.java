@@ -66,6 +66,35 @@ public final class CasinoConfig {
     public static final ModConfigSpec.IntValue LOST_VAULT_CAP = B.comment("잃은 칩 금고 최대(칩)").defineInRange("lostVaultCap", 500000, 0, Integer.MAX_VALUE);
     public static final ModConfigSpec.DoubleValue PRIZE_DISCOUNT = B.comment("실버 카드(3등급)부터 경품 할인 (0.03 = 3%)").defineInRange("prizeDiscount", 0.03, 0.0, 0.5);
 
+
+    static {
+        B.pop();
+        B.push("phase2");
+    }
+
+    public static final ModConfigSpec.IntValue ROUND_SECONDS = B.comment("룰렛 · 주사위: 첫 베팅 뒤 이만큼 지나면 같이 돌림(초)").defineInRange("roundSeconds", 20, 3, 300);
+    public static final ModConfigSpec.IntValue DEALER_FEE = B.comment("딜러 부르기 비용(칩, 계좌에서), VIP 카드는 무료").defineInRange("dealerFee", 500, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue POKER_SMALL_BLIND = B.comment("홀덤 스몰 블라인드").defineInRange("pokerSmallBlind", 10, 1, 100000);
+    public static final ModConfigSpec.DoubleValue POKER_RAKE = B.comment("홀덤 레이크 (0.05 = 5%)").defineInRange("pokerRake", 0.05, 0.0, 0.5);
+    public static final ModConfigSpec.IntValue POKER_RAKE_CAP = B.comment("홀덤 한 판 레이크 상한").defineInRange("pokerRakeCap", 200, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue POKER_TURN_SECONDS = B.comment("홀덤 한 차례 제한 시간(초)").defineInRange("pokerTurnSeconds", 30, 5, 600);
+    public static final ModConfigSpec.DoubleValue DUEL_FEE = B.comment("동전 결투 수수료 (0.02 = 2%)").defineInRange("duelFee", 0.02, 0.0, 0.5);
+    public static final ModConfigSpec.IntValue VAULT_TRY = B.comment("금고 털기 도전 한 번 비용").defineInRange("vaultTry", 100, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue HOUSE_MIN = B.comment("플레이어 하우스 테이블: 금고가 이보다 적으면 테이블이 닫힘").defineInRange("houseMin", 1000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue HOUSE_MAX_SHARE = B.comment("플레이어 하우스: 한 판 베팅은 금고의 이 비율까지").defineInRange("houseMaxShare", 0.10, 0.01, 1.0);
+    public static final ModConfigSpec.DoubleValue LOAN_RATE = B.comment("은행 대출 이자 (0.10 = 10%)").defineInRange("loanRate", 0.10, 0.0, 5.0);
+    public static final ModConfigSpec.DoubleValue LOAN_RATE_PLATINUM = B.comment("플래티넘 카드(5등급) 이상 대출 이자").defineInRange("loanRatePlatinum", 0.09, 0.0, 5.0);
+    public static final ModConfigSpec.IntValue LOAN_DAYS = B.comment("은행 대출 기한(게임 일)").defineInRange("loanDays", 7, 1, 365);
+    public static final ModConfigSpec.IntValue LOAN_MAX = B.comment("은행 대출 한도 최대(칩)").defineInRange("loanMax", 50000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue LOAN_POOL = B.comment("서버 전체 대출 잔액은 칩 총량의 이 비율까지").defineInRange("loanPool", 0.30, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue SHARK_RATE = B.comment("사채 이자 (0.30 = 30%)").defineInRange("sharkRate", 0.30, 0.0, 10.0);
+    public static final ModConfigSpec.IntValue SHARK_DAYS = B.comment("사채 기한(게임 일)").defineInRange("sharkDays", 3, 1, 365);
+    public static final ModConfigSpec.IntValue SHARK_MAX = B.comment("사채 최대(칩)").defineInRange("sharkMax", 100000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue SHARK_PENALTY = B.comment("수금꾼을 처치하면 빚에 붙는 위약금").defineInRange("sharkPenalty", 0.10, 0.0, 10.0);
+    public static final ModConfigSpec.BooleanValue COLLECTORS = B.comment("사채를 못 갚으면 수금꾼이 쫓아옴").define("collectors", true);
+    public static final ModConfigSpec.IntValue TIER_DECAY_DAYS = B.comment("이만큼 베팅이 없으면 VIP 등급이 한 단계 내려감 (0 = 끔)").defineInRange("tierDecayDays", 30, 0, 3650);
+    public static final ModConfigSpec.IntValue VIP_FREE_SPINS = B.comment("VIP 카드(6등급) 이상 하루 슬롯 무료 스핀 수").defineInRange("vipFreeSpins", 10, 0, 1000);
+
     static {
         B.pop();
     }

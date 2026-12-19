@@ -43,7 +43,7 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return t.getLongOr("bet", 10L) + "|" + t.getLongOr("max", 500L);
+        return t.getLongOr("bet", 10L) + "|" + t.getLongOr("max", 500L) + "|" + t.getIntOr("free", 0);
     }
 
     @Override
@@ -62,6 +62,13 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
         }
         UiButton spin = button("SPIN", 178, 164, 52, 26, UiButton.RED, this::spin);
         lockable.add(spin);
+        int free = t.getIntOr("free", 0);
+        if (free > 0) {
+            UiButton fb = button("VIP 무료 " + free, 234, 164, 58, 26, UiButton.GOLD, () -> {
+                if (!spinning()) send(SlotMenu.A_FREE);
+            });
+            lockable.add(fb);
+        }
         lever = addRenderableWidget(new LeverButton(leftPos + 196, topPos + 34, 22, 80, this::spin));
     }
 

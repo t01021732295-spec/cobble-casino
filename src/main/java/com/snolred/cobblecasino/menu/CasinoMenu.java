@@ -43,6 +43,11 @@ public abstract class CasinoMenu extends AbstractContainerMenu {
     /** 서버에서만 불림 */
     public abstract void handle(ServerPlayer sp, int action, long amount, String text);
 
+    /** true 면 서버가 몇 틱마다 상태를 다시 보낸다 (같이 하는 테이블 · 카운트다운) */
+    public boolean live() {
+        return false;
+    }
+
     /** 화면으로 보낼 상태 (서버) */
     protected abstract void write(CompoundTag t);
 

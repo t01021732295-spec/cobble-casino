@@ -28,5 +28,22 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.PrizeMenu>> PRIZE =
             MENUS.register("prize", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.PrizeMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.HouseMenu>> HOUSE =
+            MENUS.register("house", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.HouseMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.DiceMenu>> DICE =
+            MENUS.register("dice", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.DiceMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.BlackjackMenu>> BLACKJACK =
+            MENUS.register("blackjack", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.BlackjackMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.PokerMenu>> POKER =
+            MENUS.register("poker", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.PokerMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.CoinDuelMenu>> COIN_DUEL =
+            MENUS.register("coin_duel", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.CoinDuelMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.VaultDoorMenu>> VAULT_DOOR =
+            MENUS.register("vault_door", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.VaultDoorMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.LoanSharkMenu>> LOAN_SHARK =
+            MENUS.register("loan_shark", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.LoanSharkMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.ArmsMenu>> ARMS =
+            MENUS.register("arms", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.ArmsMenu::new));
+
     private ModMenus() {}
 }

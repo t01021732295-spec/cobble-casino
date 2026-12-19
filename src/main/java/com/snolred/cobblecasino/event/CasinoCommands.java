@@ -52,6 +52,9 @@ public final class CasinoCommands {
                                 .executes(ctx -> log(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "count")))))
                 .then(Commands.literal("uitest").then(Commands.argument("what", StringArgumentType.word()).executes(ctx -> uitest(ctx.getSource(),
                         StringArgumentType.getString(ctx, "what"))))));
+        dis.register(Commands.literal("duel")
+                .then(Commands.literal("accept").executes(ctx -> duel(ctx.getSource(), true)))
+                .then(Commands.literal("deny").executes(ctx -> duel(ctx.getSource(), false))));
         dis.register(Commands.literal("bank")
                 .then(Commands.literal("balance").executes(ctx -> {
                     var p = ctx.getSource().getPlayerOrException();
@@ -100,6 +103,13 @@ public final class CasinoCommands {
                         }))));
     }
 
+    private static int duel(CommandSourceStack src, boolean accept) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var sp = src.getPlayerOrException();
+        String r = accept ? com.snolred.cobblecasino.game.Duels.accept(sp) : com.snolred.cobblecasino.game.Duels.deny(sp);
+        say(src, r.startsWith("!") ? r.substring(1) : r, r.startsWith("!") ? ChatFormatting.RED : ChatFormatting.GOLD);
+        return r.startsWith("!") ? 0 : 1;
+    }
+
     /** 시험용: 화면을 바로 연다 (관리자). setup = 계좌 + 카드(비밀번호 1234) + 칩 · 수표 · 더러운 칩 */
     private static int uitest(CommandSourceStack src, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var sp = src.getPlayerOrException();
@@ -137,8 +147,59 @@ public final class CasinoCommands {
                     com.snolred.cobblecasino.menu.VaultMenu.open(sp, be);
                 }
             }
+            case "dice" -> com.snolred.cobblecasino.menu.DiceMenu.open(sp, pos);
+            case "blackjack", "poker" -> {
+                var tp = pos.north(3);
+                var level = sp.level();
+                var st = com.snolred.cobblecasino.registry.ModBlocks.CARD_TABLE.get().defaultBlockState()
+                        .setValue(com.snolred.cobblecasino.block.TwoPartBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                level.setBlock(tp, st, 3);
+                level.setBlock(tp.relative(net.minecraft.core.Direction.SOUTH.getCounterClockWise()), st.setValue(com.snolred.cobblecasino.block.TwoPartBlock.EXTRA, true), 3);
+                var sl = (net.minecraft.server.level.ServerLevel) level;
+                if (what.equals("blackjack")) {
+                    if (com.snolred.cobblecasino.menu.CardTables.dealer(sl, tp) == null) com.snolred.cobblecasino.menu.CardTables.callDealer(sp, tp);
+                    com.snolred.cobblecasino.menu.BlackjackMenu.open(sp, tp);
+                } else {
+                    var dealer = com.snolred.cobblecasino.menu.CardTables.dealer(sl, tp);
+                    if (dealer != null) dealer.discard();
+                    com.snolred.cobblecasino.menu.PokerMenu.open(sp, tp);
+                }
+            }
+            case "coin" -> com.snolred.cobblecasino.menu.CoinDuelMenu.open(sp, pos);
+            case "vaultdoor" -> {
+                if (d.lostVault100 < 100 * 1000) d.lostVault100 = 100L * 123_456;
+                com.snolred.cobblecasino.menu.VaultDoorMenu.open(sp, pos);
+            }
+            case "shark" -> com.snolred.cobblecasino.menu.LoanSharkMenu.open(sp, pos);
+            case "arms" -> com.snolred.cobblecasino.menu.ArmsMenu.open(sp, pos);
+            case "house" -> com.snolred.cobblecasino.menu.HouseMenu.open(sp, pos, "룰렛");
+            case "vip" -> {
+                BankData.Account a = d.open(sp.getUUID(), sp.getName().getString(), day);
+                a.totalBet = Math.max(a.totalBet, com.snolred.cobblecasino.bank.Tiers.NEED[9]);
+                d.setDirty();
+                say(src, "시험: 블랙 다이아몬드 등급 (은행 창구에서 카드 등급 올리기)", ChatFormatting.GREEN);
+            }
+            case "collector" -> {
+                var cs = com.snolred.cobblecasino.world.CasinoState.get(server);
+                var s0 = new com.snolred.cobblecasino.world.CasinoState.Shark();
+                s0.owed = 1300;
+                s0.takenDay = day - 5;
+                s0.dueDay = day - 2;
+                s0.name = sp.getName().getString();
+                cs.sharks.put(sp.getUUID(), s0);
+                cs.setDirty();
+                var c = com.snolred.cobblecasino.registry.ModEntities.COLLECTOR.get().create((net.minecraft.server.level.ServerLevel) sp.level(),
+                        net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (c != null) {
+                    c.snapTo(sp.getX() + 4, sp.getY(), sp.getZ(), 0F, 0F);
+                    c.setup(sp, 3);
+                    sp.level().addFreshEntity(c);
+                }
+                say(src, "시험: 사채 1,300칩 연체 + 수금꾼 3단계", ChatFormatting.GREEN);
+            }
             default -> {
-                say(src, "setup · atm · bank · exchange · laundry · vault · slot · roulette · prize", ChatFormatting.GRAY);
+                say(src, "setup · atm · bank · exchange · laundry · vault · slot · roulette · prize · dice · blackjack · poker · coin · vaultdoor · shark · arms · house · vip · collector",
+                        ChatFormatting.GRAY);
                 return 0;
             }
         }
@@ -167,6 +228,29 @@ public final class CasinoCommands {
             rk += 10L * com.snolred.cobblecasino.game.RouletteGame.mult("red", n) + 10L * com.snolred.cobblecasino.game.RouletteGame.mult("n17", n);
         }
         say(src, String.format("RTP_ROULETTE %.2f%%", rk * 100.0 / rb), ChatFormatting.AQUA);
+        say(src, String.format("RTP_BLACKJACK %.2f%% (간단한 기본 전략, 40만 판)", com.snolred.cobblecasino.game.Blackjack.simulate(400_000, rnd) * 100),
+                ChatFormatting.AQUA);
+        // 대소 주사위: 216가지 결과로 정확히
+        String[] keys = {"big", "small", "odd", "even", "triple", "d4"};
+        StringBuilder sic = new StringBuilder("RTP_SICBO");
+        for (String k : keys) {
+            long back0 = 0;
+            for (int[] o : com.snolred.cobblecasino.game.SicBo.RULES.outcomes()) back0 += com.snolred.cobblecasino.game.SicBo.mult(k, o);
+            sic.append(String.format(" %s %.2f%%", k, back0 * 100.0 / 216));
+        }
+        say(src, sic.toString(), ChatFormatting.AQUA);
+        // 홀덤 족보 점검
+        var E = new Object() {
+            int s(int... c) {
+                return com.snolred.cobblecasino.game.PokerEval.score5(c);
+            }
+        };
+        int royal = E.s(12, 11, 10, 9, 8), quads = E.s(0, 13, 26, 39, 5), full = E.s(0, 13, 26, 1, 14), flush = E.s(0, 2, 4, 6, 9),
+                wheel = E.s(12, 13 + 0, 26 + 1, 39 + 2, 3), six = E.s(4, 13 + 3, 26 + 2, 39 + 1, 0), pair = E.s(0, 13, 2, 3, 4), high = E.s(0, 2, 4, 6, 22);
+        boolean pe = royal > quads && quads > full && full > flush && flush > six && six > wheel && wheel > pair && pair > high
+                && com.snolred.cobblecasino.game.PokerEval.category(royal).equals("스트레이트 플러시")
+                && com.snolred.cobblecasino.game.PokerEval.category(wheel).equals("스트레이트");
+        say(src, (pe ? "POKER_EVAL_OK" : "POKER_EVAL_BAD") + " " + royal + " " + quads + " " + wheel, pe ? ChatFormatting.GREEN : ChatFormatting.RED);
         long[] a = com.snolred.cobblecasino.game.Wager.split(new com.snolred.cobblecasino.game.Wager.Stake(30, 70), 200);
         long[] b = com.snolred.cobblecasino.game.Wager.split(new com.snolred.cobblecasino.game.Wager.Stake(30, 70), 50);
         boolean ok = a[0] == 30 && a[1] == 170 && b[0] == 30 && b[1] == 20;

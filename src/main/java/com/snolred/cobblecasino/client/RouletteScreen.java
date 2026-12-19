@@ -47,7 +47,8 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return unit + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L);
+        return unit + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
+                + "|" + t.getBooleanOr("ready", false);
     }
 
     private void cell(String key, String label, int x, int y, int cw, int ch, UiButton.Style style) {
@@ -94,9 +95,11 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         UiButton again = button("다시 걸기", 70, 184, 56, 20, UiButton.DARK, () -> send(RouletteMenu.A_REBET));
         again.active = t.getBooleanOr("has_last", false);
         lockable.add(again);
-        UiButton spin = button("SPIN", 250, 184, 70, 22, UiButton.RED, () -> {
+        boolean ready = t.getBooleanOr("ready", false);
+        UiButton spin = button(ready ? "준비됨" : "SPIN", 250, 184, 70, 22, ready ? UiButton.DARK : UiButton.RED, () -> {
             if (!spinning()) send(RouletteMenu.A_SPIN);
         });
+        spin.active = !ready;
         lockable.add(spin);
     }
 
@@ -222,6 +225,14 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
             UiKit.circle(g, r[0] + r[2] - 8, r[1] + r[3] - 8, 8, 0xFFFFFFFF);
             UiKit.circle(g, r[0] + r[2] - 7, r[1] + r[3] - 7, 6, c);
         }
+        // 남들이 올린 칩 (왼쪽 위 작은 점)
+        CompoundTag others = t.getCompoundOrEmpty("others");
+        for (String k : others.keySet()) {
+            if (others.getLongOr(k, 0L) <= 0) continue;
+            int[] r = rect(k);
+            UiKit.circle(g, r[0] + 1, r[1] + 1, 6, 0xFFFFFFFF);
+            UiKit.circle(g, r[0] + 2, r[1] + 2, 4, 0xFF5FE0D9);
+        }
         // 당첨 칸 테두리
         if (show) {
             int[] r = rect("n" + res);
@@ -249,9 +260,26 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         UiKit.text(g, "한 번 누를 때", BX, BY + 77, 0xFFC9C0B3);
         UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " (더러운 " + fmt(dirty) + ")", BX + 2, 132, 0xFFFFC34D);
         UiKit.text(g, "건 칩 " + fmt(total), BX + 2, 142, total > 0 ? 0xFF7FE8F0 : 0xFFC9C0B3);
-        UiKit.right(g, "한 판 최대 " + fmt(t.getLongOr("max", 500L)), BX + 196, 142, 0xFF9A8F84);
+        int secs0 = t.getIntOr("secs", -1);
+        if (secs0 < 0 || busy) UiKit.right(g, "한 판 최대 " + fmt(t.getLongOr("max", 500L)), BX + 196, 142, 0xFF9A8F84);
         if (busy) UiKit.text(g, "공이 굴러가는 중…", BX + 2, 156, 0xFFFFE9A8);
         else message(g, BX + 2, 154, 194);
+        int secs = t.getIntOr("secs", -1);
+        if (secs >= 0 && !busy) UiKit.right(g, "⏱ " + secs + "초 뒤 돌려요", BX + 196, 142, 0xFFFF7FBF);
+        String house = t.getStringOr("house", "");
+        if (!house.isEmpty()) UiKit.right(g, house + " 님 하우스", w - 10, 20, 0xFFFFE9A8);
+        var people = t.getListOrEmpty("people");
+        if (!people.isEmpty()) {
+            StringBuilder sb = new StringBuilder("같이 거는 사람:");
+            for (int i = 0; i < people.size(); i++) {
+                if (!(people.get(i) instanceof CompoundTag pt)) continue;
+                sb.append(' ').append(pt.getStringOr("name", "?")).append(' ').append(fmt(pt.getLongOr("total", 0L)))
+                        .append(pt.getBooleanOr("ready", false) ? "✓" : "");
+            }
+            String line = sb.toString();
+            if (font.width(line) > 196) line = font.plainSubstrByWidth(line, 190) + "…";
+            UiKit.text(g, line, BX + 2, 168, 0xFF9EE7F0);
+        }
     }
 
     /** 칸의 [x, y, w, h] (화면 안 좌표) */

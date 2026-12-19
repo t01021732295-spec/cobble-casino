@@ -13,12 +13,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 은행 창구 화면 (코블 은행 초록 + 금색). 탭 4개: 계좌 · 카드 · 입출금 · 분실·잠금.
+ * 은행 창구 화면 (코블 은행 초록 + 금색). 탭 5개: 계좌 · 카드 · 입출금 · 대출 · 분실·잠금.
  * 카드 탭의 키패드로 비밀번호를 두 번 눌러 맞추면 카드가 손에 들어온다.
  */
 public class BankScreen extends CasinoScreen<BankMenu> {
     private static final int BANK = 0xFF0F7A42, BANK_DARK = 0xFF0A5A30, PAPER = 0xFFF4F1EA;
-    private static final String[] TABS = {"계좌", "카드", "입출금", "분실·잠금"};
+    private static final String[] TABS = {"계좌", "카드", "입출금", "대출", "분실·잠금"};
     private int tab;
     // 키패드
     private String pin = "", first = "";
@@ -33,7 +33,8 @@ public class BankScreen extends CasinoScreen<BankMenu> {
     protected String layoutKey() {
         CompoundTag t = st();
         return tab + "|" + t.getBooleanOr("has", false) + "|" + t.getBooleanOr("card", false) + "|" + t.getBooleanOr("card_lost", false)
-                + "|" + t.getBooleanOr("card_locked", false) + "|" + t.getListOrEmpty("checks").size() + "|" + first.isEmpty();
+                + "|" + t.getBooleanOr("card_locked", false) + "|" + t.getListOrEmpty("checks").size() + "|" + first.isEmpty()
+                + "|" + t.getLongOr("loan_owed", 0L) + "|" + t.getBooleanOr("loan_extended", false) + "|" + t.getBooleanOr("can_upgrade", false);
     }
 
     @Override
@@ -58,7 +59,7 @@ public class BankScreen extends CasinoScreen<BankMenu> {
     protected void build() {
         for (int i = 0; i < TABS.length; i++) {
             final int k = i;
-            UiButton b = button(TABS[i], 8 + i * 66, 22, 64, 16, tab == i ? UiButton.GOLD : UiButton.DARK, () -> setTab(k));
+            UiButton b = button(TABS[i], 8 + i * 53, 22, 51, 16, tab == i ? UiButton.GOLD : UiButton.DARK, () -> setTab(k));
             b.setSelected(tab == i);
         }
         CompoundTag t = st();
@@ -71,7 +72,25 @@ public class BankScreen extends CasinoScreen<BankMenu> {
             case 0 -> button("ATM 사기 (" + fmt(t.getLongOr("atm_price", 5000L)) + "칩)", 160, 118, 112, 16, UiButton.WHITE, () -> send(BankMenu.A_BUY_ATM));
             case 1 -> buildKeypad(t);
             case 2 -> buildMoney(t);
+            case 3 -> buildLoan(t);
             default -> buildLost(t);
+        }
+        if (tab == 0 && t.getBooleanOr("can_upgrade", false)) {
+            button("카드 등급 올리기", 160, 100, 112, 16, UiButton.GOLD, () -> send(BankMenu.A_UPGRADE));
+        }
+    }
+
+    private void buildLoan(CompoundTag t) {
+        boolean owe = t.getLongOr("loan_owed", 0L) > 0;
+        amountBox = box(8, 98, 96, "금액 (예: 5000, 1만)", amountText, 12);
+        amountBox.setResponder(s -> amountText = s);
+        if (!owe) {
+            UiButton b = button("빌리기", 108, 97, 56, 16, UiButton.GREEN, () -> send(BankMenu.A_LOAN, parse(amountText), ""));
+            b.active = t.getLongOr("loan_limit", 0L) > 0;
+        } else {
+            button("계좌에서 갚기", 108, 97, 80, 16, UiButton.BLUE, () -> send(BankMenu.A_LOAN_REPAY, parse(amountText), ""));
+            UiButton ex = button("기한 연장", 192, 97, 80, 16, UiButton.WHITE, () -> send(BankMenu.A_LOAN_EXTEND));
+            ex.active = !t.getBooleanOr("loan_extended", false);
         }
     }
 
@@ -198,6 +217,7 @@ public class BankScreen extends CasinoScreen<BankMenu> {
                 case 0 -> labelsAccount(g, t);
                 case 1 -> labelsCard(g, t);
                 case 2 -> labelsMoney(g, t);
+                case 3 -> labelsLoan(g, t);
                 default -> labelsLost(g, t);
             }
         }
@@ -214,10 +234,12 @@ public class BankScreen extends CasinoScreen<BankMenu> {
         UiKit.text(g, t.getStringOr("name", "") + " 님 · " + Tiers.NAME[tier - 1], 12, 44, UiKit.INK_SOFT);
         UiKit.bold(g, t.getStringOr("no", ""), 12, 54, UiKit.INK);
         UiKit.big(g, fmt(t.getLongOr("balance", 0L)) + "칩", 12, 66, 2, 0xFF0F7A42);
+        String perk = t.getStringOr("perk", "");
+        if (!perk.isEmpty()) UiKit.text(g, font.width(perk) > 142 ? font.plainSubstrByWidth(perk, 138) + "…" : perk, 12, 98, 0xFF8A6A1E);
         UiKit.text(g, "손에 든 칩 " + fmt(t.getLongOr("clean", 0L)) + (t.getLongOr("dirty", 0L) > 0 ? " · 더러운 칩 " + fmt(t.getLongOr("dirty", 0L)) : ""), 12, 86, UiKit.INK_SOFT);
         ListTag hist = t.getListOrEmpty("history");
         UiKit.text(g, "최근 거래", 160, 44, UiKit.INK_SOFT);
-        for (int i = 0; i < Math.min(6, hist.size()); i++) {
+        for (int i = 0; i < Math.min(t.getBooleanOr("can_upgrade", false) ? 4 : 6, hist.size()); i++) {
             Tag e = hist.get(i);
             String s = e.asString().orElse("");
             if (font.width(s) > 110) s = font.plainSubstrByWidth(s, 106) + "…";
@@ -247,6 +269,23 @@ public class BankScreen extends CasinoScreen<BankMenu> {
         UiKit.text(g, "수표는 " + fmt(t.getLongOr("check_min", 10000L)) + "칩부터", 8 + 4, 62, UiKit.INK_SOFT);
         int fee10 = t.getIntOr("fee_pct10", 10);
         UiKit.text(g, "송금 수수료 " + (fee10 / 10.0) + "% (보내는 쪽)", 12, 92, UiKit.INK_SOFT);
+    }
+
+    private void labelsLoan(GuiGraphicsExtractor g, CompoundTag t) {
+        UiKit.text(g, "신용 " + t.getStringOr("credit_name", "") + " · 이자 " + t.getIntOr("loan_rate", 10) + "% · " + t.getIntOr("loan_days", 7) + "일", 12, 46, UiKit.INK);
+        long owed = t.getLongOr("loan_owed", 0L);
+        if (owed > 0) {
+            UiKit.text(g, "갚을 돈", 12, 58, UiKit.INK_SOFT);
+            UiKit.big(g, fmt(owed) + "칩", 12, 68, 2, 0xFFC92A31);
+            long left = t.getLongOr("loan_due", 0L) - t.getLongOr("today", 0L);
+            UiKit.text(g, left >= 0 ? "기한까지 " + left + "일" + (t.getBooleanOr("loan_extended", false) ? " (연장함)" : " · 한 번 연장 가능")
+                    : "기한이 " + (-left) + "일 지났어요 · 입금하면 먼저 갚아져요", 12, 86, left >= 0 ? UiKit.INK_SOFT : 0xFFC92A31);
+        } else {
+            long lim = t.getLongOr("loan_limit", 0L);
+            UiKit.text(g, lim > 0 ? "지금 빌릴 수 있는 돈 " + fmt(lim) + "칩" : "신용이 낮아 아직 빌릴 수 없어요", 12, 60, lim > 0 ? 0xFF0F7A42 : 0xFFC92A31);
+            UiKit.text(g, "많이 걸고, 제때 갚으면 신용이 올라요", 12, 72, UiKit.INK_SOFT);
+            UiKit.text(g, "늦으면 신용이 2칸 떨어지고 VIP 혜택이 멈춰요", 12, 84, UiKit.INK_SOFT);
+        }
     }
 
     private void labelsLost(GuiGraphicsExtractor g, CompoundTag t) {

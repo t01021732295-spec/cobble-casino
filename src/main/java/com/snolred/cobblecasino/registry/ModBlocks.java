@@ -68,5 +68,32 @@ public final class ModBlocks {
             p -> new com.snolred.cobblecasino.block.DecoBlock(p, net.minecraft.world.level.block.Block.box(3, 0, 3, 13, 16, 13)),
             () -> deco(Blocks.QUARTZ_BLOCK).noOcclusion());
 
+    // ───────── 2단계: 테이블 · 뒷골목 · VIP ─────────
+    public static final DeferredBlock<TwoPartBlock> CARD_TABLE = BLOCKS.registerBlock("card_table",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.CardTables::open), false),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<TwoPartBlock> DICE_TABLE = BLOCKS.registerBlock("dice_table",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.DiceMenu::open), false),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> COIN_DUEL = BLOCKS.registerBlock("coin_duel",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.CoinDuelMenu::open)),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<com.snolred.cobblecasino.block.BigBlock> VAULT_DOOR = BLOCKS.registerBlock("vault_door",
+            p -> new com.snolred.cobblecasino.block.BigBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.VaultDoorMenu::open)),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> LOAN_SHARK_DESK = BLOCKS.registerBlock("loan_shark_desk",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.menu.LoanSharkMenu::open), () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> BLACK_MARKET = BLOCKS.registerBlock("black_market",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.menu.ArmsMenu::open), () -> sturdy(Blocks.DEEPSLATE_BRICKS).noOcclusion());
+    public static final DeferredBlock<com.snolred.cobblecasino.block.VipCurtainBlock> VIP_CURTAIN = BLOCKS.registerBlock("vip_curtain",
+            p -> new com.snolred.cobblecasino.block.VipCurtainBlock(p, 4), () -> curtain());
+    public static final DeferredBlock<com.snolred.cobblecasino.block.VipCurtainBlock> VVIP_CURTAIN = BLOCKS.registerBlock("vvip_curtain",
+            p -> new com.snolred.cobblecasino.block.VipCurtainBlock(p, 7), () -> curtain());
+
+    private static BlockBehaviour.Properties curtain() {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.RED_WOOL).strength(2.0F, 3_600_000.0F).noOcclusion()
+                .isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false);
+    }
+
     private ModBlocks() {}
 }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/black_market_front",
+    "side": "cobblecasino:block/black_market_side",
+    "top": "cobblecasino:block/black_market_side",
+    "particle": "cobblecasino:block/black_market_side"
+  }
+}

@@ -139,8 +139,9 @@ public class ExchangeMenu extends CasinoMenu {
         d.addExchanged(sp.getUUID(), day(), total);
         d.mint(day(), total);
         Chips.give(sp, total, false);
+        long auto = com.snolred.cobblecasino.bank.Loans.autoCollectFromChips(sp, total);
         ding();
-        ok(used + " → " + fmt(total) + "칩 (" + Chips.describe(total) + ")");
+        ok(used + " → " + fmt(total) + "칩 (" + Chips.describe(total) + ")" + (auto > 0 ? ". 연체 대출 " + fmt(auto) + "칩이 자동으로 갚아졌어요" : ""));
     }
 
     @Override
