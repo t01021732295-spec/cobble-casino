@@ -263,7 +263,7 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
         CompoundTag t = st();
         UiKit.bold(g, "코블 은행 ATM", 10, 9, 0xFFFFFFFF);
         UiKit.right(g, "COBBLE BANK", w - 10, 9, 0xFFE9F7EE);
-        UiKit.text(g, "카드", 270 + 8, 128 - 0, 0xFFE6EDF3);
+        UiKit.text(g, "카드", 270, 136, 0xFFE6EDF3);
         UiKit.text(g, "칩 투입구", 10, 168, 0xFF1D2125);
         UiKit.text(g, "깨끗한 칩·수표", 10, 178, 0xFF4A5057);
         // 옆 버튼 이름 (화면 안쪽 가장자리에)
@@ -328,7 +328,7 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
             int tier = Tiers.clamp(t.getIntOr("card_tier", 1));
             String no = t.getStringOr("card_no", "");
             String tail = no.length() >= 4 ? no.substring(no.length() - 4) : no;
-            UiKit.center(g, t.getStringOr("name", "") + " · " + Tiers.SHORT[tier - 1] + " ****" + tail, cx, top + 90, 0xFF7FB2E0);
+            UiKit.center(g, t.getStringOr("name", "") + " · " + Tiers.SHORT[tier - 1] + " ****" + tail, cx, top - 3, 0xFF7FB2E0);
             return;
         }
         int ix = SCR_X + 8, iy = top + 14;
