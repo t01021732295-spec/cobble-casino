@@ -50,6 +50,7 @@
   "block.cobblecasino.card_table": "카드 테이블",
   "block.cobblecasino.dice_table": "대소 주사위 테이블",
   "block.cobblecasino.coin_duel": "동전 결투대",
+  "block.cobblecasino.jackpot_board": "잭팟 전광판",
   "block.cobblecasino.vault_door": "잃은 칩 금고 문",
   "block.cobblecasino.loan_shark_desk": "사채업자 책상",
   "block.cobblecasino.black_market": "암시장 무기상",
@@ -72,5 +73,7 @@
   "container.cobblecasino.loan_shark": "사채업자",
   "container.cobblecasino.arms": "암시장",
   "entity.cobblecasino.dealer": "딜러",
-  "entity.cobblecasino.collector": "수금꾼"
+  "entity.cobblecasino.collector": "수금꾼",
+  "entity.cobblecasino.banker": "은행원",
+  "entity.cobblecasino.exchanger": "환전원"
 }

@@ -98,6 +98,7 @@ public final class ModItems {
     // ───────── 2단계: 블록 ─────────
     public static final DeferredItem<BlockItem> CARD_TABLE = ITEMS.registerSimpleBlockItem("card_table", ModBlocks.CARD_TABLE);
     public static final DeferredItem<BlockItem> DICE_TABLE = ITEMS.registerSimpleBlockItem("dice_table", ModBlocks.DICE_TABLE);
+    public static final DeferredItem<BlockItem> JACKPOT_BOARD = ITEMS.registerSimpleBlockItem("jackpot_board", ModBlocks.JACKPOT_BOARD);
     public static final DeferredItem<BlockItem> COIN_DUEL = ITEMS.registerSimpleBlockItem("coin_duel", ModBlocks.COIN_DUEL);
     public static final DeferredItem<BlockItem> VAULT_DOOR = ITEMS.registerSimpleBlockItem("vault_door", ModBlocks.VAULT_DOOR, p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> LOAN_SHARK_DESK = ITEMS.registerSimpleBlockItem("loan_shark_desk", ModBlocks.LOAN_SHARK_DESK);

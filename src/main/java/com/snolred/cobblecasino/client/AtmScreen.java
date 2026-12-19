@@ -33,7 +33,7 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
 
     @Override
     protected String layoutKey() {
-        return stage() + "|" + page + "|" + st().getListOrEmpty("others").size() + "|" + st().getListOrEmpty("checks").size();
+        return stage() + "|" + page + "|" + st().getListOrEmpty("others").size() + "|" + st().getListOrEmpty("checks").size() + "|" + (st().getLongOr("loan_owed", 0L) > 0);
     }
 
     @Override
@@ -76,11 +76,22 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
                 left.add(new Side("수표", () -> go("check")));
                 right.add(new Side("잔액 조회", () -> go("balance")));
                 right.add(new Side("거래 내역", () -> go("history")));
-                right.add(new Side("대출", () -> {
-                    send(AtmMenu.A_LOAN);
-                    go("loan");
-                }));
+                right.add(new Side("대출", () -> go("loan")));
                 right.add(new Side("카드 반환", () -> send(AtmMenu.A_EJECT)));
+            }
+            case "loan" -> {
+                if (t.getLongOr("loan_owed", 0L) <= 0) {
+                    for (long a : new long[]{500, 1000, 5000, 10000}) left.add(new Side(fmt(a) + "칩 빌리기", () -> send(AtmMenu.A_LOAN, a, "")));
+                    right.add(new Side("입력 금액", () -> send(AtmMenu.A_LOAN, parse(entry), "")));
+                    right.add(null);
+                } else {
+                    left.add(new Side("전액 갚기", () -> send(AtmMenu.A_LOAN_REPAY, t.getLongOr("loan_owed", 0L), "")));
+                    left.add(new Side("입력 금액 갚기", () -> send(AtmMenu.A_LOAN_REPAY, parse(entry), "")));
+                    right.add(new Side("기한 연장", () -> send(AtmMenu.A_LOAN_EXTEND)));
+                    right.add(null);
+                }
+                right.add(null);
+                right.add(new Side("이전", () -> go("menu")));
             }
             case "deposit" -> {
                 right.add(null);
@@ -372,8 +383,18 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
                 text(g, "8자리를 누르고 바꾸기", ix + 20, iy + 58, c);
             }
             case "loan" -> {
-                text(g, "대출은 다음 업데이트에서", ix + 20, iy + 24, w2);
-                text(g, "열려요", ix + 20, iy + 36, w2);
+                CompoundTag lt = st();
+                text(g, "신용 " + lt.getStringOr("loan_credit", "-") + " · 이자 " + lt.getIntOr("loan_rate", 10) + "%", ix + 20, iy + 14, w2);
+                long owed = lt.getLongOr("loan_owed", 0L);
+                if (owed > 0) {
+                    text(g, "갚을 돈 " + fmt(owed) + "칩", ix + 20, iy + 28, w2);
+                    long left = lt.getLongOr("loan_left", 0L);
+                    text(g, left >= 0 ? "기한까지 " + left + "일" : "기한이 " + (-left) + "일 지났어요", ix + 20, iy + 42, w2);
+                } else {
+                    text(g, "빌릴 수 있는 돈 " + fmt(lt.getLongOr("loan_limit", 0L)) + "칩", ix + 20, iy + 28, w2);
+                    text(g, "입금액은 계좌로 들어가요", ix + 20, iy + 42, w2);
+                }
+                if (!entry.isEmpty()) text(g, "입력 " + entry, ix + 20, iy + 56, w2);
             }
             default -> {
                 var lines = font.split(Component.literal(t.getStringOr("msg", "")), SCR_W - 20);

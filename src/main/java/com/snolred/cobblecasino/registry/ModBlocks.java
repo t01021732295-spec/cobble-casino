@@ -23,9 +23,9 @@ public final class ModBlocks {
     }
 
     public static final DeferredBlock<ServiceBlock> EXCHANGE_COUNTER = BLOCKS.registerBlock("exchange_counter",
-            p -> new ServiceBlock(p, ExchangeMenu::open), () -> sturdy(Blocks.IRON_BLOCK).noOcclusion());
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.entity.StaffEntity.wrap(false, ExchangeMenu::open)), () -> sturdy(Blocks.IRON_BLOCK).noOcclusion());
     public static final DeferredBlock<TwoPartBlock> BANK_COUNTER = BLOCKS.registerBlock("bank_counter",
-            p -> new TwoPartBlock(p, BankMenu::open, false), () -> sturdy(Blocks.STONE_BRICKS).noOcclusion());
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.entity.StaffEntity.wrap(true, BankMenu::open), false), () -> sturdy(Blocks.STONE_BRICKS).noOcclusion());
     public static final DeferredBlock<TwoPartBlock> ATM = BLOCKS.registerBlock("atm",
             p -> new TwoPartBlock(p, AtmMenu::open, true), () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 6));
     public static final DeferredBlock<ChipVaultBlock> CHIP_VAULT = BLOCKS.registerBlock("chip_vault",
@@ -81,6 +81,8 @@ public final class ModBlocks {
     public static final DeferredBlock<com.snolred.cobblecasino.block.BigBlock> VAULT_DOOR = BLOCKS.registerBlock("vault_door",
             p -> new com.snolred.cobblecasino.block.BigBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.VaultDoorMenu::open)),
             () -> sturdy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> JACKPOT_BOARD = BLOCKS.registerBlock("jackpot_board",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.JackpotBoard::show), () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 12));
     public static final DeferredBlock<ServiceBlock> LOAN_SHARK_DESK = BLOCKS.registerBlock("loan_shark_desk",
             p -> new ServiceBlock(p, com.snolred.cobblecasino.menu.LoanSharkMenu::open), () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
     public static final DeferredBlock<ServiceBlock> BLACK_MARKET = BLOCKS.registerBlock("black_market",

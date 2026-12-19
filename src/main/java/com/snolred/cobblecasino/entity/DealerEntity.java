@@ -70,6 +70,11 @@ public class DealerEntity extends WanderingTrader {
         return InteractionResult.SUCCESS;
     }
 
+    /** 직원 NPC가 딜러용 테이블 검사 없이 기본 동작만 쓰도록 */
+    protected void baseAiStep() {
+        super.aiStep();
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();

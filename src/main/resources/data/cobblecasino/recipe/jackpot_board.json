@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GRG",
+    "III"
+  ],
+  "key": {
+    "G": "minecraft:glowstone",
+    "R": "minecraft:redstone_lamp",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:jackpot_board",
+    "count": 1
+  }
+}

@@ -23,6 +23,8 @@ public final class ModRenderers {
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.DEALER.get(), ctx -> new Person<>(ctx, "dealer"));
         event.registerEntityRenderer(ModEntities.COLLECTOR.get(), ctx -> new Person<>(ctx, "collector"));
+        event.registerEntityRenderer(ModEntities.BANKER.get(), ctx -> new Person<>(ctx, "banker"));
+        event.registerEntityRenderer(ModEntities.EXCHANGER.get(), ctx -> new Person<>(ctx, "exchanger"));
     }
 
     public static class Person<T extends Mob> extends HumanoidMobRenderer<T, HumanoidRenderState, HumanoidModel<HumanoidRenderState>> {

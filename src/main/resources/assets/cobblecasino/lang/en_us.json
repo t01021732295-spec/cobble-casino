@@ -50,6 +50,7 @@
   "block.cobblecasino.card_table": "Card Table",
   "block.cobblecasino.dice_table": "Sic Bo Table",
   "block.cobblecasino.coin_duel": "Coin Duel Stand",
+  "block.cobblecasino.jackpot_board": "Jackpot Board",
   "block.cobblecasino.vault_door": "Lost Chip Vault Door",
   "block.cobblecasino.loan_shark_desk": "Loan Shark Desk",
   "block.cobblecasino.black_market": "Black Market",
@@ -72,5 +73,7 @@
   "container.cobblecasino.loan_shark": "Loan Shark",
   "container.cobblecasino.arms": "Black Market",
   "entity.cobblecasino.dealer": "Dealer",
-  "entity.cobblecasino.collector": "Debt Collector"
+  "entity.cobblecasino.collector": "Debt Collector",
+  "entity.cobblecasino.banker": "Banker",
+  "entity.cobblecasino.exchanger": "Exchange Clerk"
 }

@@ -35,7 +35,7 @@ public class AtmMenu extends CasinoMenu {
     public static final int TRAY = 9;
     public static final int STAGE_IDLE = 0, STAGE_PIN = 1, STAGE_MENU = 2;
     public static final int A_PIN = 1, A_DEPOSIT = 2, A_WITHDRAW = 3, A_TRANSFER = 4, A_CHECK = 5, A_STOP_CHECK = 6, A_CHANGE_PIN = 7,
-            A_RECEIPT = 8, A_EJECT = 9, A_LOAN = 10;
+            A_RECEIPT = 8, A_EJECT = 9, A_LOAN = 10, A_LOAN_REPAY = 11, A_LOAN_EXTEND = 12;
 
     private final SimpleContainer cardSlot = new SimpleContainer(1) {
         @Override
@@ -200,7 +200,19 @@ public class AtmMenu extends CasinoMenu {
                 BankOps.receipt(sp, d, a);
                 yield new BankOps.Result(true, "명세표가 나왔어요");
             }
-            case A_LOAN -> new BankOps.Result(false, "대출은 다음 업데이트에서 열려요");
+            case A_LOAN -> {
+                if (amount <= 0) yield null;
+                var lr = com.snolred.cobblecasino.bank.Loans.borrow(sp, a, amount);
+                yield new BankOps.Result(lr.ok(), lr.msg());
+            }
+            case A_LOAN_REPAY -> {
+                var lr = com.snolred.cobblecasino.bank.Loans.repay(sp, a, amount);
+                yield new BankOps.Result(lr.ok(), lr.msg());
+            }
+            case A_LOAN_EXTEND -> {
+                var lr = com.snolred.cobblecasino.bank.Loans.extend(sp, a);
+                yield new BankOps.Result(lr.ok(), lr.msg());
+            }
             default -> null;
         };
         if (r == null) return;
@@ -237,6 +249,17 @@ public class AtmMenu extends CasinoMenu {
         t.putLong("clean", Chips.cleanOn(player));
         t.putLong("dirty", Chips.dirtyOn(player));
         t.putLong("check_min", CasinoConfig.CHECK_MIN.get());
+        d.account(player.getUUID()).ifPresent(acc -> {
+            var srv = player.level().getServer();
+            t.putString("loan_credit", com.snolred.cobblecasino.bank.Loans.CREDIT_NAME[com.snolred.cobblecasino.bank.Loans.credit(acc)]);
+            t.putLong("loan_limit", Math.min(com.snolred.cobblecasino.bank.Loans.limit(acc), com.snolred.cobblecasino.bank.Loans.poolLeft(srv)));
+            t.putInt("loan_rate", (int) Math.round(com.snolred.cobblecasino.bank.Loans.rate(acc) * 100));
+            var ln = com.snolred.cobblecasino.world.CasinoState.get(srv).loans.get(player.getUUID());
+            if (ln != null) {
+                t.putLong("loan_owed", ln.owed);
+                t.putLong("loan_left", ln.dueDay - com.snolred.cobblecasino.bank.GameTime.day(srv));
+            }
+        });
         t.putInt("fee_pct10", (int) Math.round(CasinoConfig.TRANSFER_FEE.get() * 1000));
         if (stage != STAGE_MENU) return;
         BankData.Account a = d.account(player.getUUID()).orElse(null);

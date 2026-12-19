@@ -716,6 +716,7 @@ arm.save(os.path.join(A, 'textures', 'entity', 'equipment', 'humanoid', 'casino.
 w(os.path.join(A, 'equipment', 'casino.json'), {'layers': {'humanoid': [{'texture': f'{NS}:casino'}]}})
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase2_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase3_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
@@ -723,7 +724,7 @@ BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_cou
                'neon_sign': 'neon_sign', 'chip_tile': 'chip_tile', 'mini_slot': 'mini_slot', 'gold_stool': 'gold_stool',
                'chandelier': 'chandelier', 'rabbit_statue': 'rabbit_statue',
                'card_table': 'card_table_0', 'dice_table': 'dice_table_0', 'coin_duel': 'coin_duel', 'vault_door': 'vault_door_4',
-               'loan_shark_desk': 'loan_shark_desk', 'black_market': 'black_market', 'vip_curtain': 'vip_curtain', 'vvip_curtain': 'vvip_curtain'}
+               'loan_shark_desk': 'loan_shark_desk', 'jackpot_board': 'jackpot_board', 'black_market': 'black_market', 'vip_curtain': 'vip_curtain', 'vvip_curtain': 'vvip_curtain'}
 for item, model in BLOCK_ITEMS.items():
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{model}'}})
 
@@ -759,7 +760,7 @@ BLOCKS = {'exchange_counter': ('환전소 카운터', 'Exchange Counter'), 'bank
           'mini_slot': ('미니 슬롯머신 장식', 'Mini Slot Decoration'), 'gold_stool': ('골드 바 의자', 'Gold Bar Stool'),
           'chandelier': ('샹들리에', 'Chandelier'), 'rabbit_statue': ('행운의 토끼 조각상', 'Lucky Rabbit Statue'),
           'card_table': ('카드 테이블', 'Card Table'), 'dice_table': ('대소 주사위 테이블', 'Sic Bo Table'),
-          'coin_duel': ('동전 결투대', 'Coin Duel Stand'), 'vault_door': ('잃은 칩 금고 문', 'Lost Chip Vault Door'),
+          'coin_duel': ('동전 결투대', 'Coin Duel Stand'), 'jackpot_board': ('잭팟 전광판', 'Jackpot Board'), 'vault_door': ('잃은 칩 금고 문', 'Lost Chip Vault Door'),
           'loan_shark_desk': ('사채업자 책상', 'Loan Shark Desk'), 'black_market': ('암시장 무기상', 'Black Market'),
           'vip_curtain': ('VIP 라운지 커튼', 'VIP Lounge Curtain'), 'vvip_curtain': ('VVIP 라운지 커튼', 'VVIP Lounge Curtain')}
 PRIZE_ITEMS = {'casino_map': ('카지노 지도', 'Casino Map'), 'lucky_rabbit_foot': ('행운의 토끼발', 'Lucky Rabbit Foot'),
@@ -785,6 +786,10 @@ ko[f'entity.{NS}.dealer'] = '딜러'
 en[f'entity.{NS}.dealer'] = 'Dealer'
 ko[f'entity.{NS}.collector'] = '수금꾼'
 en[f'entity.{NS}.collector'] = 'Debt Collector'
+ko[f'entity.{NS}.banker'] = '은행원'
+en[f'entity.{NS}.banker'] = 'Banker'
+ko[f'entity.{NS}.exchanger'] = '환전원'
+en[f'entity.{NS}.exchanger'] = 'Exchange Clerk'
 w(os.path.join(A, 'lang', 'ko_kr.json'), ko)
 w(os.path.join(A, 'lang', 'en_us.json'), en)
 
@@ -834,6 +839,7 @@ shaped('black_market', ['IBI', 'ICI', 'DDD'], {'I': 'minecraft:iron_bars', 'B': 
                                                'D': 'minecraft:deepslate_bricks'})
 shaped('vip_curtain', ['GRG', 'RRR', 'RRR'], {'G': 'minecraft:gold_nugget', 'R': 'minecraft:red_wool'}, 6)
 shaped('vvip_curtain', ['GPG', 'PPP', 'PPP'], {'G': 'minecraft:gold_ingot', 'P': 'minecraft:purple_wool'}, 6)
+shaped('jackpot_board', ['GGG', 'GRG', 'III'], {'G': 'minecraft:glowstone', 'R': 'minecraft:redstone_lamp', 'I': 'minecraft:iron_ingot'})
 shaped('bat', ['  L', ' L ', 'S  '], {'L': '#minecraft:logs', 'S': 'minecraft:string'})
 w(os.path.join(D, 'recipe', 'bullet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
                                              'ingredients': ['minecraft:iron_ingot', 'minecraft:gunpowder'],

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/jackpot_board_front",
+    "side": "cobblecasino:block/jackpot_board_side",
+    "top": "cobblecasino:block/jackpot_board_side",
+    "particle": "cobblecasino:block/jackpot_board_side"
+  }
+}

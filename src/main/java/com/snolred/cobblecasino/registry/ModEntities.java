@@ -18,9 +18,16 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<CollectorEntity>> COLLECTOR = ENTITIES.registerEntityType("collector",
             CollectorEntity::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.StaffEntity>> BANKER = ENTITIES.registerEntityType("banker",
+            com.snolred.cobblecasino.entity.StaffEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.StaffEntity>> EXCHANGER = ENTITIES.registerEntityType("exchanger",
+            com.snolred.cobblecasino.entity.StaffEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
+
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(DEALER.get(), DealerEntity.createAttributes().build());
         event.put(COLLECTOR.get(), CollectorEntity.createAttributes().build());
+        event.put(BANKER.get(), DealerEntity.createAttributes().build());
+        event.put(EXCHANGER.get(), DealerEntity.createAttributes().build());
     }
 
     private ModEntities() {}
