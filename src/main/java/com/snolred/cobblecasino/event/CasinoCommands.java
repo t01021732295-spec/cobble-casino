@@ -43,7 +43,9 @@ public final class CasinoCommands {
                     for (BankData.Laundry l : d.laundry.values()) washing += l.payout;
                     say(src, "세탁 중 " + d.laundry.size() + "명 · 찾아갈 칩 " + GameTime.fmt(washing), ChatFormatting.GRAY);
                     return 1;
-                })));
+                }))
+                .then(Commands.literal("uitest").then(Commands.argument("what", StringArgumentType.word()).executes(ctx -> uitest(ctx.getSource(),
+                        StringArgumentType.getString(ctx, "what"))))));
         dis.register(Commands.literal("bank")
                 .then(Commands.literal("balance").executes(ctx -> {
                     var p = ctx.getSource().getPlayerOrException();
@@ -90,6 +92,48 @@ public final class CasinoCommands {
                             }
                             return 1;
                         }))));
+    }
+
+    /** 시험용: 화면을 바로 연다 (관리자). setup = 계좌 + 카드(비밀번호 1234) + 칩 · 수표 · 더러운 칩 */
+    private static int uitest(CommandSourceStack src, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var sp = src.getPlayerOrException();
+        var server = src.getServer();
+        BankData d = BankData.get(server);
+        long day = GameTime.day(server);
+        var pos = sp.blockPosition();
+        switch (what) {
+            case "setup" -> {
+                BankData.Account a = d.open(sp.getUUID(), sp.getName().getString(), day);
+                if (a.balance < 50_000) d.change(a, 50_000 - a.balance, day, "시험 입금", "");
+                BankData.Card c = d.issueCard(a, 1, "1234");
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        BankCardItem.create(com.snolred.cobblecasino.registry.ModItems.card(1), c.no, sp.getUUID(), a.name));
+                Chips.give(sp, 3_456, false);
+                Chips.give(sp, 777, true);
+                com.snolred.cobblecasino.bank.BankOps.issueCheck(sp, d, a, 10_000);
+                say(src, "시험 준비: 계좌 " + a.no + " · 카드 " + BankCardItem.pretty(c.no) + " (비밀번호 1234)", ChatFormatting.GREEN);
+            }
+            case "atm" -> com.snolred.cobblecasino.menu.AtmMenu.openDirect(sp, pos);
+            case "bank" -> com.snolred.cobblecasino.menu.BankMenu.open(sp, pos);
+            case "exchange" -> com.snolred.cobblecasino.menu.ExchangeMenu.open(sp, pos);
+            case "laundry" -> com.snolred.cobblecasino.menu.LaundryMenu.openDirect(sp, pos, false);
+            case "vault" -> {
+                var vp = pos.north(2);
+                sp.level().setBlock(vp, com.snolred.cobblecasino.registry.ModBlocks.CHIP_VAULT.get().defaultBlockState(), 3);
+                if (sp.level().getBlockEntity(vp) instanceof com.snolred.cobblecasino.block.ChipVaultBlockEntity be) {
+                    be.setOwner(sp);
+                    be.items().setItem(0, new net.minecraft.world.item.ItemStack(com.snolred.cobblecasino.registry.ModItems.CHIPS.get(0).get(), 40));
+                    be.items().setItem(1, new net.minecraft.world.item.ItemStack(com.snolred.cobblecasino.registry.ModItems.CHIPS.get(1).get(), 30));
+                    be.items().setItem(2, new net.minecraft.world.item.ItemStack(com.snolred.cobblecasino.registry.ModItems.CHIPS.get(5).get(), 3));
+                    com.snolred.cobblecasino.menu.VaultMenu.open(sp, be);
+                }
+            }
+            default -> {
+                say(src, "setup · atm · bank · exchange · laundry · vault", ChatFormatting.GRAY);
+                return 0;
+            }
+        }
+        return 1;
     }
 
     private static void say(CommandSourceStack src, String s, ChatFormatting c) {

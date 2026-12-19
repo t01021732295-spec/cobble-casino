@@ -59,6 +59,10 @@ public class LaundryMenu extends CasinoMenu {
             sp.sendOverlayMessage(Component.literal("🌙 세탁소는 밤에만 문을 열어요").withStyle(ChatFormatting.DARK_PURPLE));
             return;
         }
+        openDirect(sp, pos, ready);
+    }
+
+    public static void openDirect(ServerPlayer sp, BlockPos pos, boolean ready) {
         sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new LaundryMenu(id, inv, pos), Component.translatable("container.cobblecasino.laundry")),
                 buf -> {});
         if (sp.containerMenu instanceof LaundryMenu m) {

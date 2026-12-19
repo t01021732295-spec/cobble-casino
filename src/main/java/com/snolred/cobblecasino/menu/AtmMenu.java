@@ -81,10 +81,17 @@ public class AtmMenu extends CasinoMenu {
             sp.sendOverlayMessage(Component.literal("📵 이 ATM은 카지노 구역 밖이라 꺼져 있어요. 근처에 카지노 인장을 놓아 주세요").withStyle(ChatFormatting.RED));
             return;
         }
+        openDirect(sp, pos);
+    }
+
+    /** 카드를 손에 들고 ATM 을 누르면 카드가 바로 들어간다 */
+    public static void openDirect(ServerPlayer sp, BlockPos pos) {
         sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new AtmMenu(id, inv, pos), Component.translatable("container.cobblecasino.atm")),
                 buf -> {});
         if (sp.containerMenu instanceof AtmMenu m) {
             m.ok("카드를 넣어 주세요");
+            ItemStack hand = sp.getMainHandItem();
+            if (hand.getItem() instanceof BankCardItem) m.cardSlot.setItem(0, hand.split(1));
             m.sync();
         }
     }

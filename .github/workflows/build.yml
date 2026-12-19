@@ -60,6 +60,21 @@ jobs:
             run "setblock 4 120 0 minecraft:air"
             sleep 1
             run "execute if block 4 121 0 minecraft:air run say ATM_PAIR_OK"
+            run "kill @e[type=minecraft:item]"
+            run "setblock 10 120 0 cobblecasino:atm[facing=north,extra=false]"
+            run "setblock 10 121 0 cobblecasino:atm[facing=north,extra=true]"
+            run "setblock 10 121 0 minecraft:air destroy"
+            sleep 1
+            echo "say TEST atm break upper"; sleep 1
+            run "execute as @e[type=minecraft:item] run data get entity @s Item"
+            run "kill @e[type=minecraft:item]"
+            run "setblock 10 120 0 cobblecasino:atm[facing=north,extra=false]"
+            run "setblock 10 121 0 cobblecasino:atm[facing=north,extra=true]"
+            run "setblock 10 120 0 minecraft:air destroy"
+            sleep 1
+            echo "say TEST atm break lower"; sleep 1
+            run "execute as @e[type=minecraft:item] run data get entity @s Item"
+            run "kill @e[type=minecraft:item]"
             run "casino economy"
             run "loot spawn 0 125 0 mine 2 120 0 minecraft:netherite_pickaxe"
             sleep 1
@@ -71,6 +86,87 @@ jobs:
           grep -q 'Done (' server.log
           grep -q 'BLOCKS_OK' server.log
 
+      - name: Client visual test
+        id: client
+        if: steps.smoke.outcome == 'success' && !contains(github.event.head_commit.message, '[quick]')
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MC_QUICKPLAY: cctest
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 imagemagick x11-utils xdotool
+          mkdir -p run/saves && cp -r run/world run/saves/cctest
+          pip install -q nbtlib
+          python3 - <<'PY'
+          import nbtlib
+          f = nbtlib.load('run/saves/cctest/level.dat')
+          d = f['Data'] if 'Data' in f else f
+          d['allowCommands'] = nbtlib.Byte(1)
+          f.save()
+          PY
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nlang:ko_kr\nguiScale:2\n' > run/options.txt
+          xvfb-run -a -s "-screen 0 1280x720x24+32 +extension GLX +render -noreset" bash -c '
+            ./gradlew runClient --no-daemon > client.log 2>&1 &
+            for i in $(seq 1 90); do sleep 5; grep -q -E "logged in with entity id|Loaded [0-9]+ advancements|joined the game" client.log && break; done
+            sleep 40
+            cmd() { xdotool key t; sleep 1; xdotool type --delay 40 "$1"; sleep 0.5; xdotool key Return; sleep 1.5; }
+            shot() { sleep 2; import -window root "shot-$1.png" || true; }
+            click() { xdotool mousemove $1 $2; sleep 0.4; xdotool click 1; sleep 1.2; }
+            cmd "/gamemode creative"
+            cmd "/time set 18000"
+            cmd "/tp @s 0.5 120 4.5 180 10"
+            cmd "/casino uitest setup"
+            sleep 2
+            cmd "/casino uitest atm"
+            shot atm-pin
+            xdotool type --delay 120 "1234"; sleep 0.5; xdotool key Return
+            shot atm-menu
+            click 790 140
+            shot atm-balance
+            click 790 284
+            click 378 188
+            shot atm-withdraw
+            click 378 236
+            shot atm-done
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest bank"
+            shot bank
+            click 574 158
+            shot bank-card
+            click 704 158
+            shot bank-money
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest exchange"
+            shot exchange
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest laundry"
+            shot laundry
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest vault"
+            shot vault
+            xdotool key Escape; sleep 1.5
+            cmd "/give @s cobblecasino:gold_chip 3"
+            cmd "/setblock 2 120 2 cobblecasino:atm[facing=south]"
+            cmd "/setblock 2 121 2 cobblecasino:atm[facing=south,extra=true]"
+            cmd "/setblock -1 120 2 cobblecasino:bank_counter[facing=south]"
+            cmd "/setblock 0 120 2 cobblecasino:bank_counter[facing=south,extra=true]"
+            cmd "/setblock 4 120 2 cobblecasino:exchange_counter[facing=south]"
+            cmd "/setblock -3 120 2 cobblecasino:chip_vault[facing=south]"
+            cmd "/setblock 6 120 2 cobblecasino:laundry_counter[facing=south]"
+            cmd "/setblock -5 120 2 cobblecasino:casino_seal"
+            cmd "/time set 6000"
+            cmd "/tp @s 0.5 120 8.5 180 10"
+            sleep 4
+            xdotool key F1 || true
+            shot blocks
+            xdotool key F1 || true
+            cmd "/stop"
+            sleep 10
+            pkill -f runClient || true
+          '
+          ls shot-*.png || true
+
       - name: Publish logs for debugging
         if: always()
         run: |
@@ -79,7 +175,9 @@ jobs:
           [ -f build.log ] && tail -c 60000 build.log > /tmp/pub/build-tail.txt || true
           [ -f server.log ] && grep -i -E "cobblecasino|error|exception|caused by|Done \(|failed|_OK|코블|칩|Unknown|Incorrect|Could not" server.log | head -c 200000 > /tmp/pub/server-filtered.txt || true
           [ -f server.log ] && tail -c 80000 server.log > /tmp/pub/server-tail.txt || true
-          echo "build=${{ steps.build.outcome }} smoke=${{ steps.smoke.outcome }} sha=${{ github.sha }}" > /tmp/pub/status.txt
+          [ -f client.log ] && grep -i -E "cobblecasino|missing|unable to|failed to load|exception|error|System chat" client.log | grep -v -E "DEBUG|Masking|ALSA" | head -c 150000 > /tmp/pub/client-filtered.txt || true
+          cp shot-*.png /tmp/pub/ 2>/dev/null || true
+          echo "build=${{ steps.build.outcome }} smoke=${{ steps.smoke.outcome }} client=${{ steps.client.outcome }} sha=${{ github.sha }}" > /tmp/pub/status.txt
           cd /tmp/pub
           git init -q -b ci-log
           git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
