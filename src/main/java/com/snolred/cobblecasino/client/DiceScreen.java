@@ -21,6 +21,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
     private int seenSpin = -1;
     private long animStart = -1;
     private boolean landed = true;
+    private long lastClack;
 
     public DiceScreen(DiceMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, 300, 200);
@@ -99,7 +100,15 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (rolling() && (Util.getMillis() / 110) % 2 == 0) ClientFx.sound(SoundEvents.NOTE_BLOCK_SNARE.value(), 1.6F);
+        if (rolling()) {
+            long el = Util.getMillis() - animStart;
+            float p = el / (float) ROLL_MS;
+            long gap = (long) (70 + p * p * 380);
+            if (Util.getMillis() - lastClack > gap) {
+                lastClack = Util.getMillis();
+                ClientFx.sound(SoundEvents.NOTE_BLOCK_SNARE.value(), 1.3F + (float) Math.random() * 0.6F);
+            }
+        }
         if (!landed && !rolling() && animStart >= 0) {
             landed = true;
             CompoundTag t = st();
@@ -133,16 +142,32 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
         boolean busy = rolling();
         int[] dice = t.getIntArray("dice").orElse(new int[0]);
         int[][] spots = {{30, 52}, {68, 52}, {49, 86}};
+        long el = animStart < 0 ? ROLL_MS : Util.getMillis() - animStart;
+        float p = Math.min(1F, el / (float) ROLL_MS);
         for (int i = 0; i < 3; i++) {
-            int n;
-            int ox = 0, oy = 0;
-            if (busy) {
-                long tick = Util.getMillis() / 90;
-                n = (int) ((tick * 7 + i * 3) % 6) + 1;
-                ox = (int) ((tick * 13 + i * 5) % 7) - 3;
-                oy = (int) ((tick * 11 + i * 3) % 7) - 3;
-            } else n = dice.length == 3 ? dice[i] : i + 2;
-            CardArt.die(g, spots[i][0] + ox, spots[i][1] + oy, 24, n, false);
+            int n = dice.length == 3 ? dice[i] : i + 2;
+            float x = spots[i][0], y = spots[i][1], rot = 0F, sq = 1F;
+            if (p < 1F) {
+                // 컵에서 쏟아져 쟁반 벽에 부딪히며 구르다 멈춘다: 점점 느려지고, 굴러가는 동안 면이 바뀌고 돈다
+                float e = 1F - (1F - p) * (1F - p);
+                float amp = (1F - e) * 26F;
+                double ph = e * 9.0 + i * 2.1;
+                x += (float) (Math.sin(ph) * amp);
+                y += (float) (Math.cos(ph * 1.3) * amp * 0.7);
+                float hop = (float) Math.abs(Math.sin(e * Math.PI * (4 + i))) * (1F - e) * 10F;
+                y -= hop;
+                rot = (float) ((1F - e) * (1F - e) * (6 + i) * Math.sin(e * 7 + i));
+                sq = 1F - (float) Math.abs(Math.sin(e * Math.PI * (4 + i))) * (1F - e) * 0.25F;
+                long step = (long) (e * e * 14);
+                if (p < 0.85F) n = (int) ((step * 5 + i * 3 + (el / (40 + (long) (e * 260))) ) % 6) + 1;
+            }
+            g.pose().pushMatrix();
+            g.pose().translate(x + 12, y + 12);
+            g.pose().rotate(rot);
+            g.pose().scale(1F / sq, sq);
+            if (p < 1F && p > 0F) UiKit.round(g, -11, 10, 22, 4, 2, 0x44000000);
+            CardArt.die(g, -12, -12, 24, n, false);
+            g.pose().popMatrix();
         }
         if (!busy && dice.length == 3) {
             String d = SicBo.describe(dice);

@@ -196,7 +196,14 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         // 공: 반대로 돌다가 위에서 멈춤
         float e = ease();
         double ba = Math.toRadians(-90 - (1F - e) * 900);
-        int br = (int) (R - 10 + (1F - e) * 10);
+        double br = R - 10 + (1F - e) * 10;
+        // 공이 느려지면서 칸 벽에 부딪혀 통통 튄다
+        if (e > 0.55F && e < 0.97F) {
+            double k = (e - 0.55) / 0.42;
+            br += Math.abs(Math.sin(k * Math.PI * 7)) * 6 * (1 - k);
+            ba += Math.sin(k * Math.PI * 7) * 0.08 * (1 - k);
+        }
+        UiKit.circle(g, cx + (int) Math.round(Math.cos(ba) * br) - 2, cy + (int) Math.round(Math.sin(ba) * br) - 2, 6, 0x55000000);
         UiKit.circle(g, cx + (int) Math.round(Math.cos(ba) * br) - 3, cy + (int) Math.round(Math.sin(ba) * br) - 3, 6, 0xFFFFFFFF);
         // 배팅판 펠트
         UiKit.round(g, x + BX - 5, y + BY - 5, 206, 98, 3, 0xFF0B0A0D);

@@ -83,6 +83,22 @@ public class CoinDuelScreen extends CasinoScreen<CoinDuelMenu> {
         }
     }
 
+    private boolean landed = true;
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (animStart < 0) return;
+        long el = Util.getMillis() - animStart;
+        if (el < FLIP_MS * 0.82 && (el / 90) % 2 == 0 && el < FLIP_MS * 0.6) ClientFx.sound(SoundEvents.CHAIN_STEP, 2.0F);
+        if (landed && el < 100) landed = false;
+        if (!landed && el > FLIP_MS * 0.82) {
+            landed = true;
+            ClientFx.sound(SoundEvents.ARMOR_EQUIP_GOLD.value(), 0.8F);
+            ClientFx.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
+        }
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
@@ -115,9 +131,30 @@ public class CoinDuelScreen extends CasinoScreen<CoinDuelMenu> {
         int cx = 40, cy = 174;
         if (t.getIntOr("flip", -1) >= 0) {
             boolean busy = flipping();
-            boolean face = busy ? (Util.getMillis() / 80) % 2 == 0 : t.getBooleanOr("flip_heads", true);
-            int squash = busy ? (int) Math.abs(Math.sin(Util.getMillis() / 60.0) * 10) : 0;
-            UiKit.round(g, cx - 14, cy - 14 + squash, 28, 28 - squash * 2, 12, face ? 0xFFE9B949 : 0xFFB9BEC4);
+            boolean face = t.getBooleanOr("flip_heads", true);
+            float sy = 1F, lift = 0F;
+            if (busy) {
+                // 엄지로 튕겨 올라가 빙글빙글 돌다 떨어져 한 번 튀고 눕는다
+                float p = (Util.getMillis() - animStart) / (float) FLIP_MS;
+                float air = Math.min(1F, p / 0.82F);
+                lift = (float) Math.sin(Math.PI * air) * 46F;
+                if (p > 0.82F) lift = (float) Math.sin(Math.PI * (p - 0.82F) / 0.18F) * 6F;
+                double turns = (1 - (1 - air) * (1 - air)) * 9.5;
+                double ang = turns * Math.PI * 2;
+                sy = (float) Math.cos(ang);
+                if (p > 0.82F) sy = 1F;
+                face = sy >= 0 ? face : !face;
+                if (p <= 0.82F) face = (((int) Math.floor(turns * 2 + 0.5)) % 2 == 0) == t.getBooleanOr("flip_heads", true);
+                sy = Math.abs(sy);
+            }
+            UiKit.round(g, cx - 12, cy + 12, 24, 4, 2, 0x44000000);
+            g.pose().pushMatrix();
+            g.pose().translate(cx, cy - lift);
+            g.pose().scale(1F, Math.max(0.08F, sy));
+            UiKit.round(g, -14, -14, 28, 28, 12, face ? 0xFF8A6A1E : 0xFF6F767E);
+            UiKit.round(g, -13, -13, 26, 26, 12, face ? 0xFFE9B949 : 0xFFB9BEC4);
+            UiKit.round(g, -9, -9, 18, 18, 8, face ? 0xFFFFE9A8 : 0xFFDDE2E8);
+            g.pose().popMatrix();
             if (!busy) {
                 UiKit.center(g, face ? "앞" : "뒤", cx, cy - 4, 0xFF2A1D03);
                 UiKit.text(g, t.getStringOr("flip_a", "") + " vs " + t.getStringOr("flip_b", ""), 64, 162, CREAM);

@@ -16,6 +16,7 @@ public class PokerScreen extends CasinoScreen<PokerMenu> {
     private String raiseText = "";
     private EditBox raiseBox;
     private int seenHand = -1, seenPhase = -1;
+    private final DealAnim dealFx = new DealAnim();
 
     public PokerScreen(PokerMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, 330, 240);
@@ -63,6 +64,7 @@ public class PokerScreen extends CasinoScreen<PokerMenu> {
     protected void onState() {
         CompoundTag t = st();
         int hand = t.getIntOr("hand_id", 0), phase = t.getIntOr("phase", 0);
+        if (hand != seenHand && seenHand >= 0) dealFx.reset();
         if (seenHand >= 0 && (hand != seenHand || phase != seenPhase)) {
             if (phase == 5) ClientFx.sound(SoundEvents.PLAYER_LEVELUP, 1.3F);
             else if (phase > 0) ClientFx.sound(SoundEvents.BOOK_PAGE_TURN, 1.2F);
@@ -100,7 +102,7 @@ public class PokerScreen extends CasinoScreen<PokerMenu> {
         int[] board = t.getIntArray("board").orElse(new int[0]);
         int bx = 165 - 5 * 24 / 2;
         for (int i = 0; i < 5; i++) {
-            if (i < board.length) CardArt.card(g, bx + i * 24, 70, board[i]);
+            if (i < board.length) dealFx.draw(g, "b" + i, board[i], bx + i * 24, 70, 165 - CardArt.W / 2, 54, false);
             else UiKit.outline(g, bx + i * 24, 70, CardArt.W, CardArt.H, 0x55FFFFFF);
         }
         UiKit.center(g, "팟 " + fmt(t.getLongOr("pot", 0L)) + " · " + PHASE[Math.max(0, Math.min(5, phase))], 165, 106, 0xFFFFE9A8);
@@ -123,10 +125,11 @@ public class PokerScreen extends CasinoScreen<PokerMenu> {
             if (phase == 5 && won > 0) tag = "+" + fmt(won);
             UiKit.text(g, tag, sx + 4, sy + 24, won > 0 && phase == 5 ? 0xFF8CF0B0 : 0xFFC9C0B3);
             int[] hole = s.getIntArray("hole").orElse(new int[0]);
-            for (int k = 0; k < hole.length; k++) CardArt.small(g, sx + 54 + k * 16, sy + 4, folded ? -1 : hole[k]);
+            for (int k = 0; k < hole.length; k++) dealFx.draw(g, "s" + i + "_" + k, folded ? -1 : hole[k], sx + 54 + k * 16, sy + 4, 158, 54, true);
             String hn = s.getStringOr("hand", "");
             if (!hn.isEmpty()) UiKit.text(g, hn, sx + 4, sy + 33, 0xFFFFE9A8);
         }
+        dealFx.prime();
         String my = t.getStringOr("my_hand", "");
         if (me >= 0 && !my.isEmpty() && phase >= 2) UiKit.text(g, "내 패", 12, 160, 0xFFC9C0B3);
             UiKit.text(g, my, 12, 171, 0xFFFFE9A8);

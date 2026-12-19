@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
     private int seenRound = -1;
     private int seenPhase = -1;
+    private final DealAnim dealFx = new DealAnim();
 
     public BlackjackScreen(BlackjackMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, 300, 214);
@@ -62,6 +63,7 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
     protected void onState() {
         CompoundTag t = st();
         int round = t.getIntOr("round", 0), phase = t.getIntOr("phase", 0);
+        if (round != seenRound && seenRound >= 0) dealFx.reset();
         if (seenRound >= 0 && (round != seenRound || phase != seenPhase)) {
             if (phase == 2) {
                 long pay = t.getLongOr("payout", 0L);
@@ -85,6 +87,10 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
         UiKit.round(g, x + 8, y + 36, w - 16, 142, 40, 0xFF0B0A0D);
         UiKit.round(g, x + 9, y + 37, w - 18, 140, 40, 0xFF0F5A32);
         UiKit.outline(g, x + 12, y + 40, w - 24, 134, 0x558A6A1E);
+        // 카드 통 (슈)
+        UiKit.round(g, x + w - 50, y + 42, 30, 36, 3, 0xFF0B0A0D);
+        UiKit.round(g, x + w - 49, y + 43, 28, 34, 3, 0xFF3A2410);
+        CardArt.card(g, x + w - 46, y + 44, -1);
     }
 
     @Override
@@ -93,8 +99,9 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
         int phase = t.getIntOr("phase", 0);
         UiKit.center(g, "딜러는 17 이상에서 멈춰요 · 보험 없음", w / 2, 44, 0xFF8FCFA6);
         int[] dealer = t.getIntArray("dealer").orElse(new int[0]);
-        int dx = w / 2 - (dealer.length * 24) / 2;
-        for (int i = 0; i < dealer.length; i++) CardArt.card(g, dx + i * 24, 56, dealer[i]);
+        int dx = w / 2 - 48;
+        int shoeX = w - 46, shoeY = 44;
+        for (int i = 0; i < dealer.length; i++) dealFx.draw(g, "d" + i, dealer[i], dx + i * 24, 56, shoeX, shoeY, false);
         if (dealer.length > 0) UiKit.text(g, "딜러 " + t.getIntOr("dealer_total", 0) + (phase == 1 ? "+?" : ""), dx + dealer.length * 24 + 6, 66, CREAM);
         var hands = t.getListOrEmpty("hands");
         int active = t.getIntOr("active", 0);
@@ -102,8 +109,8 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
         for (int hi = 0; hi < n; hi++) {
             if (!(hands.get(hi) instanceof CompoundTag hd)) continue;
             int[] cards = hd.getIntArray("cards").orElse(new int[0]);
-            int cx = n == 1 ? w / 2 - (cards.length * 16 + 6) / 2 : 30 + hi * 140;
-            for (int i = 0; i < cards.length; i++) CardArt.card(g, cx + i * 16, 112 - i * 2, cards[i]);
+            int cx = n == 1 ? w / 2 - 40 : 30 + hi * 140;
+            for (int i = 0; i < cards.length; i++) dealFx.draw(g, "h" + hi + "_" + i, cards[i], cx + i * 16, 112 - i * 2, shoeX, shoeY, false);
             int total = hd.getIntOr("total", 0);
             String tl = (hd.getBooleanOr("soft", false) && total <= 21 ? "소프트 " : "") + total + (total > 21 ? " 버스트" : "");
             int col = total > 21 ? 0xFFFF7A7A : total == 21 ? 0xFFFFE9A8 : CREAM;
@@ -115,6 +122,7 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
                 UiKit.text(g, r, cx, 156, m >= 2 ? 0xFF8CF0B0 : m >= 1 ? 0xFFC9C0B3 : 0xFFFF7A7A);
             }
         }
+        dealFx.prime();
         if (phase == 0 && n == 0) UiKit.center(g, "칩을 올리고 딜을 누르세요", w / 2, 120, 0xFFC9C0B3);
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L);
         UiKit.text(g, "칩 " + fmt(clean + dirty) + " · 판돈 " + fmt(t.getLongOr("pending", 0L)) + " · 최대 " + fmt(t.getLongOr("max", 0L)), 12, 24, 0xFFFFC34D);
