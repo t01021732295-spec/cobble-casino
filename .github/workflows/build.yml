@@ -264,9 +264,9 @@ jobs:
             shot vaultdoor
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest shark"
-            click 518 402
+            click 518 410
             xdotool type --delay 60 "1000"; sleep 0.5
-            click 686 402
+            click 686 410
             shot shark
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest arms"
@@ -342,7 +342,7 @@ jobs:
             cmd "/give @s cobblecasino:pistol"
             cmd "/give @s cobblecasino:war_axe"
             cmd "/give @s cobblecasino:nailed_bat"
-            cmd "/tp @s 0.5 121 10.5 180 15"
+            cmd "/tp @s 0.5 121 8.5 180 20"
             sleep 4
             shot games2
             cmd "/item replace entity @s armor.chest with cobblecasino:neon_jacket"

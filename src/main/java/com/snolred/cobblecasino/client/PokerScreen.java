@@ -134,7 +134,8 @@ public class PokerScreen extends CasinoScreen<PokerMenu> {
         if (me >= 0 && !my.isEmpty() && phase >= 2) UiKit.text(g, "내 패", 12, 160, 0xFFC9C0B3);
             UiKit.text(g, my, 12, 171, 0xFFFFE9A8);
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L);
-        UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " · 빅블라인드 " + fmt(t.getLongOr("bb", 0L)), 12, 22, 0xFFFFC34D);
+        UiKit.text(g, "칩 " + fmt(clean + dirty), 12, 22, 0xFFFFC34D);
+        UiKit.text(g, "BB " + fmt(t.getLongOr("bb", 0L)), 12, 32, 0xFFC9C0B3);
         String res = t.getStringOr("result", "");
         boolean blink = (Util.getMillis() / 400) % 2 == 0;
         if (!res.isEmpty() && (phase == 5 || phase == 0)) UiKit.text(g, font.width(res) > w - 24 ? font.plainSubstrByWidth(res, w - 30) + "…" : res, 12, 198, blink ? 0xFF8CF0B0 : 0xFFFFE9A8);

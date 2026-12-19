@@ -13,7 +13,7 @@ public class LoanSharkScreen extends CasinoScreen<LoanSharkMenu> {
     private String nameText = "";
 
     public LoanSharkScreen(LoanSharkMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 250, 196);
+        super(menu, inv, title, 250, 212);
     }
 
     @Override
@@ -24,15 +24,15 @@ public class LoanSharkScreen extends CasinoScreen<LoanSharkMenu> {
     @Override
     protected void build() {
         boolean owe = st().getLongOr("owed", 0L) > 0;
-        EditBox ab = box(14, 112, 100, "금액 (예: 5000, 1만)", amountText, 12);
+        EditBox ab = box(14, 124, 100, "금액 (예: 5000, 1만)", amountText, 12);
         ab.setResponder(s -> amountText = s);
-        UiButton borrow = button("빌리기", 120, 110, 56, 18, UiButton.RED, () -> send(LoanSharkMenu.A_BORROW, parse(amountText), ""));
+        UiButton borrow = button("빌리기", 120, 122, 56, 18, UiButton.RED, () -> send(LoanSharkMenu.A_BORROW, parse(amountText), ""));
         borrow.active = !owe;
-        UiButton repay = button("갚기", 180, 110, 56, 18, UiButton.GREEN, () -> send(LoanSharkMenu.A_REPAY, parse(amountText), ""));
+        UiButton repay = button("갚기", 180, 122, 56, 18, UiButton.GREEN, () -> send(LoanSharkMenu.A_REPAY, parse(amountText), ""));
         repay.active = owe;
-        EditBox nb = box(14, 136, 100, "남의 이름", nameText, 16);
+        EditBox nb = box(14, 148, 100, "남의 이름", nameText, 16);
         nb.setResponder(s -> nameText = s);
-        button("대신 갚아 주기", 120, 134, 116, 18, UiButton.DARK, () -> send(LoanSharkMenu.A_REPAY_FOR, parse(amountText), nameText));
+        button("대신 갚아 주기", 120, 146, 116, 18, UiButton.DARK, () -> send(LoanSharkMenu.A_REPAY_FOR, parse(amountText), nameText));
     }
 
     @Override
@@ -43,7 +43,7 @@ public class LoanSharkScreen extends CasinoScreen<LoanSharkMenu> {
         UiKit.round(g, x, y, w, h, 3, 0xFF050505);
         UiKit.roundGradient(g, x + 1, y + 1, w - 2, h - 2, 3, 0xFF2A1A1A, 0xFF0E0A0A);
         UiKit.outline(g, x + 3, y + 3, w - 6, h - 6, 0xFF5C1A1A);
-        UiKit.round(g, x + 10, y + 24, w - 20, 80, 3, 0xFF140E0E);
+        UiKit.round(g, x + 10, y + 24, w - 20, 92, 3, 0xFF140E0E);
         UiKit.hazard(g, x + 6, y + 6, w - 12, 4);
     }
 
@@ -68,7 +68,7 @@ public class LoanSharkScreen extends CasinoScreen<LoanSharkMenu> {
             UiKit.text(g, "기한을 넘기면 밤에 수금꾼이 찾아와요.", 16, y + 28, 0xFFFF7A7A);
             UiKit.text(g, "오래 버티거나 수금꾼을 잡을수록 더 세져요.", 16, y + 40, 0xFFFF7A7A);
         }
-        UiKit.text(g, "내 칩 " + fmt(t.getLongOr("chips", 0L)) + " (더러운 " + fmt(t.getLongOr("dirty", 0L)) + ")", 16, 92, 0xFFFFC34D);
-        message(g, 14, 162, w - 28);
+        UiKit.text(g, "내 칩 " + fmt(t.getLongOr("chips", 0L)) + " (더러운 " + fmt(t.getLongOr("dirty", 0L)) + ")", 16, 104, 0xFFFFC34D);
+        message(g, 14, 176, w - 28);
     }
 }

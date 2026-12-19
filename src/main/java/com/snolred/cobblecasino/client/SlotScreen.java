@@ -208,20 +208,20 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
         double frac = p - base;
         int cy = ry + REEL_H / 2;
         g.enableScissor(rx, ry, rx + REEL_W, ry + REEL_H);
-        for (int k = -2; k <= 2; k++) {
-            int sym = symbolAt(reel, base - k);
-            // 띠는 아래로 흐른다: 위치가 늘면 심볼이 아래로 내려감
-            int iy = (int) Math.round(cy + (k + frac) * CELL);
-            if (v > 0.18) {
-                for (int gh = 2; gh >= 1; gh--) {
-                    drawIcon(g, sym, rx + REEL_W / 2, iy - (int) (gh * v * CELL * 0.35), stretch);
-                    g.fill(rx, ry, rx + REEL_W, ry + REEL_H, 0x55F4EEE2);
-                }
+        // 띠는 아래로 흐른다: 위치가 늘면 심볼이 아래로 내려감. 빠를 땐 위쪽에 흐린 잔상을 먼저 깔고 덮는다
+        if (v > 0.18) {
+            for (int k = -2; k <= 2; k++) {
+                int iy = (int) Math.round(cy + (k + frac) * CELL);
+                drawIcon(g, symbolAt(reel, base - k), rx + REEL_W / 2, iy - (int) (v * CELL * 0.45), stretch);
             }
-            drawIcon(g, sym, rx + REEL_W / 2, iy, stretch);
+            g.fill(rx, ry, rx + REEL_W, ry + REEL_H, 0x99F4EEE2);
+        }
+        for (int k = -2; k <= 2; k++) {
+            int iy = (int) Math.round(cy + (k + frac) * CELL);
+            drawIcon(g, symbolAt(reel, base - k), rx + REEL_W / 2, iy, stretch);
         }
         if (v > 0.18) {
-            int a = (int) Math.min(120, v * 140);
+            int a = (int) Math.min(60, v * 60);
             g.fill(rx, ry, rx + REEL_W, ry + REEL_H, (a << 24) | 0xF4EEE2);
             long off = (Util.getMillis() / 12) % 9;
             for (int s = -9; s < REEL_H; s += 9) {

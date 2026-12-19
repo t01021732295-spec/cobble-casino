@@ -72,7 +72,7 @@ public final class TableRound {
     }
 
     public static TableRound get(ServerLevel level, BlockPos pos, Rules rules) {
-        return ROUNDS.computeIfAbsent(House.key(level, pos), k -> new TableRound(rules, level, pos));
+        return ROUNDS.computeIfAbsent(House.key(level, pos) + "#" + System.identityHashCode(rules), k -> new TableRound(rules, level, pos));
     }
 
     public long now() {
