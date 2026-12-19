@@ -77,6 +77,8 @@ public class CasinoState extends SavedData {
     /** 이번 주 서버 하우스 게임 순손실 (돌려받기) */
     public final Map<UUID, Long> weekLoss = new HashMap<>();
     public long weekStartDay = -1;
+    /** 도박 전용 모드: 시작 칩 · 하루 한 번 기본 칩 (/casino gamblemode) */
+    public boolean gambleMode;
     /** 마지막 베팅한 날 (등급 유지) */
     public final Map<UUID, Long> lastBetDay = new HashMap<>();
 
@@ -163,6 +165,7 @@ public class CasinoState extends SavedData {
         weekLoss.forEach((k, v) -> wl.putLong(k.toString(), v));
         root.put("week_loss", wl);
         root.putLong("week_start", weekStartDay);
+        root.putBoolean("gamble_mode", gambleMode);
         CompoundTag lb = new CompoundTag();
         lastBetDay.forEach((k, v) -> lb.putLong(k.toString(), v));
         root.put("last_bet", lb);
@@ -219,6 +222,7 @@ public class CasinoState extends SavedData {
         CompoundTag wl = root.getCompoundOrEmpty("week_loss");
         for (String k : wl.keySet()) parse(k).ifPresent(u -> d.weekLoss.put(u, wl.getLongOr(k, 0L)));
         d.weekStartDay = root.getLongOr("week_start", -1L);
+        d.gambleMode = root.getBooleanOr("gamble_mode", false);
         CompoundTag lb = root.getCompoundOrEmpty("last_bet");
         for (String k : lb.keySet()) parse(k).ifPresent(u -> d.lastBetDay.put(u, lb.getLongOr(k, 0L)));
         return d;

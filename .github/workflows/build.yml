@@ -128,6 +128,8 @@ jobs:
             echo "say TEST vault door break middle"; sleep 1
             run "execute as @e[type=minecraft:item] run data get entity @s Item"
             run "kill @e[type=minecraft:item]"
+            run "casino gamblemode on"
+            run "casino gamblemode off"
             run "duel accept"
             run "casino rtp"
             sleep 3
@@ -147,6 +149,7 @@ jobs:
           grep -q 'GAMES2_OK' server.log
           grep -q 'VAULT_BIG_OK' server.log
           grep -q 'JACKPOT_BOARD_OK' server.log
+          grep -q 'GAMBLE_MODE_ON' server.log
           grep -q 'BANKER_SPAWN_OK' server.log
           grep -q 'POKER_EVAL_OK' server.log
 
@@ -351,6 +354,26 @@ jobs:
             cmd "/tp @s 0.5 121 8.5 180 20"
             sleep 4
             shot games2
+            cmd "/time set 13000"
+            cmd "/tp @s 0.5 120 80.5 180 0"
+            sleep 3
+            cmd "/casino build"
+            sleep 8
+            cmd "/tp @s 0.5 124 92.5 180 10"
+            sleep 5
+            shot casino-outside
+            cmd "/tp @s 0.5 121 74.5 180 8"
+            sleep 4
+            shot casino-lobby
+            cmd "/tp @s 0.5 125 60.5 180 25"
+            sleep 4
+            shot casino-hall
+            cmd "/tp @s 14.5 121 46.5 90 15"
+            sleep 3
+            shot casino-tables
+            cmd "/tp @s 0.5 120 8.5 0 0"
+            cmd "/time set 6000"
+            sleep 2
             cmd "/item replace entity @s armor.chest with cobblecasino:neon_jacket"
             cmd "/item replace entity @s armor.head with cobblecasino:gold_party_hat"
             cmd "/tp @s 0.5 120 8.5 0 0"

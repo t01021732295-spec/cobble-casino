@@ -47,6 +47,17 @@ public final class CasinoCommands {
                     return 1;
                 }))
                 .then(Commands.literal("rtp").executes(ctx -> rtp(ctx.getSource())))
+                .then(Commands.literal("gamblemode")
+                        .executes(ctx -> gambleMode(ctx.getSource(), null))
+                        .then(Commands.literal("on").executes(ctx -> gambleMode(ctx.getSource(), true)))
+                        .then(Commands.literal("off").executes(ctx -> gambleMode(ctx.getSource(), false))))
+                .then(Commands.literal("build").executes(ctx -> {
+                    var sp = ctx.getSource().getPlayerOrException();
+                    String r = com.snolred.cobblecasino.game.CasinoBuilder.build((net.minecraft.server.level.ServerLevel) sp.level(), sp.blockPosition(),
+                            sp.getDirection());
+                    say(ctx.getSource(), "🏛 " + r, ChatFormatting.GOLD);
+                    return 1;
+                }))
                 .then(Commands.literal("log").executes(ctx -> log(ctx.getSource(), 10))
                         .then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 50))
                                 .executes(ctx -> log(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "count")))))
@@ -108,6 +119,19 @@ public final class CasinoCommands {
         String r = accept ? com.snolred.cobblecasino.game.Duels.accept(sp) : com.snolred.cobblecasino.game.Duels.deny(sp);
         say(src, r.startsWith("!") ? r.substring(1) : r, r.startsWith("!") ? ChatFormatting.RED : ChatFormatting.GOLD);
         return r.startsWith("!") ? 0 : 1;
+    }
+
+    private static int gambleMode(CommandSourceStack src, @org.jspecify.annotations.Nullable Boolean on) {
+        var cs = com.snolred.cobblecasino.world.CasinoState.get(src.getServer());
+        if (on != null) {
+            cs.gambleMode = on;
+            cs.setDirty();
+        }
+        say(src, "도박 전용 모드 " + (cs.gambleMode ? "켜짐: 처음 들어오면 시작 칩 " + GameTime.fmt(com.snolred.cobblecasino.game.GambleMode.START)
+                + "칩, 칩이 " + GameTime.fmt(com.snolred.cobblecasino.game.GambleMode.BROKE) + " 아래면 하루 한 번 " + GameTime.fmt(com.snolred.cobblecasino.game.GambleMode.DAILY) + "칩"
+                : "꺼짐: 칩은 자원 환전으로만 들어와요") + " (GAMBLE_MODE_" + (cs.gambleMode ? "ON" : "OFF") + ")", cs.gambleMode ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+        if (on != null && on) for (var p : src.getServer().getPlayerList().getPlayers()) com.snolred.cobblecasino.game.GambleMode.tick(p);
+        return 1;
     }
 
     /** 시험용: 화면을 바로 연다 (관리자). setup = 계좌 + 카드(비밀번호 1234) + 칩 · 수표 · 더러운 칩 */
