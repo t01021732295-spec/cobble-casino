@@ -49,7 +49,13 @@ public final class Shows {
         m.setYHeadRot(yaw);
         m.setYBodyRot(yaw);
         LIVE.add(m.getUUID());
-        level.addFreshEntity(m);
+        boolean ok = level.addFreshEntity(m);
+        com.snolred.cobblecasino.CobbleCasino.LOGGER.info("SHOW_SPAWN {} {} at {} {} {} added={} removed={}", m.getClass().getSimpleName(), name,
+                String.format("%.1f", x), String.format("%.1f", y), String.format("%.1f", z), ok, m.isRemoved());
+        if (!ok) {
+            LIVE.remove(m.getUUID());
+            return null;
+        }
         return m;
     }
 

@@ -249,6 +249,10 @@ public final class Arena {
 
         private void finish() {
             for (int i = 0; i < 2; i++) {
+                Mob a = actors[i];
+                com.snolred.cobblecasino.CobbleCasino.LOGGER.info("ARENA_ACTOR {} {}", i, a == null ? "null" : (a.isRemoved() ? "removed:" + a.getRemovalReason() : "alive"));
+            }
+            for (int i = 0; i < 2; i++) {
                 Deque<Boolean> f = FORM.computeIfAbsent(pair[i].name(), n -> new ArrayDeque<>());
                 f.addFirst(i == winner);
                 while (f.size() > 5) f.removeLast();
