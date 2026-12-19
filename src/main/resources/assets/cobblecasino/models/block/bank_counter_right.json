@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/bank_counter_front_right",
+    "side": "cobblecasino:block/bank_counter_side",
+    "top": "cobblecasino:block/bank_counter_top",
+    "particle": "cobblecasino:block/bank_counter_side"
+  }
+}

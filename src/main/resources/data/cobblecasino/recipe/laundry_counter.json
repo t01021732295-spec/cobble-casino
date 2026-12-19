@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BCB",
+    "DDD"
+  ],
+  "key": {
+    "B": "minecraft:iron_bars",
+    "C": "cobblecasino:black_chip",
+    "D": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "id": "cobblecasino:laundry_counter",
+    "count": 1
+  }
+}

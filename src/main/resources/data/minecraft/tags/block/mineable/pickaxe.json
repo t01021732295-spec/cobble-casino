@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "cobblecasino:exchange_counter",
+    "cobblecasino:bank_counter",
+    "cobblecasino:atm",
+    "cobblecasino:chip_vault",
+    "cobblecasino:laundry_counter",
+    "cobblecasino:casino_seal"
+  ]
+}

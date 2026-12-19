@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/exchange_counter_front",
+    "side": "cobblecasino:block/exchange_counter_side",
+    "top": "cobblecasino:block/exchange_counter_top",
+    "particle": "cobblecasino:block/exchange_counter_side"
+  }
+}

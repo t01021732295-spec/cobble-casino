@@ -1,0 +1,41 @@
+package com.snolred.cobblecasino;
+
+import com.mojang.logging.LogUtils;
+import com.snolred.cobblecasino.event.CasinoCommands;
+import com.snolred.cobblecasino.event.CasinoEvents;
+import com.snolred.cobblecasino.net.CasinoNet;
+import com.snolred.cobblecasino.registry.ModBlockEntities;
+import com.snolred.cobblecasino.registry.ModBlocks;
+import com.snolred.cobblecasino.registry.ModItems;
+import com.snolred.cobblecasino.registry.ModMenus;
+import com.snolred.cobblecasino.registry.ModTabs;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+/** 코블 카지노: 라스베가스풍 대형 도박 모드. 0단계 = 칩 · 수표 · 은행 계좌와 카드 · 환전소 · ATM · 금고 · 세탁소 · 카지노 인장 */
+@Mod(CobbleCasino.MODID)
+public class CobbleCasino {
+    public static final String MODID = "cobblecasino";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public CobbleCasino(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModMenus.MENUS.register(modBus);
+        ModTabs.TABS.register(modBus);
+        modBus.addListener(CasinoNet::register);
+        NeoForge.EVENT_BUS.register(CasinoEvents.class);
+        NeoForge.EVENT_BUS.register(CasinoCommands.class);
+        container.registerConfig(ModConfig.Type.SERVER, CasinoConfig.SPEC);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+}

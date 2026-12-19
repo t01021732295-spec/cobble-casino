@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "extra=false,facing=north": {
+      "model": "cobblecasino:block/bank_counter_left"
+    },
+    "extra=true,facing=north": {
+      "model": "cobblecasino:block/bank_counter_right"
+    },
+    "extra=false,facing=east": {
+      "model": "cobblecasino:block/bank_counter_left",
+      "y": 90
+    },
+    "extra=true,facing=east": {
+      "model": "cobblecasino:block/bank_counter_right",
+      "y": 90
+    },
+    "extra=false,facing=south": {
+      "model": "cobblecasino:block/bank_counter_left",
+      "y": 180
+    },
+    "extra=true,facing=south": {
+      "model": "cobblecasino:block/bank_counter_right",
+      "y": 180
+    },
+    "extra=false,facing=west": {
+      "model": "cobblecasino:block/bank_counter_left",
+      "y": 270
+    },
+    "extra=true,facing=west": {
+      "model": "cobblecasino:block/bank_counter_right",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gold_block",
+    "minecraft:emerald_block",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "cobblecasino:casino_seal",
+    "count": 1
+  }
+}

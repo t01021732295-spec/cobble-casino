@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "ICI",
+    "IBI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "cobblecasino:gold_chip",
+    "C": "minecraft:chest",
+    "B": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "cobblecasino:chip_vault",
+    "count": 1
+  }
+}

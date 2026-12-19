@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "IGI",
+    "PIP"
+  ],
+  "key": {
+    "P": "minecraft:glass_pane",
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gold_block"
+  },
+  "result": {
+    "id": "cobblecasino:exchange_counter",
+    "count": 1
+  }
+}

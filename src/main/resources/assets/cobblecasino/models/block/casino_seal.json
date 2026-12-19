@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cobblecasino:block/casino_seal_top",
+    "side": "cobblecasino:block/casino_seal_side"
+  }
+}

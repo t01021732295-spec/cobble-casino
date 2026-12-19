@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="스놀레드"
+description='''
+코블 카지노: 라스베가스풍 대형 도박 모드. 칩·수표·은행 계좌와 카드, 환전소, 세탁소.
+Cobble Casino: a Las Vegas style casino mod. Chips, checks, bank accounts and cards, exchange counter, laundromat.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

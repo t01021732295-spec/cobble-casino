@@ -1,0 +1,97 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build with Gradle
+        id: build
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew build --no-daemon 2>&1 | tee build.log
+
+      - name: Server smoke test
+        id: smoke
+        if: steps.build.outcome == 'success'
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\npause-when-empty-seconds=0\n' > run/server.properties
+          (
+            until grep -q 'Done (' server.log 2>/dev/null; do sleep 2; done
+            sleep 8
+            run() { echo "$1"; sleep 0.8; }
+            run "forceload add 0 0"
+            run "fill -4 119 -4 8 119 8 minecraft:stone"
+            run "setblock 0 120 0 cobblecasino:casino_seal"
+            run "setblock 2 120 0 cobblecasino:exchange_counter[facing=north]"
+            run "setblock 4 120 0 cobblecasino:atm[facing=north,extra=false]"
+            run "setblock 4 121 0 cobblecasino:atm[facing=north,extra=true]"
+            run "setblock 6 120 0 cobblecasino:bank_counter[facing=north,extra=false]"
+            run "setblock 0 120 2 cobblecasino:chip_vault[facing=north]"
+            run "setblock 2 120 2 cobblecasino:laundry_counter[facing=north]"
+            run "execute if block 0 120 0 cobblecasino:casino_seal if block 4 121 0 cobblecasino:atm if block 0 120 2 cobblecasino:chip_vault run say BLOCKS_OK"
+            run "setblock 4 120 0 minecraft:air"
+            sleep 1
+            run "execute if block 4 121 0 minecraft:air run say ATM_PAIR_OK"
+            run "casino economy"
+            run "loot spawn 0 125 0 mine 2 120 0 minecraft:netherite_pickaxe"
+            sleep 1
+            run "execute as @e[type=minecraft:item] run data get entity @s Item"
+            run "time set 18000"
+            run "casino economy"
+            sleep 3; echo "stop"
+          ) | timeout 900 ./gradlew runServer --no-daemon 2>&1 | tee server.log || true
+          grep -q 'Done (' server.log
+          grep -q 'BLOCKS_OK' server.log
+
+      - name: Publish logs for debugging
+        if: always()
+        run: |
+          mkdir -p /tmp/pub
+          [ -f build.log ] && grep -E -B2 -A6 "error:|warning: \[|FAILURE|What went wrong|Exception|BUILD" build.log | head -c 200000 > /tmp/pub/build-errors.txt || true
+          [ -f build.log ] && tail -c 60000 build.log > /tmp/pub/build-tail.txt || true
+          [ -f server.log ] && grep -i -E "cobblecasino|error|exception|caused by|Done \(|failed|_OK|코블|칩|Unknown|Incorrect|Could not" server.log | head -c 200000 > /tmp/pub/server-filtered.txt || true
+          [ -f server.log ] && tail -c 80000 server.log > /tmp/pub/server-tail.txt || true
+          echo "build=${{ steps.build.outcome }} smoke=${{ steps.smoke.outcome }} sha=${{ github.sha }}" > /tmp/pub/status.txt
+          cd /tmp/pub
+          git init -q -b ci-log
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -qm "logs ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-log
+
+      - name: Publish release jar
+        if: steps.build.outcome == 'success' && steps.smoke.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v -E 'sources|javadoc' | head -1)
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest "$JAR" --title "코블 카지노 (최신 빌드)" \
+            --notes "Minecraft 26.3 · NeoForge 용. 이 jar 파일을 CurseForge 프로필의 mods 폴더에 넣으세요."

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/chip_vault_front",
+    "side": "cobblecasino:block/chip_vault_side",
+    "top": "cobblecasino:block/chip_vault_side",
+    "particle": "cobblecasino:block/chip_vault_side"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "cobblecasino:block/atm_front_upper",
+    "side": "cobblecasino:block/atm_side_upper",
+    "top": "cobblecasino:block/atm_top",
+    "particle": "cobblecasino:block/atm_side_upper",
+    "bottom": "cobblecasino:block/atm_bottom"
+  }
+}
