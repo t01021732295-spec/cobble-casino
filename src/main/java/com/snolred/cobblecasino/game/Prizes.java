@@ -33,12 +33,12 @@ public final class Prizes {
     public static final List<Prize> ALL = List.of(
             new Prize("neon_sign", 0, "네온 간판 블록", 400, -1, 1, ModItems.NEON_SIGN::get, "빛 레벨 15로 빛나는 분홍 네온 블록이에요."),
             new Prize("chip_tile", 0, "칩 무늬 타일 8개", 200, -1, 8, ModItems.CHIP_TILE::get, "빨강·흰 칩 무늬 바닥 타일 8개예요."),
-            new Prize("carpet", 0, "레드 카펫 16장", 80, -1, 16, () -> Items.RED_CARPET, "카지노 바닥용 빨간 카펫 16장이에요."),
+            new Prize("carpet", 0, "레드 카펫 16장", 80, -1, 16, () -> vanilla("red_carpet"), "카지노 바닥용 빨간 카펫 16장이에요."),
             new Prize("mini_slot", 0, "미니 슬롯머신 장식", 1200, -1, 1, ModItems.MINI_SLOT::get, "작게 빛나는 장식용 슬롯머신이에요. 돌릴 수는 없어요."),
             new Prize("gold_stool", 0, "골드 바 의자", 600, -1, 1, ModItems.GOLD_STOOL::get, "카운터 앞에 두는 금색 바 의자예요."),
             new Prize("chandelier", 0, "샹들리에", 1800, -1, 1, ModItems.CHANDELIER::get, "천장에 다는 금빛 샹들리에, 빛 레벨 15예요."),
             new Prize("rabbit_statue", 0, "행운의 토끼 조각상", 3500, -1, 1, ModItems.RABBIT_STATUE::get, "카지노 입구용 하얀 토끼 조각상이에요."),
-            new Prize("banner", 0, "잭팟 깃발", 300, -1, 1, () -> Items.YELLOW_BANNER, "빨강 무늬가 들어간 금색 잭팟 깃발이에요."),
+            new Prize("banner", 0, "잭팟 깃발", 300, -1, 1, () -> vanilla("yellow_banner"), "빨강 무늬가 들어간 금색 잭팟 깃발이에요."),
             new Prize("xp", 1, "경험치 병 16개", 900, -1, 16, () -> Items.EXPERIENCE_BOTTLE, "마법 부여에 쓸 경험치를 모으는 데 좋아요."),
             new Prize("name_tag", 1, "이름표", 250, -1, 1, () -> Items.NAME_TAG, "몹이나 아이템에 이름을 붙여요."),
             new Prize("saddle", 1, "안장", 350, -1, 1, () -> Items.SADDLE, "말이나 돼지를 탈 때 필요해요."),
@@ -46,6 +46,11 @@ public final class Prizes {
             new Prize("rabbit_foot", 2, "행운의 토끼발", 5000, 3, 1, ModItems.LUCKY_RABBIT_FOOT::get, "손에 들고 있으면 행운 I이 붙어 낚시 보물이 조금 더 잘 나와요."),
             new Prize("neon_jacket", 2, "네온 재킷", 12000, 1, 1, ModItems.NEON_JACKET::get, "분홍·보라로 빛나는 재킷. 입으면 네온 불꽃이 따라다녀요."),
             new Prize("party_hat", 2, "금빛 파티 모자", 8000, 2, 1, ModItems.GOLD_PARTY_HAT::get, "반짝이는 금색 고깔모자예요. 부서지지 않아요."));
+
+    /** 바닐라 아이템을 이름으로 (색 있는 블록은 26.x 에서 상수 이름이 바뀌어서) */
+    private static Item vanilla(String path) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(path));
+    }
 
     public static Prize byId(String id) {
         for (Prize p : ALL) if (p.id().equals(id)) return p;
