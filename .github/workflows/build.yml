@@ -112,6 +112,8 @@ jobs:
             run "execute as @e[type=minecraft:item] run data get entity @s Item"
             run "time set 18000"
             run "casino economy"
+            run "difficulty peaceful"
+            run "gamerule doMobSpawning false"
             sleep 3; echo "stop"
           ) | timeout 900 ./gradlew runServer --no-daemon 2>&1 | tee server.log || true
           grep -q 'Done (' server.log
@@ -135,6 +137,7 @@ jobs:
           f = nbtlib.load('run/saves/cctest/level.dat')
           d = f['Data'] if 'Data' in f else f
           d['allowCommands'] = nbtlib.Byte(1)
+          d['Difficulty'] = nbtlib.Byte(0)
           f.save()
           PY
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nlang:ko_kr\nguiScale:2\ntutorialStep:none\n' > run/options.txt
