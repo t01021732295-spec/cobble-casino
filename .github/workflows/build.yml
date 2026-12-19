@@ -105,7 +105,7 @@ jobs:
           d['allowCommands'] = nbtlib.Byte(1)
           f.save()
           PY
-          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nlang:ko_kr\nguiScale:2\n' > run/options.txt
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nlang:ko_kr\nguiScale:2\ntutorialStep:none\n' > run/options.txt
           xvfb-run -a -s "-screen 0 1280x720x24+32 +extension GLX +render -noreset" bash -c '
             ./gradlew runClient --no-daemon > client.log 2>&1 &
             for i in $(seq 1 90); do sleep 5; grep -q -E "logged in with entity id|Loaded [0-9]+ advancements|joined the game" client.log && break; done
@@ -120,14 +120,16 @@ jobs:
             sleep 2
             cmd "/casino uitest atm"
             shot atm-pin
-            xdotool type --delay 120 "1234"; sleep 0.5; xdotool key Return
+            click 860 164; click 896 164; click 932 164; click 860 200
+            shot atm-pin-typed
+            click 932 310
             shot atm-menu
-            click 790 140
+            click 790 178
             shot atm-balance
-            click 790 284
-            click 378 188
+            click 790 322
+            click 378 226
             shot atm-withdraw
-            click 378 236
+            click 378 178
             shot atm-done
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest bank"

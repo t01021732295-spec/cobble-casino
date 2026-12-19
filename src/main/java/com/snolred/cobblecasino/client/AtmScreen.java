@@ -24,7 +24,7 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
     private int lastStage = -1;
 
     public AtmScreen(AtmMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 320, 306);
+        super(menu, inv, title, 320, 268);
     }
 
     private int stage() {
@@ -252,9 +252,9 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
         UiKit.groove(g, x + 54, y + 136, 156, 6);
         // 칩 투입구 (입금 칸)
         boolean dep = page.equals("deposit") && stage() == AtmMenu.STAGE_MENU;
-        UiKit.round(g, x + 75, y + 190, 170, 28, 2, 0xFF121417);
-        UiKit.round(g, x + 76, y + 191, 168, 26, 2, dep ? 0xFF1E4A2C : 0xFF2B2F33);
-        UiKit.inventoryTray(g, x + 75, y + 222, 170, 80);
+        UiKit.round(g, x + 75, y + 159, 170, 26, 2, 0xFF121417);
+        UiKit.round(g, x + 76, y + 160, 168, 24, 2, dep ? 0xFF1E4A2C : 0xFF2B2F33);
+        UiKit.inventoryTray(g, x + 75, y + 185, 170, 80);
         UiKit.slots(g, leftPos, topPos, menu, UiKit.SlotStyle.DARK);
     }
 
@@ -264,7 +264,8 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
         UiKit.bold(g, "코블 은행 ATM", 10, 9, 0xFFFFFFFF);
         UiKit.right(g, "COBBLE BANK", w - 10, 9, 0xFFE9F7EE);
         UiKit.text(g, "카드", 270 + 8, 128 - 0, 0xFFE6EDF3);
-        UiKit.text(g, "칩 투입구 (깨끗한 칩·수표)", 79, 180, 0xFF1D2125);
+        UiKit.text(g, "칩 투입구", 10, 168, 0xFF1D2125);
+        UiKit.text(g, "깨끗한 칩·수표", 10, 178, 0xFF4A5057);
         // 옆 버튼 이름 (화면 안쪽 가장자리에)
         for (int i = 0; i < 4; i++) {
             Side l = i < left.size() ? left.get(i) : null;
@@ -279,7 +280,7 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
         if (!m.isEmpty()) {
             int c = t.getIntOr("msg_color", 0) == 1 ? 0xFF9A1A12 : 0xFF0F5A30;
             var lines = font.split(Component.literal(m), 200);
-            for (int i = 0; i < Math.min(3, lines.size()); i++) g.text(font, lines.get(i), 54, 148 + i * 10, c, false);
+            for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), 54, 145 + i * 9, c, false);
         }
     }
 

@@ -66,14 +66,14 @@ public class AtmMenu extends CasinoMenu {
             }
         });
         for (int i = 0; i < TRAY; i++) {
-            addSlot(new Slot(tray, i, 79 + i * 18, 200) {
+            addSlot(new Slot(tray, i, 79 + i * 18, 164) {
                 @Override
                 public boolean mayPlace(ItemStack s) {
                     return Chips.isChip(s) || Chips.isCheck(s);
                 }
             });
         }
-        addPlayerSlots(inv, 79, 226);
+        addPlayerSlots(inv, 79, 188);
     }
 
     public static void open(ServerPlayer sp, BlockPos pos) {

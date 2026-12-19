@@ -100,6 +100,12 @@ public class TwoPartBlock extends HorizontalDirectionalBlock {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    /** 짝 칸은 아무것도 떨어뜨리지 않는다 (본체만 블록 아이템 1개) */
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        return state.getValue(EXTRA) ? java.util.List.of() : super.getDrops(state, params);
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {

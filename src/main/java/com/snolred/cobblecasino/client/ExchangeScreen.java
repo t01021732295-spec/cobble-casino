@@ -52,7 +52,7 @@ public class ExchangeScreen extends CasinoScreen<ExchangeMenu> {
             for (int i = 0; i < Math.min(1, lines.size()); i++) g.text(font, lines.get(i), 22, 94, 0xFFD9CBB0, false);
         }
         long room = t.getLongOr("room", 0L), limit = t.getLongOr("limit", 2000L);
-        UiKit.right(g, "오늘 남은 한도 " + fmt(room) + " / " + fmt(limit), w - 10, 84, room > 0 ? 0xFF8CF0B0 : 0xFFFF7A7A);
+        UiKit.right(g, "한도 " + fmt(room) + "/" + fmt(limit), w - 10, 84, room > 0 ? 0xFF8CF0B0 : 0xFFFF7A7A);
         message(g, 10, 104, w - 20);
     }
 }
