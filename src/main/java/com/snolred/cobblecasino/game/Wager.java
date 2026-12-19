@@ -18,6 +18,9 @@ import org.jspecify.annotations.Nullable;
 public final class Wager {
     private Wager() {}
 
+    /** 게임 결과 전용 난수 (월드 난수와 따로 돌아서 결과를 미리 맞출 수 없음) */
+    public static final net.minecraft.util.RandomSource RNG = net.minecraft.util.RandomSource.create();
+
     /** 낸 판돈: 깨끗한 칩 · 더러운 칩 */
     public record Stake(long clean, long dirty) {
         public long total() {

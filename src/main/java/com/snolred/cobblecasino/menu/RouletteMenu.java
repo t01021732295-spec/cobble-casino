@@ -109,7 +109,7 @@ public class RouletteMenu extends CasinoMenu {
                     return;
                 }
                 lastSpin = now;
-                int n = sp.level().getRandom().nextInt(37);
+                int n = Wager.RNG.nextInt(37);
                 long back = 0;
                 for (var e : bets.entrySet()) back += e.getValue() * RouletteGame.mult(e.getKey(), n);
                 Wager.pay(sp, stake, back);

@@ -45,7 +45,7 @@ public class PrizeScreen extends CasinoScreen<PrizeMenu> {
         int tab = t.getIntOr("tab", 0);
         for (int i = 0; i < Prizes.TABS.length; i++) {
             int k = i;
-            button(Prizes.TABS[i], 10 + i * 64, 38, 60, 16, i == tab ? TAB_SEL : TAB, () -> send(PrizeMenu.A_TAB, k, ""));
+            button(Prizes.TABS[i], 10 + i * 54, 38, 50, 16, i == tab ? TAB_SEL : TAB, () -> send(PrizeMenu.A_TAB, k, ""));
         }
         String sel = t.getStringOr("sel", "");
         List<Prizes.Prize> list = shown();

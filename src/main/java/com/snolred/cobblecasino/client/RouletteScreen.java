@@ -74,7 +74,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         for (int i = 0; i < RouletteGame.OUTSIDE.length; i++) {
             String k = RouletteGame.OUTSIDE[i];
             UiButton.Style s = k.equals("red") ? RED_CELL : k.equals("black") ? BLACK_CELL : FELT_CELL;
-            cell(k, RouletteGame.OUTSIDE_NAME[i], BX + 16 + i * 30, BY + 48, 29, 16, s);
+            cell(k, RouletteGame.OUTSIDE_NAME[i], BX + i * 32, BY + 48, 31, 16, s);
         }
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF2E8B45, 0xFF22262A};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949};
@@ -263,7 +263,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
             return new int[]{BX + 16 + c * CELL, BY + r * CELL, 14, 14};
         }
         for (int i = 0; i < RouletteGame.OUTSIDE.length; i++) {
-            if (RouletteGame.OUTSIDE[i].equals(key)) return new int[]{BX + 16 + i * 30, BY + 48, 29, 16};
+            if (RouletteGame.OUTSIDE[i].equals(key)) return new int[]{BX + i * 32, BY + 48, 31, 16};
         }
         return new int[]{0, 0, 0, 0};
     }

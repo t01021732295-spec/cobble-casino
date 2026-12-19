@@ -196,7 +196,7 @@ jobs:
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest roulette"
             click 844 368
-            click 746 318
+            click 724 318
             click 762 250
             shot roulette-bets
             xdotool mousemove 880 536; sleep 0.3; xdotool click 1; sleep 1.2
@@ -208,7 +208,7 @@ jobs:
             shot prize
             click 718 542
             shot prize-bought
-            click 696 232
+            click 646 232
             shot prize-ltd
             xdotool key Escape; sleep 1.5
             cmd "/casino log 8"
@@ -243,12 +243,9 @@ jobs:
             cmd "/setblock 5 120 4 cobblecasino:rabbit_statue[facing=south]"
             cmd "/setblock 6 120 4 cobblecasino:chip_tile"
             cmd "/setblock 0 123 4 cobblecasino:chandelier[facing=south]"
-            cmd "/tp @s 0.5 121.5 11.5 180 15"
+            cmd "/tp @s -1 123 6.5 180 65"
             sleep 4
             xdotool key F1 || true
-            shot games-blocks
-            cmd "/tp @s -1 125 7 180 60"
-            sleep 3
             shot games-top
             xdotool key F1 || true
             cmd "/item replace entity @s armor.chest with cobblecasino:neon_jacket"

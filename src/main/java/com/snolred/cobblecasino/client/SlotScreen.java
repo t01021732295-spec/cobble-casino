@@ -223,8 +223,7 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
             UiKit.big(g, "JACKPOT!", 27, 59, 3, 0xFF2A1D03);
             UiKit.big(g, "JACKPOT!", 26, 58, 3, c);
         }
-        UiKit.text(g, "판돈", 14, 156, 0xFFC9C0B3);
-        UiKit.right(g, "최대 " + fmt(t.getLongOr("max", 500L)), 228, 156, 0xFF9A8F84);
+        UiKit.right(g, "최대 " + fmt(t.getLongOr("max", 500L)), 180, 113, 0xFF9A8F84);
         // 당첨표
         UiKit.center(g, "당첨표", 263, 21, 0xFFFFE9A8);
         int[][] rows = {{0, 0, 0}, {1, 1, 1}, {2, 2, 2}, {3, 3, 3}, {4, 4, 4}, {0, 0, -1}, {5, 5, 5}};
@@ -232,12 +231,12 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
         for (int r = 0; r < rows.length; r++) {
             int ry = 32 + r * 20;
             if (r % 2 == 0) g.fill(235, ry - 3, 291, ry + 14, 0x18FFFFFF);
-            for (int k = 0; k < 3; k++) if (rows[r][k] >= 0) ClientFx.item(g, ICON[rows[r][k]], 237 + k * 10, ry, 0.625F);
+            for (int k = 0; k < 3; k++) if (rows[r][k] >= 0) ClientFx.item(g, ICON[rows[r][k]], 236 + k * 9, ry + 1, 0.5F);
             UiKit.right(g, mult[r], 290, ry + 1, r == 0 ? 0xFFFFE9A8 : r == 6 ? 0xFFFF8A9B : 0xFFF4EFE6);
         }
         UiKit.text(g, "앞 2칸", 237, 174, 0xFF9A8F84);
         UiKit.right(g, "원금", 290, 174, 0xFFC9C0B3);
-        UiKit.text(g, "다이아 3개", 237, 186, 0xFFFFCF4A);
+        for (int k = 0; k < 3; k++) ClientFx.item(g, ICON[0], 236 + k * 9, 187, 0.5F);
         UiKit.right(g, "+잭팟", 290, 186, 0xFFFFCF4A);
     }
 }

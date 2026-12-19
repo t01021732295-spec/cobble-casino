@@ -46,7 +46,7 @@ public class SlotMenu extends CasinoMenu {
         sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new SlotMenu(id, inv, pos), Component.translatable("container.cobblecasino.slot")),
                 buf -> {});
         if (sp.containerMenu instanceof SlotMenu m) {
-            m.ok("판돈을 고르고 레버를 당기세요. 딴 이익은 더러운 칩으로 나와요");
+            m.ok("판돈을 고르고 레버를 당기세요");
             m.sync();
         }
     }
@@ -77,7 +77,7 @@ public class SlotMenu extends CasinoMenu {
         }
         lastSpin = now;
         Wager.feedJackpot(d, bet);
-        var rnd = sp.level().getRandom();
+        var rnd = Wager.RNG;
         int[] r = {SlotGame.roll(rnd), SlotGame.roll(rnd), SlotGame.roll(rnd)};
         SlotGame.Result res = SlotGame.evaluate(r);
         long pay = bet * res.mult();
