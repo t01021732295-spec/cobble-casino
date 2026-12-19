@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -307,7 +306,6 @@ public final class Arena {
                 if (idx >= 0 && idx < hits.size() && within == 5) {
                     Hit h = hits.get(idx);
                     Mob att = actors[h.who()], vic = actors[1 - h.who()];
-                    if (att != null) att.swing(InteractionHand.MAIN_HAND);
                     if (vic != null && att != null) {
                         vic.hurtServer(level, level.damageSources().mobAttack(att), 0.01F);
                         vic.setHealth(vic.getMaxHealth());

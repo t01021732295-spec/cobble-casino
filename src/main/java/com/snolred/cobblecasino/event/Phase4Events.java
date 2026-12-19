@@ -17,12 +17,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** 0.6.0 이벤트: 크래시 · 레이스 · 투기장 시계, 주간 복권 추첨, 출연자 보호, 미확인 광석 캐기, 크리에이티브 기본 탭 */
@@ -53,13 +52,15 @@ public final class Phase4Events {
 
     /** 미확인 광석: 맞는 곡괭이로 캐면 광물이 무작위로 쏟아진다 */
     @SubscribeEvent
-    public static void onBreak(BlockEvent.BreakEvent event) {
+    public static void onBreak(BlockDropsEvent event) {
         if (!event.getState().is(ModBlocks.MYSTERY_ORE.get())) return;
-        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getPlayer() instanceof ServerPlayer sp)) return;
-        if (sp.isCreative() || !sp.hasCorrectToolForDrops(event.getState())) return;
+        if (!(event.getBreaker() instanceof ServerPlayer sp)) return;
+        ServerLevel level = event.getLevel();
         BlockPos pos = event.getPos();
         MysteryOre.Drop d = MysteryOre.roll(com.snolred.cobblecasino.game.Wager.RNG);
-        for (var s : MysteryOre.stacks(d)) Block.popResource(level, pos, s);
+        for (var s : MysteryOre.stacks(d)) {
+            event.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s));
+        }
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, d.kind() <= 1 ? 40 : 12, 0.3, 0.3, 0.3, 0.25);
         level.sendParticles(ParticleTypes.WAX_OFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.35, 0.35, 0.35, 0.5);
         level.playSound(null, pos, d.kind() <= 1 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.2F);
