@@ -69,6 +69,11 @@ public final class Wager {
 
     /** 결과를 장부에 남긴다. payout 은 잭팟 상금까지 포함한 총 지급액 */
     public static void settle(ServerPlayer p, String game, long bet, long payout, String detail) {
+        settle(p, game, bet, payout, detail, true);
+    }
+
+    /** vault = false 면 잃은 칩을 금고에 쌓지 않는다 (복권처럼 하우스 게임이 아닌 것) */
+    public static void settle(ServerPlayer p, String game, long bet, long payout, String detail, boolean vault) {
         MinecraftServer server = p.level().getServer();
         BankData d = BankData.get(server);
         long day = GameTime.day(server);
@@ -77,6 +82,13 @@ public final class Wager {
         if (net > 0) d.mint(day, net);
         else if (net < 0) {
             d.burn(day, -net);
+            if (!vault) {
+                d.record(day, p.getName().getString(), game, bet, payout, detail);
+                var cs0 = com.snolred.cobblecasino.world.CasinoState.get(server);
+                cs0.lastBetDay.put(p.getUUID(), day);
+                cs0.setDirty();
+                return;
+            }
             long add = Math.round(-net * CasinoConfig.LOST_VAULT_SHARE.get() * 100);
             d.lostVault100 = Math.min(CasinoConfig.LOST_VAULT_CAP.get() * 100L, d.lostVault100 + add);
         }
@@ -97,6 +109,22 @@ public final class Wager {
         long day = GameTime.day(server);
         d.addBet(p.getUUID(), bet);
         d.record(day, p.getName().getString(), game, bet, payout, detail);
+        var cs = com.snolred.cobblecasino.world.CasinoState.get(server);
+        cs.lastBetDay.put(p.getUUID(), day);
+        cs.setDirty();
+    }
+
+    /**
+     * 칩을 내고 물건(복권 표 · 뽑기 · 광석)을 산 기록. 칩은 이미 가방에서 가져간 뒤.
+     * 칩 총량에서 빠지고(유출) 누적 베팅(등급)은 쌓이지만, 잃은 칩 금고에는 넣지 않는다.
+     */
+    public static void spend(ServerPlayer p, String game, long cost, String detail) {
+        MinecraftServer server = p.level().getServer();
+        BankData d = BankData.get(server);
+        long day = GameTime.day(server);
+        d.addBet(p.getUUID(), cost);
+        d.burn(day, cost);
+        d.record(day, p.getName().getString(), game, cost, 0, detail);
         var cs = com.snolred.cobblecasino.world.CasinoState.get(server);
         cs.lastBetDay.put(p.getUUID(), day);
         cs.setDirty();

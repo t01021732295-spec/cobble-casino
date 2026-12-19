@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "GEG",
+    "III"
+  ],
+  "key": {
+    "F": "minecraft:firework_rocket",
+    "G": "minecraft:gold_ingot",
+    "E": "minecraft:phantom_membrane",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "cobblecasino:crash_launcher",
+    "count": 1
+  }
+}

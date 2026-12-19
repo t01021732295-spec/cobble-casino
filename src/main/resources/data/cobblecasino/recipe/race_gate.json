@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "PGP",
+    "PHP"
+  ],
+  "key": {
+    "F": "#minecraft:wooden_fences",
+    "P": "minecraft:dark_oak_planks",
+    "G": "minecraft:gold_ingot",
+    "H": "minecraft:hay_block"
+  },
+  "result": {
+    "id": "cobblecasino:race_gate",
+    "count": 1
+  }
+}

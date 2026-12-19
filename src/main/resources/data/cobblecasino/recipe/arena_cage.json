@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BSB",
+    "III"
+  ],
+  "key": {
+    "B": "minecraft:iron_bars",
+    "S": "minecraft:sand",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:arena_cage",
+    "count": 1
+  }
+}

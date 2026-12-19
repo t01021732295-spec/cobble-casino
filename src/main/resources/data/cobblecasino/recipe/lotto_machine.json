@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPG",
+    "RCR",
+    "IRI"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:glass_pane",
+    "R": "minecraft:red_concrete",
+    "C": "cobblecasino:white_chip",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:lotto_machine",
+    "count": 1
+  }
+}

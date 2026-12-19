@@ -82,6 +82,21 @@ public class CasinoState extends SavedData {
     /** 마지막 베팅한 날 (등급 유지) */
     public final Map<UUID, Long> lastBetDay = new HashMap<>();
 
+    // ───────── 주간 복권 ─────────
+    public record Ticket(UUID owner, String name, int[] nums) {}
+
+    /** 이번 회차 주 키 (Prizes.weekKey) */
+    public long lottoWeek = -1;
+    /** 이번 회차 당첨금 풀 (이월 포함) */
+    public long lottoPool;
+    public final java.util.List<Ticket> tickets = new java.util.ArrayList<>();
+    /** 지난 추첨: 번호 · 회차 번호 · 결과 한 줄 */
+    public int[] lastDraw = new int[0];
+    public int drawId;
+    public String lastDrawText = "";
+    /** 찾아가지 않은 당첨금 */
+    public final Map<UUID, Long> lottoWin = new HashMap<>();
+
     // ───────── 혜택 도구 ─────────
     public CompoundTag perk(UUID p) {
         return perks.computeIfAbsent(p, k -> new CompoundTag());
@@ -169,6 +184,23 @@ public class CasinoState extends SavedData {
         CompoundTag lb = new CompoundTag();
         lastBetDay.forEach((k, v) -> lb.putLong(k.toString(), v));
         root.put("last_bet", lb);
+        root.putLong("lotto_week", lottoWeek);
+        root.putLong("lotto_pool", lottoPool);
+        ListTag tl = new ListTag();
+        for (Ticket tk : tickets) {
+            CompoundTag t = new CompoundTag();
+            t.putString("o", tk.owner().toString());
+            t.putString("n", tk.name());
+            t.putIntArray("x", tk.nums());
+            tl.add(t);
+        }
+        root.put("tickets", tl);
+        root.putIntArray("last_draw", lastDraw);
+        root.putInt("draw_id", drawId);
+        root.putString("last_draw_text", lastDrawText);
+        CompoundTag lw = new CompoundTag();
+        lottoWin.forEach((k, v) -> lw.putLong(k.toString(), v));
+        root.put("lotto_win", lw);
         return root;
     }
 
@@ -225,6 +257,17 @@ public class CasinoState extends SavedData {
         d.gambleMode = root.getBooleanOr("gamble_mode", false);
         CompoundTag lb = root.getCompoundOrEmpty("last_bet");
         for (String k : lb.keySet()) parse(k).ifPresent(u -> d.lastBetDay.put(u, lb.getLongOr(k, 0L)));
+        d.lottoWeek = root.getLongOr("lotto_week", -1L);
+        d.lottoPool = root.getLongOr("lotto_pool", 0L);
+        for (Tag t0 : root.getListOrEmpty("tickets")) {
+            if (!(t0 instanceof CompoundTag t)) continue;
+            parse(t.getStringOr("o", "")).ifPresent(u -> d.tickets.add(new Ticket(u, t.getStringOr("n", "?"), t.getIntArray("x").orElse(new int[0]))));
+        }
+        d.lastDraw = root.getIntArray("last_draw").orElse(new int[0]);
+        d.drawId = root.getIntOr("draw_id", 0);
+        d.lastDrawText = root.getStringOr("last_draw_text", "");
+        CompoundTag lw = root.getCompoundOrEmpty("lotto_win");
+        for (String k : lw.keySet()) parse(k).ifPresent(u -> d.lottoWin.put(u, lw.getLongOr(k, 0L)));
         return d;
     }
 

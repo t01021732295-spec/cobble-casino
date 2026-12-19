@@ -43,6 +43,12 @@ public class CobbleCasinoClient {
         event.register(ModMenus.VAULT_DOOR.get(), VaultDoorScreen::new);
         event.register(ModMenus.LOAN_SHARK.get(), LoanSharkScreen::new);
         event.register(ModMenus.ARMS.get(), ArmsScreen::new);
+        event.register(ModMenus.CRASH.get(), CrashScreen::new);
+        event.register(ModMenus.RACE.get(), RaceScreen::new);
+        event.register(ModMenus.ARENA.get(), ArenaScreen::new);
+        event.register(ModMenus.LOTTO.get(), LottoScreen::new);
+        event.register(ModMenus.GACHA.get(), GachaScreen::new);
+        event.register(ModMenus.ORE_SHOP.get(), OreShopScreen::new);
     }
 
     @SubscribeEvent

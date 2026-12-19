@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/lotto_machine_front",
+    "side": "cobblecasino:block/lotto_machine_side",
+    "top": "cobblecasino:block/lotto_machine_top",
+    "particle": "cobblecasino:block/lotto_machine_side"
+  }
+}

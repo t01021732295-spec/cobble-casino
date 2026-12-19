@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GCG",
+    "RIR"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:chest",
+    "R": "minecraft:red_concrete",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:gacha_machine",
+    "count": 1
+  }
+}

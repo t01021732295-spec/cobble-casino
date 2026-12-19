@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/lotto_machine"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/lotto_machine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/lotto_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/lotto_machine",
+      "y": 270
+    }
+  }
+}

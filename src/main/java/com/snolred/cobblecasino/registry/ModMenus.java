@@ -45,5 +45,18 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.ArmsMenu>> ARMS =
             MENUS.register("arms", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.ArmsMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.CrashMenu>> CRASH =
+            MENUS.register("crash", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.CrashMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.RaceMenu>> RACE =
+            MENUS.register("race", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.RaceMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.ArenaMenu>> ARENA =
+            MENUS.register("arena", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.ArenaMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.LottoMenu>> LOTTO =
+            MENUS.register("lotto", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.LottoMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.GachaMenu>> GACHA =
+            MENUS.register("gacha", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.GachaMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.OreShopMenu>> ORE_SHOP =
+            MENUS.register("ore_shop", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.OreShopMenu::new));
+
     private ModMenus() {}
 }

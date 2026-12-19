@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/crash_launcher_front",
+    "side": "cobblecasino:block/crash_launcher_side",
+    "top": "cobblecasino:block/crash_launcher_top",
+    "particle": "cobblecasino:block/crash_launcher_side"
+  }
+}

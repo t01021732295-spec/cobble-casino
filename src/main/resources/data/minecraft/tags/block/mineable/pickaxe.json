@@ -24,6 +24,13 @@
     "cobblecasino:loan_shark_desk",
     "cobblecasino:black_market",
     "cobblecasino:vip_curtain",
-    "cobblecasino:vvip_curtain"
+    "cobblecasino:vvip_curtain",
+    "cobblecasino:crash_launcher",
+    "cobblecasino:race_gate",
+    "cobblecasino:arena_cage",
+    "cobblecasino:lotto_machine",
+    "cobblecasino:gacha_machine",
+    "cobblecasino:ore_crate",
+    "cobblecasino:mystery_ore"
   ]
 }

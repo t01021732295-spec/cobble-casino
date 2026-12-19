@@ -106,6 +106,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> VIP_CURTAIN = ITEMS.registerSimpleBlockItem("vip_curtain", ModBlocks.VIP_CURTAIN, p -> p.rarity(Rarity.UNCOMMON));
     public static final DeferredItem<BlockItem> VVIP_CURTAIN = ITEMS.registerSimpleBlockItem("vvip_curtain", ModBlocks.VVIP_CURTAIN, p -> p.rarity(Rarity.RARE));
 
+    // ───────── 0.6.0: 남은 게임 ─────────
+    public static final DeferredItem<BlockItem> CRASH_LAUNCHER = ITEMS.registerSimpleBlockItem("crash_launcher", ModBlocks.CRASH_LAUNCHER);
+    public static final DeferredItem<BlockItem> RACE_GATE = ITEMS.registerSimpleBlockItem("race_gate", ModBlocks.RACE_GATE);
+    public static final DeferredItem<BlockItem> ARENA_CAGE = ITEMS.registerSimpleBlockItem("arena_cage", ModBlocks.ARENA_CAGE);
+    public static final DeferredItem<BlockItem> LOTTO_MACHINE = ITEMS.registerSimpleBlockItem("lotto_machine", ModBlocks.LOTTO_MACHINE);
+    public static final DeferredItem<BlockItem> GACHA_MACHINE = ITEMS.registerSimpleBlockItem("gacha_machine", ModBlocks.GACHA_MACHINE);
+    public static final DeferredItem<BlockItem> ORE_CRATE = ITEMS.registerSimpleBlockItem("ore_crate", ModBlocks.ORE_CRATE);
+    public static final DeferredItem<BlockItem> MYSTERY_ORE = ITEMS.registerSimpleBlockItem("mystery_ore", ModBlocks.MYSTERY_ORE, p -> p.rarity(Rarity.UNCOMMON));
+
     // ───────── 2단계: 뒷골목 무기 ─────────
     public static final net.minecraft.world.item.ToolMaterial BAT_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_WOODEN_TOOL, 400, 2.0F, 0.0F, 15, net.minecraft.tags.ItemTags.PLANKS);

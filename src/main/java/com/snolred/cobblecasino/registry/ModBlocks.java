@@ -92,6 +92,30 @@ public final class ModBlocks {
     public static final DeferredBlock<com.snolred.cobblecasino.block.VipCurtainBlock> VVIP_CURTAIN = BLOCKS.registerBlock("vvip_curtain",
             p -> new com.snolred.cobblecasino.block.VipCurtainBlock(p, 7), () -> curtain());
 
+    // ───────── 0.6.0: 남은 게임 ─────────
+    public static final DeferredBlock<ServiceBlock> CRASH_LAUNCHER = BLOCKS.registerBlock("crash_launcher",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.CrashMenu::open)),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 10));
+    public static final DeferredBlock<ServiceBlock> RACE_GATE = BLOCKS.registerBlock("race_gate",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.RaceMenu::open)),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 6));
+    public static final DeferredBlock<ServiceBlock> ARENA_CAGE = BLOCKS.registerBlock("arena_cage",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.ArenaMenu::open)),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> LOTTO_MACHINE = BLOCKS.registerBlock("lotto_machine",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.LottoMenu::open)),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 9));
+    public static final DeferredBlock<ServiceBlock> GACHA_MACHINE = BLOCKS.registerBlock("gacha_machine",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.GachaMenu::open)),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 9));
+    public static final DeferredBlock<ServiceBlock> ORE_CRATE = BLOCKS.registerBlock("ore_crate",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.OreShopMenu::open)),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    /** 미확인 광석: 곡괭이로 캐면 광물이 무작위로 (event.Phase4Events) */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MYSTERY_ORE = BLOCKS.registerBlock("mystery_ore",
+            net.minecraft.world.level.block.Block::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(s -> 4));
+
     private static BlockBehaviour.Properties curtain() {
         return BlockBehaviour.Properties.of().sound(net.minecraft.world.level.block.SoundType.WOOL).strength(2.0F, 3_600_000.0F).noOcclusion();
     }

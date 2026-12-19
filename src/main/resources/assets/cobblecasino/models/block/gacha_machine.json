@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/gacha_machine_front",
+    "side": "cobblecasino:block/gacha_machine_side",
+    "top": "cobblecasino:block/gacha_machine_top",
+    "particle": "cobblecasino:block/gacha_machine_side"
+  }
+}

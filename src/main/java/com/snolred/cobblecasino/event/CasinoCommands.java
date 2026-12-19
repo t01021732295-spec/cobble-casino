@@ -47,6 +47,10 @@ public final class CasinoCommands {
                     return 1;
                 }))
                 .then(Commands.literal("rtp").executes(ctx -> rtp(ctx.getSource())))
+                .then(Commands.literal("lotto").then(Commands.literal("draw").executes(ctx -> {
+                    say(ctx.getSource(), "🎟 " + com.snolred.cobblecasino.game.Lotto.draw(ctx.getSource().getServer()), ChatFormatting.GOLD);
+                    return 1;
+                })))
                 .then(Commands.literal("gamblemode")
                         .executes(ctx -> gambleMode(ctx.getSource(), null))
                         .then(Commands.literal("on").executes(ctx -> gambleMode(ctx.getSource(), true)))
@@ -196,6 +200,22 @@ public final class CasinoCommands {
             }
             case "shark" -> com.snolred.cobblecasino.menu.LoanSharkMenu.open(sp, pos);
             case "arms" -> com.snolred.cobblecasino.menu.ArmsMenu.open(sp, pos);
+            case "crash", "race", "arena" -> {
+                // 앞 4칸에 블록을 놓고 그 블록으로 연다 (레이스 · 투기장은 월드에 동물 · 몹이 나온다)
+                var bp = pos.east(3).north(3);
+                var block = what.equals("crash") ? com.snolred.cobblecasino.registry.ModBlocks.CRASH_LAUNCHER.get()
+                        : what.equals("race") ? com.snolred.cobblecasino.registry.ModBlocks.RACE_GATE.get() : com.snolred.cobblecasino.registry.ModBlocks.ARENA_CAGE.get();
+                sp.level().setBlock(bp, block.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
+                        net.minecraft.core.Direction.SOUTH), 3);
+                switch (what) {
+                    case "crash" -> com.snolred.cobblecasino.menu.CrashMenu.open(sp, bp);
+                    case "race" -> com.snolred.cobblecasino.menu.RaceMenu.open(sp, bp);
+                    default -> com.snolred.cobblecasino.menu.ArenaMenu.open(sp, bp);
+                }
+            }
+            case "lotto" -> com.snolred.cobblecasino.menu.LottoMenu.open(sp, pos);
+            case "gacha" -> com.snolred.cobblecasino.menu.GachaMenu.open(sp, pos);
+            case "ore" -> com.snolred.cobblecasino.menu.OreShopMenu.open(sp, pos);
             case "house" -> com.snolred.cobblecasino.menu.HouseMenu.open(sp, pos, "룰렛");
             case "vip" -> {
                 BankData.Account a = d.open(sp.getUUID(), sp.getName().getString(), day);
@@ -222,7 +242,7 @@ public final class CasinoCommands {
                 say(src, "시험: 사채 1,300칩 연체 + 수금꾼 3단계", ChatFormatting.GREEN);
             }
             default -> {
-                say(src, "setup · atm · bank · exchange · laundry · vault · slot · roulette · prize · dice · blackjack · poker · coin · vaultdoor · shark · arms · house · vip · collector",
+                say(src, "setup · atm · bank · exchange · laundry · vault · slot · roulette · prize · dice · blackjack · poker · coin · vaultdoor · shark · arms · house · vip · collector · crash · race · arena · lotto · gacha · ore",
                         ChatFormatting.GRAY);
                 return 0;
             }
@@ -279,6 +299,19 @@ public final class CasinoCommands {
         long[] b = com.snolred.cobblecasino.game.Wager.split(new com.snolred.cobblecasino.game.Wager.Stake(30, 70), 50);
         boolean ok = a[0] == 30 && a[1] == 170 && b[0] == 30 && b[1] == 20;
         say(src, (ok ? "WAGER_SPLIT_OK" : "WAGER_SPLIT_BAD") + " " + a[0] + "/" + a[1] + " " + b[0] + "/" + b[1], ok ? ChatFormatting.GREEN : ChatFormatting.RED);
+        // 0.6.0 게임
+        double c2 = com.snolred.cobblecasino.game.Crash.simulate(2.0, 1_000_000, rnd), c10 = com.snolred.cobblecasino.game.Crash.simulate(10.0, 1_000_000, rnd);
+        say(src, String.format("RTP_CRASH 2배 %.2f%% · 10배 %.2f%%", c2 * 100, c10 * 100), ChatFormatting.AQUA);
+        double race = com.snolred.cobblecasino.game.Race.simulateRtp(600, rnd);
+        say(src, String.format("RTP_RACE %.2f%% (혼자 걸 때)", race * 100), ChatFormatting.AQUA);
+        String arena = com.snolred.cobblecasino.game.Arena.check(200_000, rnd);
+        String scratch = com.snolred.cobblecasino.game.Scratch.check(500_000, rnd);
+        String gacha = com.snolred.cobblecasino.game.Gacha.check(500_000, rnd);
+        String ore = com.snolred.cobblecasino.game.MysteryOre.check(500_000, rnd);
+        say(src, arena + " · " + scratch, ChatFormatting.AQUA);
+        say(src, gacha + " · " + ore, ChatFormatting.AQUA);
+        boolean newOk = c2 > 0.95 && c2 < 0.99 && c10 > 0.93 && c10 < 1.01 && race < 0.95 && arena.contains("SCRIPT_BAD 0") && scratch.contains("CARD_BAD 0");
+        say(src, newOk ? "NEWGAMES_OK" : "NEWGAMES_BAD", newOk ? ChatFormatting.GREEN : ChatFormatting.RED);
         return 1;
     }
 

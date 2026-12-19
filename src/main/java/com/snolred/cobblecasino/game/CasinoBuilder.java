@@ -22,7 +22,8 @@ import net.minecraft.world.level.block.state.properties.Property;
 /**
  * `/casino build`: 50×50 라스베가스 카지노 한 채를 플레이어 앞에 세운다.
  * 로컬 좌표: lx 0~49 (입구 밖에서 봤을 때 왼쪽 → 오른쪽), lz 0~49 (입구 → 안쪽), ly 0 = 바닥 위 첫 칸.
- * 구역: 입구 로비(환전 · 은행 · ATM · 경품) · 왼쪽 슬롯 홀 · 오른쪽 룰렛 · 가운데 카드 · 주사위 · 동전 · 뒤쪽 VIP 라운지 · VVIP 룸 · 금고 문 · 오른쪽 뒤 뒷골목(사채 · 암시장 · 세탁).
+ * 구역: 입구 로비(환전 · 은행 · ATM · 경품 · 복권 · 뽑기 · 광석 상자) · 왼쪽 슬롯 홀 · 오른쪽 룰렛 · 가운데 카드 · 주사위 · 동전 · 뒤쪽 VIP 라운지 · VVIP 룸 · 금고 문 · 오른쪽 뒤 뒷골목(사채 · 암시장 · 세탁),
+ * 광장 크래시 발사대 2대 · 왼쪽 가운데 동물 레이스 트랙 · 오른쪽 가운데 몹 투기장.
  */
 public final class CasinoBuilder {
     public static final int SIZE = 50, HEIGHT = 9;
@@ -252,6 +253,53 @@ public final class CasinoBuilder {
         one(ModBlocks.LOAN_SHARK_DESK.get(), 40, 46, 2);
         one(ModBlocks.BLACK_MARKET.get(), 44, 46, 2);
         one(ModBlocks.LAUNDRY_COUNTER.get(), 47, 43, 3);
+
+        // ───────── 0.6.0 게임 ─────────
+        // 로비 입구 벽: 복권 판매기 · 뽑기 머신 · 광석 상자
+        one(ModBlocks.LOTTO_MACHINE.get(), 32, 1, 0);
+        one(ModBlocks.LOTTO_MACHINE.get(), 33, 1, 0);
+        one(ModBlocks.GACHA_MACHINE.get(), 35, 1, 0);
+        one(ModBlocks.GACHA_MACHINE.get(), 36, 1, 0);
+        one(ModBlocks.ORE_CRATE.get(), 38, 1, 0);
+        // 가운데 광장: 크래시 발사대 2대 (통로 양옆)
+        one(ModBlocks.CRASH_LAUNCHER.get(), 21, 30, 2);
+        one(ModBlocks.CRASH_LAUNCHER.get(), 28, 30, 2);
+        // 왼쪽 가운데: 동물 레이스 트랙 (출발대가 오른쪽 끝, 레인 5개가 왼쪽으로 13칸)
+        raceTrack();
+        // 오른쪽 가운데: 몹 투기장 우리
+        arenaCage();
+    }
+
+    /** 출발대 (17, 36) 은 안쪽을 보고, 레인은 그 뒤(입구 쪽) 5줄 z 35~31, 동물은 x 16 → 3 으로 달린다 */
+    private void raceTrack() {
+        for (int x = 2; x <= 17; x++) {
+            for (int z = 31; z <= 35; z++) set(x, -1, z, x == 3 ? Blocks.SNOW_BLOCK : (z % 2 == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH));
+            set(x, 0, 30, Blocks.DARK_OAK_FENCE);
+            if (x < 17) set(x, 0, 36, Blocks.DARK_OAK_FENCE);
+        }
+        for (int z = 30; z <= 36; z++) set(1, 0, z, Blocks.DARK_OAK_FENCE);
+        one(ModBlocks.RACE_GATE.get(), 17, 36, 0);
+        for (int x = 4; x <= 16; x += 4) one(ModBlocks.GOLD_STOOL.get(), x, 37, 2);
+        set(2, 3, 33, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(1)));
+    }
+
+    /** 투기장 블록 (45, 27) 이 입구를 보고, 우리는 그 뒤 x 42~48 · z 28~32 (몹은 가운데 z 30 에서 싸움) */
+    private void arenaCage() {
+        for (int x = 42; x <= 48; x++) {
+            for (int z = 28; z <= 32; z++) set(x, -1, z, Blocks.SAND);
+            for (int y = 0; y <= 2; y++) {
+                set(x, y, 32, Blocks.IRON_BARS);
+                if (x != 45) set(x, y, 28, Blocks.IRON_BARS);
+            }
+        }
+        for (int z = 28; z <= 32; z++) for (int y = 0; y <= 2; y++) {
+            set(42, y, z, Blocks.IRON_BARS);
+            set(48, y, z, Blocks.IRON_BARS);
+        }
+        for (int x = 42; x <= 48; x++) for (int z = 28; z <= 32; z++) set(x, 3, z, Blocks.IRON_BARS);
+        set(45, 1, 28, Blocks.IRON_BARS);
+        set(45, 2, 28, Blocks.IRON_BARS);
+        one(ModBlocks.ARENA_CAGE.get(), 45, 27, 2);
     }
 
     /** 벽으로 둘러싼 방. 입구 쪽(lz0) 벽의 가운데(doorX)에 커튼 2칸 문 */

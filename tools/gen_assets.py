@@ -717,6 +717,7 @@ w(os.path.join(A, 'equipment', 'casino.json'), {'layers': {'humanoid': [{'textur
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase2_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase3_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase4_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
@@ -724,7 +725,9 @@ BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_cou
                'neon_sign': 'neon_sign', 'chip_tile': 'chip_tile', 'mini_slot': 'mini_slot', 'gold_stool': 'gold_stool',
                'chandelier': 'chandelier', 'rabbit_statue': 'rabbit_statue',
                'card_table': 'card_table_0', 'dice_table': 'dice_table_0', 'coin_duel': 'coin_duel', 'vault_door': 'vault_door_4',
-               'loan_shark_desk': 'loan_shark_desk', 'jackpot_board': 'jackpot_board', 'black_market': 'black_market', 'vip_curtain': 'vip_curtain', 'vvip_curtain': 'vvip_curtain'}
+               'loan_shark_desk': 'loan_shark_desk', 'jackpot_board': 'jackpot_board', 'black_market': 'black_market', 'vip_curtain': 'vip_curtain', 'vvip_curtain': 'vvip_curtain',
+               'crash_launcher': 'crash_launcher', 'race_gate': 'race_gate', 'arena_cage': 'arena_cage', 'lotto_machine': 'lotto_machine',
+               'gacha_machine': 'gacha_machine', 'ore_crate': 'ore_crate', 'mystery_ore': 'mystery_ore'}
 for item, model in BLOCK_ITEMS.items():
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{model}'}})
 
@@ -762,7 +765,10 @@ BLOCKS = {'exchange_counter': ('환전소 카운터', 'Exchange Counter'), 'bank
           'card_table': ('카드 테이블', 'Card Table'), 'dice_table': ('대소 주사위 테이블', 'Sic Bo Table'),
           'coin_duel': ('동전 결투대', 'Coin Duel Stand'), 'jackpot_board': ('잭팟 전광판', 'Jackpot Board'), 'vault_door': ('잃은 칩 금고 문', 'Lost Chip Vault Door'),
           'loan_shark_desk': ('사채업자 책상', 'Loan Shark Desk'), 'black_market': ('암시장 무기상', 'Black Market'),
-          'vip_curtain': ('VIP 라운지 커튼', 'VIP Lounge Curtain'), 'vvip_curtain': ('VVIP 라운지 커튼', 'VVIP Lounge Curtain')}
+          'vip_curtain': ('VIP 라운지 커튼', 'VIP Lounge Curtain'), 'vvip_curtain': ('VVIP 라운지 커튼', 'VVIP Lounge Curtain'),
+          'crash_launcher': ('크래시 발사대', 'Crash Launcher'), 'race_gate': ('레이스 출발대', 'Race Starting Gate'),
+          'arena_cage': ('투기장 우리', 'Arena Cage'), 'lotto_machine': ('복권 판매기', 'Lottery Machine'),
+          'gacha_machine': ('뽑기 머신', 'Capsule Machine'), 'ore_crate': ('광석 상자', 'Ore Crate'), 'mystery_ore': ('미확인 광석', 'Mystery Ore')}
 PRIZE_ITEMS = {'casino_map': ('카지노 지도', 'Casino Map'), 'lucky_rabbit_foot': ('행운의 토끼발', 'Lucky Rabbit Foot'),
                'neon_jacket': ('네온 재킷', 'Neon Jacket'), 'gold_party_hat': ('금빛 파티 모자', 'Golden Party Hat'),
                'bat': ('빠따', 'Baseball Bat'), 'nailed_bat': ('못 박은 빠따', 'Nailed Bat'), 'war_axe': ('무기용 도끼', 'War Axe'),
@@ -778,7 +784,9 @@ CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 
         'roulette': ('룰렛', 'Roulette'), 'prize': ('경품 상점', 'Prize Shop'), 'house': ('플레이어 하우스', 'Player House'),
         'dice': ('대소 주사위', 'Sic Bo'), 'blackjack': ('블랙잭', 'Blackjack'), 'poker': ('텍사스 홀덤', "Texas Hold'em"),
         'coin_duel': ('동전 결투', 'Coin Duel'), 'vault_door': ('금고 털기', 'Vault Heist'), 'loan_shark': ('사채업자', 'Loan Shark'),
-        'arms': ('암시장', 'Black Market')}
+        'arms': ('암시장', 'Black Market'), 'crash': ('엘리트라 크래시', 'Elytra Crash'), 'race': ('동물 레이스', 'Animal Race'),
+        'arena': ('몹 투기장', 'Mob Arena'), 'lotto': ('복권 판매기', 'Lottery'), 'gacha': ('경품 뽑기', 'Capsule Machine'),
+        'ore_shop': ('광석 상자', 'Ore Crate')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
@@ -806,6 +814,10 @@ def loot(name, extra_check=False, part_check=False):
 
 
 for b in BLOCKS:
+    if b == 'mystery_ore':
+        # 캐면 event.Phase4Events 가 광물을 뿌린다 (블록 자체는 안 나옴)
+        w(os.path.join(D, 'loot_table', 'blocks', b + '.json'), {'type': 'minecraft:block', 'pools': [], 'random_sequence': f'{NS}:blocks/{b}'})
+        continue
     loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf', 'card_table', 'dice_table'), b in ('roulette_table', 'vault_door'))
 
 # ───────── 레시피 ─────────
@@ -840,6 +852,15 @@ shaped('black_market', ['IBI', 'ICI', 'DDD'], {'I': 'minecraft:iron_bars', 'B': 
 shaped('vip_curtain', ['GRG', 'RRR', 'RRR'], {'G': 'minecraft:gold_nugget', 'R': 'minecraft:red_wool'}, 6)
 shaped('vvip_curtain', ['GPG', 'PPP', 'PPP'], {'G': 'minecraft:gold_ingot', 'P': 'minecraft:purple_wool'}, 6)
 shaped('jackpot_board', ['GGG', 'GRG', 'III'], {'G': 'minecraft:glowstone', 'R': 'minecraft:redstone_lamp', 'I': 'minecraft:iron_ingot'})
+shaped('crash_launcher', ['FFF', 'GEG', 'III'], {'F': 'minecraft:firework_rocket', 'G': 'minecraft:gold_ingot', 'E': 'minecraft:phantom_membrane',
+                                                 'I': 'minecraft:iron_block'})
+shaped('race_gate', ['FFF', 'PGP', 'PHP'], {'F': '#minecraft:wooden_fences', 'P': 'minecraft:dark_oak_planks', 'G': 'minecraft:gold_ingot',
+                                            'H': 'minecraft:hay_block'})
+shaped('arena_cage', ['BBB', 'BSB', 'III'], {'B': 'minecraft:iron_bars', 'S': 'minecraft:sand', 'I': 'minecraft:iron_ingot'})
+shaped('lotto_machine', ['GPG', 'RCR', 'IRI'], {'G': 'minecraft:gold_ingot', 'P': 'minecraft:glass_pane', 'R': 'minecraft:red_concrete',
+                                                'C': f'{NS}:white_chip', 'I': 'minecraft:iron_ingot'})
+shaped('gacha_machine', ['GGG', 'GCG', 'RIR'], {'G': 'minecraft:glass', 'C': 'minecraft:chest', 'R': 'minecraft:red_concrete', 'I': 'minecraft:iron_ingot'})
+shaped('ore_crate', ['PSP', 'PCP', 'PPP'], {'P': 'minecraft:dark_oak_planks', 'S': 'minecraft:stone', 'C': 'minecraft:chest'})
 shaped('bat', ['  L', ' L ', 'S  '], {'L': '#minecraft:logs', 'S': 'minecraft:string'})
 w(os.path.join(D, 'recipe', 'bullet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
                                              'ingredients': ['minecraft:iron_ingot', 'minecraft:gunpowder'],

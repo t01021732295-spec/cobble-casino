@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/race_gate"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/race_gate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/race_gate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/race_gate",
+      "y": 270
+    }
+  }
+}

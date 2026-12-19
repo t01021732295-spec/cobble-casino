@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/ore_crate_front",
+    "side": "cobblecasino:block/ore_crate_side",
+    "top": "cobblecasino:block/ore_crate_top",
+    "particle": "cobblecasino:block/ore_crate_side"
+  }
+}

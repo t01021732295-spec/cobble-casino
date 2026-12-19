@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/arena_cage_front",
+    "side": "cobblecasino:block/arena_cage_side",
+    "top": "cobblecasino:block/arena_cage_top",
+    "particle": "cobblecasino:block/arena_cage_side"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/race_gate_front",
+    "side": "cobblecasino:block/race_gate_side",
+    "top": "cobblecasino:block/race_gate_top",
+    "particle": "cobblecasino:block/race_gate_side"
+  }
+}
