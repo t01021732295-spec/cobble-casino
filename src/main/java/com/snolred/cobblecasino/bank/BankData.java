@@ -120,7 +120,7 @@ public class BankData extends SavedData {
         public long payout;
         public long readyTick;
 
-        Laundry(long dirty, long payout, long readyTick) {
+        public Laundry(long dirty, long payout, long readyTick) {
             this.dirty = dirty;
             this.payout = payout;
             this.readyTick = readyTick;

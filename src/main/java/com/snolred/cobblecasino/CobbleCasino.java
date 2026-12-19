@@ -32,7 +32,7 @@ public class CobbleCasino {
         modBus.addListener(CasinoNet::register);
         NeoForge.EVENT_BUS.register(CasinoEvents.class);
         NeoForge.EVENT_BUS.register(CasinoCommands.class);
-        container.registerConfig(ModConfig.Type.SERVER, CasinoConfig.SPEC);
+        container.registerConfig(ModConfig.Type.SYNCED, CasinoConfig.SPEC);
     }
 
     public static Identifier id(String path) {

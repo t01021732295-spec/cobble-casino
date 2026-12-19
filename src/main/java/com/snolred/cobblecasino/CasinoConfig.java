@@ -2,7 +2,7 @@ package com.snolred.cobblecasino;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** 서버 설정 (월드 폴더 serverconfig/cobblecasino-server.toml). 0단계 수치 12가지. */
+/** 서버 설정 (서버가 클라이언트에 맞춰 줌, SYNCED). 0단계 수치 12가지. */
 public final class CasinoConfig {
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
 
