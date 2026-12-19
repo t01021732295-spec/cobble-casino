@@ -28,7 +28,7 @@ public class ArmsMenu extends CasinoMenu {
     public static final List<Ware> WARES = List.of(
             new Ware("bat", "빠따", () -> ModItems.BAT.get(), 1, 300, "공격력 5 · 넉백 II · 크리티컬 홈런"),
             new Ware("nailed_bat", "못 박은 빠따", () -> ModItems.NAILED_BAT.get(), 1, 600, "공격력 6 · 넉백 II"),
-            new Ware("war_axe", "무기용 도끼", () -> ModItems.WAR_AXE.get(), 1, 900, "공격력 8 · 우클릭 던지기 · 방패 5초 봉쇄"),
+            new Ware("war_axe", "무기용 도끼", () -> ModItems.WAR_AXE.get(), 1, 900, "공격력 8 · 던지기 · 방패 5초 봉쇄"),
             new Ware("pistol", "권총", () -> ModItems.PISTOL.get(), 1, 3000, "발당 7 · 6발 · 머리 1.5배 · 시끄러움"),
             new Ware("bullets", "탄환 12발", () -> ModItems.BULLET.get(), 12, 240, "철 + 화약으로도 만들 수 있음"));
 
