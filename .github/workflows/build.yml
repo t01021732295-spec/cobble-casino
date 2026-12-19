@@ -75,6 +75,37 @@ jobs:
             echo "say TEST atm break lower"; sleep 1
             run "execute as @e[type=minecraft:item] run data get entity @s Item"
             run "kill @e[type=minecraft:item]"
+            run "setblock 12 120 0 cobblecasino:slot_machine[facing=north,extra=false]"
+            run "setblock 12 121 0 cobblecasino:slot_machine[facing=north,extra=true]"
+            run "setblock 14 120 0 cobblecasino:roulette_table[facing=north,part=0]"
+            run "setblock 13 120 0 cobblecasino:roulette_table[facing=north,part=1]"
+            run "setblock 14 120 1 cobblecasino:roulette_table[facing=north,part=2]"
+            run "setblock 13 120 1 cobblecasino:roulette_table[facing=north,part=3]"
+            run "setblock 10 120 3 cobblecasino:prize_shelf[facing=north,extra=false]"
+            run "setblock 9 120 3 cobblecasino:prize_shelf[facing=north,extra=true]"
+            run "setblock 0 120 4 cobblecasino:neon_sign[facing=north]"
+            run "setblock 1 120 4 cobblecasino:chip_tile"
+            run "setblock 2 120 4 cobblecasino:mini_slot[facing=north]"
+            run "setblock 3 120 4 cobblecasino:gold_stool[facing=north]"
+            run "setblock 4 120 4 cobblecasino:chandelier[facing=north]"
+            run "setblock 5 120 4 cobblecasino:rabbit_statue[facing=north]"
+            run "execute if block 12 121 0 cobblecasino:slot_machine if block 13 120 1 cobblecasino:roulette_table if block 9 120 3 cobblecasino:prize_shelf if block 5 120 4 cobblecasino:rabbit_statue run say GAMES_OK"
+            run "setblock 14 120 0 minecraft:air"
+            sleep 1
+            run "execute if block 13 120 1 minecraft:air if block 13 120 0 minecraft:air if block 14 120 1 minecraft:air run say ROULETTE_QUAD_OK"
+            run "kill @e[type=minecraft:item]"
+            run "setblock 14 120 0 cobblecasino:roulette_table[facing=north,part=0]"
+            run "setblock 13 120 0 cobblecasino:roulette_table[facing=north,part=1]"
+            run "setblock 14 120 1 cobblecasino:roulette_table[facing=north,part=2]"
+            run "setblock 13 120 1 cobblecasino:roulette_table[facing=north,part=3]"
+            run "setblock 13 120 1 minecraft:air destroy"
+            sleep 1
+            echo "say TEST roulette break corner"; sleep 1
+            run "execute as @e[type=minecraft:item] run data get entity @s Item"
+            run "execute if block 14 120 0 minecraft:air run say ROULETTE_BREAK_OK"
+            run "kill @e[type=minecraft:item]"
+            run "casino rtp"
+            sleep 3
             run "casino economy"
             run "loot spawn 0 125 0 mine 2 120 0 minecraft:netherite_pickaxe"
             sleep 1
@@ -85,6 +116,7 @@ jobs:
           ) | timeout 900 ./gradlew runServer --no-daemon 2>&1 | tee server.log || true
           grep -q 'Done (' server.log
           grep -q 'BLOCKS_OK' server.log
+          grep -q 'GAMES_OK' server.log
 
       - name: Client visual test
         id: client
@@ -148,6 +180,36 @@ jobs:
             cmd "/casino uitest vault"
             shot vault
             xdotool key Escape; sleep 1.5
+            snap() { import -window root "shot-$1.png" || true; }
+            cmd "/casino uitest slot"
+            shot slot
+            click 564 508
+            xdotool mousemove 748 508; sleep 0.3; xdotool click 1; sleep 0.5
+            snap slot-spinning
+            sleep 2
+            shot slot-result
+            for k in 1 2 3; do xdotool click 1; sleep 2.2; done
+            shot slot-result2
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest roulette"
+            click 844 368
+            click 746 318
+            click 762 250
+            shot roulette-bets
+            xdotool mousemove 880 536; sleep 0.3; xdotool click 1; sleep 1.2
+            snap roulette-spinning
+            sleep 3.5
+            shot roulette-result
+            xdotool key Escape; sleep 1.5
+            cmd "/casino uitest prize"
+            shot prize
+            click 718 542
+            shot prize-bought
+            click 696 232
+            shot prize-ltd
+            xdotool key Escape; sleep 1.5
+            cmd "/casino log 8"
+            shot log
             cmd "/give @s cobblecasino:gold_chip 3"
             cmd "/setblock 2 120 2 cobblecasino:atm[facing=south]"
             cmd "/setblock 2 121 2 cobblecasino:atm[facing=south,extra=true]"
@@ -163,6 +225,35 @@ jobs:
             xdotool key F1 || true
             shot blocks
             xdotool key F1 || true
+            cmd "/fill -8 120 2 8 123 2 minecraft:air"
+            cmd "/setblock -6 120 4 cobblecasino:slot_machine[facing=south]"
+            cmd "/setblock -6 121 4 cobblecasino:slot_machine[facing=south,extra=true]"
+            cmd "/setblock -4 120 4 cobblecasino:mini_slot[facing=south]"
+            cmd "/setblock -3 120 4 cobblecasino:neon_sign[facing=south]"
+            cmd "/setblock -2 120 4 cobblecasino:roulette_table[facing=south,part=0]"
+            cmd "/setblock -1 120 4 cobblecasino:roulette_table[facing=south,part=1]"
+            cmd "/setblock -2 120 3 cobblecasino:roulette_table[facing=south,part=2]"
+            cmd "/setblock -1 120 3 cobblecasino:roulette_table[facing=south,part=3]"
+            cmd "/setblock 1 120 4 cobblecasino:prize_shelf[facing=south]"
+            cmd "/setblock 2 120 4 cobblecasino:prize_shelf[facing=south,extra=true]"
+            cmd "/setblock 4 120 4 cobblecasino:gold_stool[facing=south]"
+            cmd "/setblock 5 120 4 cobblecasino:rabbit_statue[facing=south]"
+            cmd "/setblock 6 120 4 cobblecasino:chip_tile"
+            cmd "/setblock 0 123 4 cobblecasino:chandelier[facing=south]"
+            cmd "/tp @s 0.5 121.5 11.5 180 15"
+            sleep 4
+            xdotool key F1 || true
+            shot games-blocks
+            cmd "/tp @s -1 125 7 180 60"
+            sleep 3
+            shot games-top
+            xdotool key F1 || true
+            cmd "/item replace entity @s armor.chest with cobblecasino:neon_jacket"
+            cmd "/item replace entity @s armor.head with cobblecasino:gold_party_hat"
+            cmd "/tp @s 0.5 120 8.5 0 0"
+            xdotool key F5; sleep 0.5; xdotool key F5; sleep 2
+            shot cosmetic
+            xdotool key F5; sleep 1
             cmd "/stop"
             sleep 10
             pkill -f runClient || true

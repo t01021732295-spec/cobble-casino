@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/gold_stool"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/gold_stool",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/gold_stool",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/gold_stool",
+      "y": 270
+    }
+  }
+}

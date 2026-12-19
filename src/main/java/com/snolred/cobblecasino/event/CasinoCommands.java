@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** 관리자 명령어: /casino economy · /bank unlock 이름 · /bank audit 이름, 누구나: /bank balance */
+/** 관리자 명령어: /casino economy · /casino log [건수] · /bank unlock 이름 · /bank audit 이름, 누구나: /bank balance */
 public final class CasinoCommands {
     private CasinoCommands() {}
 
@@ -42,8 +42,14 @@ public final class CasinoCommands {
                     long washing = 0;
                     for (BankData.Laundry l : d.laundry.values()) washing += l.payout;
                     say(src, "세탁 중 " + d.laundry.size() + "명 · 찾아갈 칩 " + GameTime.fmt(washing), ChatFormatting.GRAY);
+                    say(src, "공유 잭팟 " + GameTime.fmt(com.snolred.cobblecasino.game.Wager.jackpot(d)) + " · 잃은 칩 금고 "
+                            + GameTime.fmt(d.lostVault100 / 100) + " · 게임 기록 " + d.games.size() + "건", ChatFormatting.GRAY);
                     return 1;
                 }))
+                .then(Commands.literal("rtp").executes(ctx -> rtp(ctx.getSource())))
+                .then(Commands.literal("log").executes(ctx -> log(ctx.getSource(), 10))
+                        .then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 50))
+                                .executes(ctx -> log(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "count")))))
                 .then(Commands.literal("uitest").then(Commands.argument("what", StringArgumentType.word()).executes(ctx -> uitest(ctx.getSource(),
                         StringArgumentType.getString(ctx, "what"))))));
         dis.register(Commands.literal("bank")
@@ -117,6 +123,9 @@ public final class CasinoCommands {
             case "bank" -> com.snolred.cobblecasino.menu.BankMenu.open(sp, pos);
             case "exchange" -> com.snolred.cobblecasino.menu.ExchangeMenu.open(sp, pos);
             case "laundry" -> com.snolred.cobblecasino.menu.LaundryMenu.openDirect(sp, pos, false);
+            case "slot" -> com.snolred.cobblecasino.menu.SlotMenu.open(sp, pos);
+            case "roulette" -> com.snolred.cobblecasino.menu.RouletteMenu.open(sp, pos);
+            case "prize" -> com.snolred.cobblecasino.menu.PrizeMenu.open(sp, pos);
             case "vault" -> {
                 var vp = pos.north(2);
                 sp.level().setBlock(vp, com.snolred.cobblecasino.registry.ModBlocks.CHIP_VAULT.get().defaultBlockState(), 3);
@@ -129,9 +138,53 @@ public final class CasinoCommands {
                 }
             }
             default -> {
-                say(src, "setup · atm · bank · exchange · laundry · vault", ChatFormatting.GRAY);
+                say(src, "setup · atm · bank · exchange · laundry · vault · slot · roulette · prize", ChatFormatting.GRAY);
                 return 0;
             }
+        }
+        return 1;
+    }
+
+    /** 확률 점검: 슬롯 200만 번 · 룰렛 100만 번을 돌려 실제 환수율을 계산한다 (칩은 안 움직임) */
+    private static int rtp(CommandSourceStack src) {
+        var rnd = net.minecraft.util.RandomSource.create(12345L);
+        long bet = 0, back = 0, hits = 0, dia3 = 0;
+        for (int i = 0; i < 2_000_000; i++) {
+            int[] r = {com.snolred.cobblecasino.game.SlotGame.roll(rnd), com.snolred.cobblecasino.game.SlotGame.roll(rnd),
+                    com.snolred.cobblecasino.game.SlotGame.roll(rnd)};
+            var res = com.snolred.cobblecasino.game.SlotGame.evaluate(r);
+            bet += 10;
+            back += 10L * res.mult();
+            if (res.mult() > 0) hits++;
+            if (res.jackpot()) dia3++;
+        }
+        say(src, String.format("RTP_SLOT %.2f%% (잭팟 적립 1%% 별도) · 당첨 %.1f%% · 다이아 3개 %d번", back * 100.0 / bet, hits * 100.0 / 2_000_000, dia3),
+                ChatFormatting.AQUA);
+        long rb = 0, rk = 0;
+        for (int i = 0; i < 1_000_000; i++) {
+            int n = rnd.nextInt(37);
+            rb += 20;
+            rk += 10L * com.snolred.cobblecasino.game.RouletteGame.mult("red", n) + 10L * com.snolred.cobblecasino.game.RouletteGame.mult("n17", n);
+        }
+        say(src, String.format("RTP_ROULETTE %.2f%%", rk * 100.0 / rb), ChatFormatting.AQUA);
+        long[] a = com.snolred.cobblecasino.game.Wager.split(new com.snolred.cobblecasino.game.Wager.Stake(30, 70), 200);
+        long[] b = com.snolred.cobblecasino.game.Wager.split(new com.snolred.cobblecasino.game.Wager.Stake(30, 70), 50);
+        boolean ok = a[0] == 30 && a[1] == 170 && b[0] == 30 && b[1] == 20;
+        say(src, (ok ? "WAGER_SPLIT_OK" : "WAGER_SPLIT_BAD") + " " + a[0] + "/" + a[1] + " " + b[0] + "/" + b[1], ok ? ChatFormatting.GREEN : ChatFormatting.RED);
+        return 1;
+    }
+
+    /** 최근 게임 결과 (서버가 정한 결과 기록) */
+    private static int log(CommandSourceStack src, int n) {
+        BankData d = BankData.get(src.getServer());
+        say(src, "── 최근 게임 기록 " + Math.min(n, d.games.size()) + "건 ──", ChatFormatting.GOLD);
+        int i = 0;
+        for (BankData.GameRec g : d.games) {
+            if (i++ >= n) break;
+            long net = g.payout() - g.bet();
+            say(src, (g.day() + 1) + "일 " + g.player() + " · " + g.game() + " " + GameTime.fmt(g.bet()) + " → " + GameTime.fmt(g.payout())
+                    + (g.game().equals("경품") ? "" : " (" + (net >= 0 ? "+" : "") + GameTime.fmt(net) + ")") + " · " + g.detail(),
+                    net > 0 && !g.game().equals("경품") ? ChatFormatting.GREEN : ChatFormatting.GRAY);
         }
         return 1;
     }

@@ -2,7 +2,7 @@ package com.snolred.cobblecasino;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** 서버 설정 (서버가 클라이언트에 맞춰 줌, SYNCED). 0단계 수치 12가지. */
+/** 서버 설정 (서버가 클라이언트에 맞춰 줌, SYNCED). 0단계 경제 · 은행 · 세탁 + 1단계 게임. */
 public final class CasinoConfig {
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
 
@@ -53,6 +53,18 @@ public final class CasinoConfig {
     }
 
     public static final ModConfigSpec.IntValue SEAL_RADIUS = B.comment("카지노 인장 구역 반경(칸)").defineInRange("radius", 32, 1, 256);
+
+    static {
+        B.pop();
+        B.push("games");
+    }
+
+    public static final ModConfigSpec.BooleanValue GAMES_NEED_SEAL = B.comment("슬롯머신 · 룰렛 · 경품 진열대가 카지노 인장 구역 안에서만 작동").define("needSeal", true);
+    public static final ModConfigSpec.IntValue JACKPOT_SEED = B.comment("공유 잭팟 기본금(칩), 터진 뒤 하우스가 다시 채움").defineInRange("jackpotSeed", 5000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue JACKPOT_RATE = B.comment("슬롯 베팅 중 잭팟에 쌓이는 비율 (0.01 = 1%)").defineInRange("jackpotRate", 0.01, 0.0, 0.2);
+    public static final ModConfigSpec.DoubleValue LOST_VAULT_SHARE = B.comment("잃은 칩 중 금고(금고 털기 상금)에 쌓이는 비율").defineInRange("lostVaultShare", 0.2, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue LOST_VAULT_CAP = B.comment("잃은 칩 금고 최대(칩)").defineInRange("lostVaultCap", 500000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue PRIZE_DISCOUNT = B.comment("실버 카드(3등급)부터 경품 할인 (0.03 = 3%)").defineInRange("prizeDiscount", 0.03, 0.0, 0.5);
 
     static {
         B.pop();

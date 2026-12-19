@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/prize_shelf_front_left",
+    "side": "cobblecasino:block/prize_shelf_side",
+    "top": "cobblecasino:block/prize_shelf_top",
+    "particle": "cobblecasino:block/prize_shelf_side"
+  }
+}

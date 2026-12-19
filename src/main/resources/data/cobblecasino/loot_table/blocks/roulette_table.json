@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobblecasino:roulette_table"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "cobblecasino:roulette_table",
+          "properties": {
+            "part": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cobblecasino:blocks/roulette_table"
+}

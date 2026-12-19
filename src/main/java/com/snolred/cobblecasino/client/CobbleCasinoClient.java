@@ -29,6 +29,9 @@ public class CobbleCasinoClient {
         event.register(ModMenus.ATM.get(), AtmScreen::new);
         event.register(ModMenus.VAULT.get(), VaultScreen::new);
         event.register(ModMenus.LAUNDRY.get(), LaundryScreen::new);
+        event.register(ModMenus.SLOT.get(), SlotScreen::new);
+        event.register(ModMenus.ROULETTE.get(), RouletteScreen::new);
+        event.register(ModMenus.PRIZE.get(), PrizeScreen::new);
     }
 
     @SubscribeEvent

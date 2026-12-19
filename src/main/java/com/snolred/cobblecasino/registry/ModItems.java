@@ -54,6 +54,47 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LAUNDRY_COUNTER = ITEMS.registerSimpleBlockItem("laundry_counter", ModBlocks.LAUNDRY_COUNTER);
     public static final DeferredItem<BlockItem> CASINO_SEAL = ITEMS.registerSimpleBlockItem("casino_seal", ModBlocks.CASINO_SEAL);
 
+    // ───────── 1단계: 게임 블록 ─────────
+    public static final DeferredItem<BlockItem> SLOT_MACHINE = ITEMS.registerSimpleBlockItem("slot_machine", ModBlocks.SLOT_MACHINE);
+    public static final DeferredItem<BlockItem> ROULETTE_TABLE = ITEMS.registerSimpleBlockItem("roulette_table", ModBlocks.ROULETTE_TABLE);
+    public static final DeferredItem<BlockItem> PRIZE_SHELF = ITEMS.registerSimpleBlockItem("prize_shelf", ModBlocks.PRIZE_SHELF);
+
+    // ───────── 1단계: 경품 ─────────
+    public static final DeferredItem<BlockItem> NEON_SIGN = ITEMS.registerSimpleBlockItem("neon_sign", ModBlocks.NEON_SIGN);
+    public static final DeferredItem<BlockItem> CHIP_TILE = ITEMS.registerSimpleBlockItem("chip_tile", ModBlocks.CHIP_TILE);
+    public static final DeferredItem<BlockItem> MINI_SLOT = ITEMS.registerSimpleBlockItem("mini_slot", ModBlocks.MINI_SLOT);
+    public static final DeferredItem<BlockItem> GOLD_STOOL = ITEMS.registerSimpleBlockItem("gold_stool", ModBlocks.GOLD_STOOL);
+    public static final DeferredItem<BlockItem> CHANDELIER = ITEMS.registerSimpleBlockItem("chandelier", ModBlocks.CHANDELIER);
+    public static final DeferredItem<BlockItem> RABBIT_STATUE = ITEMS.registerSimpleBlockItem("rabbit_statue", ModBlocks.RABBIT_STATUE,
+            p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<com.snolred.cobblecasino.item.CasinoMapItem> CASINO_MAP = ITEMS.registerItem("casino_map",
+            p -> new com.snolred.cobblecasino.item.CasinoMapItem(p.stacksTo(1)));
+    /** 들고 있으면 행운 I (낚시 보물 확률이 조금 오름). 효과는 event.PrizeEffects */
+    public static final DeferredItem<net.minecraft.world.item.Item> LUCKY_RABBIT_FOOT = ITEMS.registerSimpleItem("lucky_rabbit_foot",
+            p -> p.stacksTo(1).rarity(Rarity.RARE));
+
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> COSMETIC_REPAIR =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, CobbleCasino.id("cosmetic_repair"));
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset> CASINO_ASSET =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, CobbleCasino.id("casino"));
+    /** 꾸미기 장비: 방어력 1, 부서지지 않음 */
+    public static final net.minecraft.world.item.equipment.ArmorMaterial COSMETIC = new net.minecraft.world.item.equipment.ArmorMaterial(100,
+            cosmeticDefense(), 15, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD, 0.0F, 0.0F, COSMETIC_REPAIR, CASINO_ASSET);
+
+    private static java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer> cosmeticDefense() {
+        java.util.EnumMap<net.minecraft.world.item.equipment.ArmorType, Integer> m = new java.util.EnumMap<>(net.minecraft.world.item.equipment.ArmorType.class);
+        for (var t : net.minecraft.world.item.equipment.ArmorType.values()) m.put(t, 1);
+        return m;
+    }
+
+    /** 입으면 분홍 네온 불꽃이 따라다님 */
+    public static final DeferredItem<net.minecraft.world.item.Item> NEON_JACKET = ITEMS.registerItem("neon_jacket",
+            p -> new net.minecraft.world.item.Item(p.humanoidArmor(COSMETIC, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE)
+                    .rarity(Rarity.EPIC).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE)));
+    public static final DeferredItem<net.minecraft.world.item.Item> GOLD_PARTY_HAT = ITEMS.registerItem("gold_party_hat",
+            p -> new net.minecraft.world.item.Item(p.humanoidArmor(COSMETIC, net.minecraft.world.item.equipment.ArmorType.HELMET)
+                    .rarity(Rarity.RARE).component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE)));
+
     public static BankCardItem card(int tier) {
         return CARDS.get(Tiers.clamp(tier) - 1).get();
     }

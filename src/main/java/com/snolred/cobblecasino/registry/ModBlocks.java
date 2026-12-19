@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** 0단계 블록 6종. 모두 곡괭이로만 캐지고 폭발에 안 부서진다. */
+/** 0단계 블록 6종 + 1단계 게임 블록 3종(곡괭이로만 캐지고 폭발에 안 부서짐) + 경품 장식 6종. */
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CobbleCasino.MODID);
 
@@ -34,6 +34,39 @@ public final class ModBlocks {
             p -> new ServiceBlock(p, LaundryMenu::open), () -> sturdy(Blocks.DEEPSLATE_BRICKS).noOcclusion());
     public static final DeferredBlock<CasinoSealBlock> CASINO_SEAL = BLOCKS.registerBlock("casino_seal",
             CasinoSealBlock::new, () -> sturdy(Blocks.GOLD_BLOCK).lightLevel(s -> 12));
+
+    // ───────── 1단계: 게임 블록 ─────────
+    public static final DeferredBlock<TwoPartBlock> SLOT_MACHINE = BLOCKS.registerBlock("slot_machine",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.SlotMenu::open), true),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 9));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.QuadBlock> ROULETTE_TABLE = BLOCKS.registerBlock("roulette_table",
+            p -> new com.snolred.cobblecasino.block.QuadBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.RouletteMenu::open),
+                    net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 14, 16)),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<TwoPartBlock> PRIZE_SHELF = BLOCKS.registerBlock("prize_shelf",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.PrizeMenu::open), false),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 7));
+
+    // ───────── 1단계: 경품 장식 (손으로도 캐짐) ─────────
+    private static BlockBehaviour.Properties deco(net.minecraft.world.level.block.Block base) {
+        return BlockBehaviour.Properties.ofFullCopy(base).strength(1.5F, 6.0F);
+    }
+
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> NEON_SIGN = BLOCKS.registerBlock("neon_sign",
+            com.snolred.cobblecasino.block.DecoBlock::new, () -> deco(Blocks.GLASS).lightLevel(s -> 15));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CHIP_TILE = BLOCKS.registerBlock("chip_tile",
+            net.minecraft.world.level.block.Block::new, () -> deco(Blocks.POLISHED_DIORITE));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> MINI_SLOT = BLOCKS.registerBlock("mini_slot",
+            com.snolred.cobblecasino.block.DecoBlock::new, () -> deco(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 7));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> GOLD_STOOL = BLOCKS.registerBlock("gold_stool",
+            p -> new com.snolred.cobblecasino.block.DecoBlock(p, net.minecraft.world.level.block.Block.box(3, 0, 3, 13, 11, 13)),
+            () -> deco(Blocks.GOLD_BLOCK).noOcclusion());
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> CHANDELIER = BLOCKS.registerBlock("chandelier",
+            p -> new com.snolred.cobblecasino.block.DecoBlock(p, net.minecraft.world.level.block.Block.box(2, 4, 2, 14, 16, 14)),
+            () -> deco(Blocks.GOLD_BLOCK).noOcclusion().lightLevel(s -> 15));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> RABBIT_STATUE = BLOCKS.registerBlock("rabbit_statue",
+            p -> new com.snolred.cobblecasino.block.DecoBlock(p, net.minecraft.world.level.block.Block.box(3, 0, 3, 13, 16, 13)),
+            () -> deco(Blocks.QUARTZ_BLOCK).noOcclusion());
 
     private ModBlocks() {}
 }

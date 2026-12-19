@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobblecasino:slot_machine"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "cobblecasino:slot_machine",
+          "properties": {
+            "extra": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cobblecasino:blocks/slot_machine"
+}

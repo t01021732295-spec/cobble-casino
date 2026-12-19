@@ -371,12 +371,360 @@ w(os.path.join(A, 'models', 'block', 'casino_seal.json'),
   {'parent': 'minecraft:block/cube_column', 'textures': {'end': f'{NS}:block/casino_seal_top', 'side': f'{NS}:block/casino_seal_side'}})
 w(os.path.join(A, 'blockstates', 'casino_seal.json'), {'variants': {'': {'model': f'{NS}:block/casino_seal'}}})
 
+# ───────── 1단계: 게임 블록 · 경품 ─────────
+def canvas(w_, h_, c='#000000', a=0):
+    return Image.new('RGBA', (w_, h_), hexc(c, a))
+
+
+def px(img, x, y, c):
+    if 0 <= x < img.width and 0 <= y < img.height:
+        img.putpixel((x, y), hexc(c) if isinstance(c, str) else c)
+
+
+def rect(img, x0, y0, x1, y1, c):
+    ImageDraw.Draw(img).rectangle([x0, y0, x1, y1], fill=hexc(c) if isinstance(c, str) else c)
+
+
+def mini_symbol(img, x, y, kind):
+    """릴 심볼 3×3"""
+    if kind == 'dia':
+        for (dx, dy) in [(1, 0), (0, 1), (1, 1), (2, 1), (1, 2)]:
+            px(img, x + dx, y + dy, '#5fe0d9')
+        px(img, x + 1, y, '#b9fbf7')
+    elif kind == 'eme':
+        rect(img, x, y, x + 2, y + 2, '#2ecc71')
+        px(img, x, y, '#8cf2b1')
+    elif kind == 'gold':
+        rect(img, x, y + 1, x + 2, y + 2, '#f5c842')
+        px(img, x + 1, y, '#fff1a8')
+    elif kind == 'seven':
+        rect(img, x, y, x + 2, y, '#e0213b')
+        px(img, x + 2, y + 1, '#e0213b')
+        px(img, x + 1, y + 2, '#e0213b')
+
+
+# 슬롯머신 16×32 앞면: 네온 간판 · 릴 창 · 칩 투입구 · 빨간 몸통 · 받침
+slot = canvas(16, 32, '#8a1a2c', 255)
+rect(slot, 0, 0, 15, 31, '#8a1a2c')
+rect(slot, 0, 0, 15, 0, '#2b2f33')
+rect(slot, 1, 1, 14, 5, '#15121a')
+for x in range(2, 14):
+    px(slot, x, 2 if x % 2 else 4, '#ff4fa3')
+px(slot, 1, 3, '#ff4fa3'); px(slot, 14, 3, '#ff4fa3')
+rect(slot, 0, 6, 15, 6, '#e9b949')
+rect(slot, 1, 8, 14, 14, '#2b2f33')
+for i, k in enumerate(['dia', 'seven', 'gold']):
+    rect(slot, 2 + i * 4, 9, 4 + i * 4, 13, '#fbf7ef')
+    mini_symbol(slot, 2 + i * 4, 10, k)
+rect(slot, 1, 11, 1, 11, '#ff2d4a'); rect(slot, 14, 11, 14, 11, '#ff2d4a')
+rect(slot, 0, 15, 15, 15, '#e9b949')
+for x in range(1, 15):
+    px(slot, x, 17, '#ffcf4a' if x % 3 == 0 else '#6b4a1a')
+rect(slot, 3, 19, 6, 20, '#0b0a0d')  # 칩 투입구
+rect(slot, 10, 19, 12, 21, '#46e07a')  # SPIN 버튼
+px(slot, 10, 19, '#8cf0b0')
+rect(slot, 1, 23, 14, 23, '#e9b949')
+rect(slot, 2, 25, 13, 28, '#4a0d18')
+rect(slot, 3, 26, 12, 27, '#0b0a0d')  # 칩 받침
+rect(slot, 0, 30, 15, 31, '#2b2f33')
+for y in range(32):
+    px(slot, 0, y, '#5c0f1c'); px(slot, 15, y, '#5c0f1c')
+block('slot_machine_front_upper', slot.crop((0, 0, 16, 16)))
+block('slot_machine_front_lower', slot.crop((0, 16, 16, 32)))
+side = canvas(16, 32, '#8a1a2c', 255)
+rect(side, 0, 0, 15, 31, '#7a1626')
+rect(side, 0, 0, 15, 0, '#2b2f33'); rect(side, 0, 6, 15, 6, '#e9b949'); rect(side, 0, 15, 15, 15, '#e9b949'); rect(side, 0, 23, 15, 23, '#e9b949')
+rect(side, 0, 30, 15, 31, '#2b2f33')
+rect(side, 12, 9, 13, 20, '#c9ced6')  # 레버 막대
+rect(side, 11, 7, 14, 9, '#e0213b'); px(side, 12, 7, '#ff8a8a')
+block('slot_machine_side_upper', side.crop((0, 0, 16, 16)))
+block('slot_machine_side_lower', side.crop((0, 16, 16, 32)))
+img = canvas(16, 16, '#15121a', 255)
+ImageDraw.Draw(img).rectangle([0, 0, 15, 15], outline=hexc('#ff4fa3'))
+rect(img, 2, 2, 13, 13, '#2b2f33')
+block('slot_machine_top', img)
+block('slot_machine_bottom', solid('#2b2f33'))
+orientable('slot_machine_lower', 'slot_machine_front_lower', 'slot_machine_side_lower', 'slot_machine_side_lower', 'slot_machine_bottom')
+orientable('slot_machine_upper', 'slot_machine_front_upper', 'slot_machine_side_upper', 'slot_machine_top', 'slot_machine_bottom')
+two_part_state('slot_machine', 'slot_machine_lower', 'slot_machine_upper')
+
+# 미니 슬롯머신 장식 (1칸에 다 들어가게 줄인 앞면)
+mini = canvas(16, 16, '#8a1a2c', 255)
+rect(mini, 1, 1, 14, 3, '#15121a')
+for x in range(2, 14, 2):
+    px(mini, x, 2, '#ff4fa3')
+rect(mini, 0, 4, 15, 4, '#e9b949')
+rect(mini, 1, 5, 14, 10, '#2b2f33')
+for i, k in enumerate(['seven', 'seven', 'seven']):
+    rect(mini, 2 + i * 4, 6, 4 + i * 4, 9, '#fbf7ef')
+    mini_symbol(mini, 2 + i * 4, 6, k)
+rect(mini, 0, 11, 15, 11, '#e9b949')
+rect(mini, 3, 13, 12, 14, '#0b0a0d')
+rect(mini, 0, 15, 15, 15, '#2b2f33')
+block('mini_slot_front', mini)
+block('mini_slot_side', frame(solid('#7a1626'), '#e9b949'))
+orientable('mini_slot', 'mini_slot_front', 'mini_slot_side', 'mini_slot_side')
+facing_state('mini_slot', 'mini_slot')
+
+# 룰렛 테이블 (2×2): 위에서 본 32×32 = 왼쪽 휠 + 오른쪽 배팅판
+top = canvas(32, 32, '#0f5a32', 255)
+for y in range(32):
+    for x in range(32):
+        c = hexc('#0f5a32') if (x + y) % 5 else hexc('#0d5230')
+        if x in (0, 31) or y in (0, 31):
+            c = hexc('#6b3f1d')
+        elif x in (1, 30) or y in (1, 30):
+            c = hexc('#e9b949')
+        top.putpixel((x, y), c)
+pockets = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
+REDS = {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36}
+cx, cy = 9.5, 15.5
+for y in range(32):
+    for x in range(20):
+        d = math.hypot(x - cx, y - cy)
+        if d > 7.6:
+            continue
+        if d > 6.6:
+            c = hexc('#6b3f1d')
+        elif d > 4.4:
+            ang = (math.degrees(math.atan2(y - cy, x - cx)) + 360) % 360
+            n = pockets[int(ang / (360 / 37)) % 37]
+            c = hexc('#1f8a4c') if n == 0 else (hexc('#c8243a') if n in REDS else hexc('#1b1b1f'))
+        elif d > 2.4:
+            c = hexc('#8a5a2b')
+        else:
+            c = hexc('#e9b949')
+        top.putpixel((x, y), c)
+top.putpixel((int(cx), int(cy) - 5), hexc('#ffffff'))
+# 배팅판: 0 + 3줄 × 숫자
+rect(top, 19, 5, 20, 26, '#1f8a4c')
+for row in range(3):
+    for col in range(6):
+        n = col * 3 + (3 - row)
+        c = '#c8243a' if n in REDS else '#1b1b1f'
+        x0, y0 = 21 + row * 3, 5 + col * 3 + (1 if col >= 3 else 0)
+        rect(top, x0, y0, x0 + 1, y0 + 1, c)
+for i, c in enumerate(['#c8243a', '#1b1b1f']):
+    rect(top, 21 + i * 4, 26, 23 + i * 4, 27, c)
+for q, (ox, oy) in enumerate([(16, 0), (0, 0), (16, 16), (0, 16)]):
+    block(f'roulette_table_top_{q}', top.crop((ox, oy, ox + 16, oy + 16)))
+img = canvas(16, 16, '#5a3418', 255)
+for y in range(16):
+    for x in range(16):
+        c = hexc('#5a3418') if (x // 4 + y // 8) % 2 else hexc('#4e2c14')
+        if y == 2:
+            c = hexc('#e9b949')
+        if y < 2:
+            c = hexc('#6b3f1d')
+        if y >= 14:
+            c = hexc('#3a2410')
+        img.putpixel((x, y), c)
+block('roulette_table_side', img)
+block('roulette_table_bottom', solid('#3a2410'))
+for q in range(4):
+    w(os.path.join(A, 'models', 'block', f'roulette_table_{q}.json'), {
+        'parent': 'minecraft:block/block',
+        'textures': {'top': f'{NS}:block/roulette_table_top_{q}', 'side': f'{NS}:block/roulette_table_side',
+                     'bottom': f'{NS}:block/roulette_table_bottom', 'particle': f'{NS}:block/roulette_table_side'},
+        'elements': [{'from': [0, 0, 0], 'to': [16, 14, 16], 'faces': {
+            'up': {'uv': [0, 0, 16, 16], 'texture': '#top'}, 'down': {'uv': [0, 0, 16, 16], 'texture': '#bottom', 'cullface': 'down'},
+            'north': {'uv': [0, 2, 16, 16], 'texture': '#side'}, 'south': {'uv': [0, 2, 16, 16], 'texture': '#side'},
+            'west': {'uv': [0, 2, 16, 16], 'texture': '#side'}, 'east': {'uv': [0, 2, 16, 16], 'texture': '#side'}}}]})
+v = {}
+for f, r in ROT.items():
+    for q in range(4):
+        e = {'model': f'{NS}:block/roulette_table_{q}'}
+        if r:
+            e['y'] = r
+        v[f'facing={f},part={q}'] = e
+w(os.path.join(A, 'blockstates', 'roulette_table.json'), {'variants': v})
+
+# 경품 진열대 (2×1): 유리 진열장 + 나무 받침
+shelf = canvas(32, 16, '#2a2330', 255)
+for y in range(16):
+    for x in range(32):
+        if y < 10:
+            c = hexc('#bfe3ef') if (x + y) % 9 else hexc('#eaf7fb')
+            c = mix(hexc('#2a2330'), c, 0.35)
+        else:
+            c = hexc('#6b3f1d') if (x // 4) % 2 else hexc('#5a3418')
+        if y in (0, 10) or x in (0, 31):
+            c = hexc('#e9b949')
+        shelf.putpixel((x, y), c)
+goods = [(3, '#ff4fa3'), (8, '#e9b949'), (13, '#5fe0d9'), (18, '#f3efd9'), (23, '#c8243a'), (27, '#8cf2b1')]
+for gx, gc in goods:
+    rect(shelf, gx, 5, gx + 2, 8, gc)
+    px(shelf, gx, 5, '#ffffff')
+rect(shelf, 12, 12, 19, 13, '#e9b949')
+block('prize_shelf_front_left', shelf.crop((0, 0, 16, 16)))
+block('prize_shelf_front_right', shelf.crop((16, 0, 32, 16)))
+img = canvas(16, 16, '#5a3418', 255)
+for y in range(16):
+    for x in range(16):
+        img.putpixel((x, y), mix(hexc('#2a2330'), hexc('#bfe3ef'), 0.3) if y < 10 else (hexc('#6b3f1d') if (x // 4) % 2 else hexc('#5a3418')))
+block('prize_shelf_side', frame(img, '#e9b949'))
+img = solid('#5a3418')
+ImageDraw.Draw(img).rectangle([0, 0, 15, 15], outline=hexc('#e9b949'))
+block('prize_shelf_top', img)
+orientable('prize_shelf_left', 'prize_shelf_front_left', 'prize_shelf_side', 'prize_shelf_top')
+orientable('prize_shelf_right', 'prize_shelf_front_right', 'prize_shelf_side', 'prize_shelf_top')
+two_part_state('prize_shelf', 'prize_shelf_left', 'prize_shelf_right')
+
+# 네온 간판: 검은 판 + 분홍 네온 하트
+img = canvas(16, 16, '#15121a', 255)
+ImageDraw.Draw(img).rectangle([0, 0, 15, 15], outline=hexc('#ff4fa3'))
+ImageDraw.Draw(img).rectangle([1, 1, 14, 14], outline=hexc('#7a2457'))
+heart = ['..XX..XX..', '.XXXXXXXX.', '.XXXXXXXX.', '..XXXXXX..', '...XXXX...', '....XX....']
+for y, row in enumerate(heart):
+    for x, ch in enumerate(row):
+        if ch == 'X':
+            px(img, 3 + x, 5 + y, '#ff4fa3' if (x + y) % 4 else '#ffd1e6')
+block('neon_sign_front', img)
+img = canvas(16, 16, '#15121a', 255)
+ImageDraw.Draw(img).rectangle([0, 0, 15, 15], outline=hexc('#ff4fa3'))
+block('neon_sign_side', img)
+orientable('neon_sign', 'neon_sign_front', 'neon_sign_side', 'neon_sign_side')
+facing_state('neon_sign', 'neon_sign')
+
+# 칩 무늬 타일: 빨강·흰 칩
+tile = chip_img('#c8243a', '#f2f2f2')
+bg = solid('#f3efd9')
+for y in range(16):
+    for x in range(16):
+        if (x + y) % 8 == 0:
+            bg.putpixel((x, y), hexc('#e6dcc4'))
+bg.alpha_composite(tile)
+ImageDraw.Draw(bg).rectangle([0, 0, 15, 15], outline=hexc('#e9b949'))
+block('chip_tile', bg)
+w(os.path.join(A, 'models', 'block', 'chip_tile.json'), {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}:block/chip_tile'}})
+w(os.path.join(A, 'blockstates', 'chip_tile.json'), {'variants': {'': {'model': f'{NS}:block/chip_tile'}}})
+
+
+# 요소(상자) 모델 도우미
+def box(fr, to, tex, uv=None):
+    faces = {}
+    for f in ('north', 'south', 'east', 'west', 'up', 'down'):
+        faces[f] = {'texture': tex}
+        if uv:
+            faces[f]['uv'] = uv
+    return {'from': fr, 'to': to, 'faces': faces}
+
+
+def element_model(name, textures, elements):
+    t = dict(textures)
+    t.setdefault('particle', list(textures.values())[0])
+    w(os.path.join(A, 'models', 'block', name + '.json'), {'parent': 'minecraft:block/block', 'textures': t, 'elements': elements})
+
+
+block('gold_metal', frame(solid('#e9b949'), '#c99a2e'))
+img = solid('#c8243a')
+for y in range(16):
+    for x in range(16):
+        if (x + y) % 6 == 0:
+            img.putpixel((x, y), hexc('#a81d31'))
+block('red_cushion', img)
+element_model('gold_stool', {'gold': f'{NS}:block/gold_metal', 'seat': f'{NS}:block/red_cushion'}, [
+    box([4, 0, 4], [12, 1, 12], '#gold'), box([7, 1, 7], [9, 8, 9], '#gold'), box([3, 8, 3], [13, 9, 13], '#gold'), box([3, 9, 3], [13, 11, 13], '#seat')])
+facing_state('gold_stool', 'gold_stool')
+
+img = solid('#fff1a8')
+for y in range(16):
+    for x in range(16):
+        if (x * 3 + y) % 7 == 0:
+            img.putpixel((x, y), hexc('#ffffff'))
+block('candle_light', img)
+element_model('chandelier', {'gold': f'{NS}:block/gold_metal', 'light': f'{NS}:block/candle_light'}, [
+    box([7.5, 10, 7.5], [8.5, 16, 8.5], '#gold'), box([2, 7, 2], [14, 8, 14], '#gold'), box([6, 6, 6], [10, 10, 10], '#gold'),
+    box([2, 8, 2], [4, 11, 4], '#light'), box([12, 8, 2], [14, 11, 4], '#light'), box([2, 8, 12], [4, 11, 14], '#light'),
+    box([12, 8, 12], [14, 11, 14], '#light'), box([7, 4, 7], [9, 6, 9], '#light')])
+facing_state('chandelier', 'chandelier')
+
+img = solid('#f3efd9')
+for y in range(16):
+    for x in range(16):
+        if (x * 5 + y * 3) % 11 == 0:
+            img.putpixel((x, y), hexc('#e2dcc4'))
+block('statue_white', img)
+element_model('rabbit_statue', {'stone': f'{NS}:block/statue_white', 'gold': f'{NS}:block/gold_metal'}, [
+    box([3, 0, 3], [13, 3, 13], '#gold'), box([5, 3, 5], [11, 9, 12], '#stone'), box([6, 9, 4], [10, 13, 8], '#stone'),
+    box([6, 13, 5], [7, 16, 6], '#stone'), box([9, 13, 5], [10, 16, 6], '#stone'), box([7, 5, 12], [9, 7, 13], '#stone')])
+facing_state('rabbit_statue', 'rabbit_statue')
+
+# 경품 아이템 그림
+img = canvas(16, 16)
+rect(img, 2, 2, 13, 13, '#f3efd9')
+ImageDraw.Draw(img).rectangle([2, 2, 13, 13], outline=hexc('#8a5a2b'))
+for (x, y) in [(4, 5), (5, 6), (6, 6), (7, 7), (8, 8), (9, 8), (10, 9)]:
+    px(img, x, y, '#c8243a')
+rect(img, 10, 9, 11, 10, '#e9b949')
+px(img, 5, 10, '#2e8b45'); px(img, 6, 11, '#2e8b45')
+png('casino_map', img)
+img = canvas(16, 16)
+for (x, y) in [(7, 2), (8, 2), (6, 3), (7, 3), (8, 3), (9, 3), (6, 4), (7, 4), (8, 4), (9, 4), (7, 5), (8, 5)]:
+    px(img, x, y, '#f3efd9')
+rect(img, 7, 6, 8, 11, '#d9c9a8')
+rect(img, 6, 11, 9, 12, '#e9b949')
+px(img, 7, 13, '#c99a2e'); px(img, 8, 13, '#c99a2e')
+png('lucky_rabbit_foot', img)
+img = canvas(16, 16)
+for y in range(3, 14):
+    for x in range(3, 13):
+        t = (y - 3) / 10
+        c = mix(hexc('#ff4fa3'), hexc('#6b2fa3'), t)
+        if (x in (3, 12)) or y == 13:
+            c = shade(c, 0.7)
+        if 6 <= x <= 9 and y <= 5:
+            continue
+        px(img, x, y, c)
+for y in range(4, 13, 3):
+    px(img, 4, y, '#ffd1e6'); px(img, 11, y, '#ffd1e6')
+png('neon_jacket', img)
+img = canvas(16, 16)
+for y in range(2, 13):
+    half = int((y - 2) * 0.55)
+    for x in range(8 - half, 8 + half + 1):
+        px(img, x, y, '#e9b949' if (x + y) % 4 else '#fff1a8')
+rect(img, 2, 12, 13, 13, '#c99a2e')
+px(img, 8, 1, '#ff4fa3'); px(img, 7, 1, '#ff4fa3')
+png('gold_party_hat', img)
+
+# 꾸미기 장비 (네온 재킷 · 금빛 파티 모자): 64×32 사람 갑옷 그림 하나에 머리(모자)와 몸(재킷)을 같이 그림
+arm = canvas(64, 32)
+for y in range(0, 8):  # 머리 위(8..16) · 옆면 위쪽 줄 = 금빛 모자 띠
+    pass
+rect(arm, 8, 0, 15, 7, '#e9b949')
+for x in range(8, 16):
+    for y in range(0, 8):
+        if (x + y) % 3 == 0:
+            px(arm, x, y, '#fff1a8')
+for x in range(0, 32):
+    for y in range(8, 11):
+        px(arm, x, y, '#e9b949' if (x + y) % 2 else '#c99a2e')
+    px(arm, x, 11, '#ff4fa3' if x % 3 == 0 else '#e9b949')
+for (rx0, ry0, rx1, ry1) in [(16, 16, 39, 31), (40, 16, 55, 31)]:
+    for y in range(ry0, ry1 + 1):
+        for x in range(rx0, rx1 + 1):
+            if y < 20 and not (20 <= x < 28 or 44 <= x < 48 or 48 <= x < 52):
+                continue
+            t = max(0, y - 20) / 12
+            c = mix(hexc('#ff4fa3'), hexc('#6b2fa3'), t)
+            if (x - rx0) % 4 == 0:
+                c = mix(c, hexc('#ffd1e6'), 0.5)
+            px(arm, x, y, c)
+os.makedirs(os.path.join(A, 'textures', 'entity', 'equipment', 'humanoid'), exist_ok=True)
+arm.save(os.path.join(A, 'textures', 'entity', 'equipment', 'humanoid', 'casino.png'))
+w(os.path.join(A, 'equipment', 'casino.json'), {'layers': {'humanoid': [{'texture': f'{NS}:casino'}]}})
+
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
-               'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal'}
+               'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
+               'slot_machine': 'slot_machine_lower', 'roulette_table': 'roulette_table_0', 'prize_shelf': 'prize_shelf_left',
+               'neon_sign': 'neon_sign', 'chip_tile': 'chip_tile', 'mini_slot': 'mini_slot', 'gold_stool': 'gold_stool',
+               'chandelier': 'chandelier', 'rabbit_statue': 'rabbit_statue'}
 for item, model in BLOCK_ITEMS.items():
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{model}'}})
 
-SIMPLE_ITEMS = [c[0] for c in CHIPS] + ['dirty_' + c[0] for c in CHIPS] + ['check'] + [c[0] + '_card' for c in CARDS]
+SIMPLE_ITEMS = [c[0] for c in CHIPS] + ['dirty_' + c[0] for c in CHIPS] + ['check'] + [c[0] + '_card' for c in CARDS] + \
+    ['casino_map', 'lucky_rabbit_foot', 'neon_jacket', 'gold_party_hat']
 for item in SIMPLE_ITEMS:
     w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{item}'}})
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
@@ -396,12 +744,22 @@ for cid, k, e, *_ in CARDS:
     en[f'item.{NS}.{cid}_card'] = 'Cobble Bank ' + e
 BLOCKS = {'exchange_counter': ('환전소 카운터', 'Exchange Counter'), 'bank_counter': ('은행 창구', 'Bank Counter'),
           'atm': ('코블 은행 ATM', 'Cobble Bank ATM'), 'chip_vault': ('칩 금고', 'Chip Vault'),
-          'laundry_counter': ('세탁소 카운터', 'Laundry Counter'), 'casino_seal': ('카지노 인장', 'Casino Seal')}
+          'laundry_counter': ('세탁소 카운터', 'Laundry Counter'), 'casino_seal': ('카지노 인장', 'Casino Seal'),
+          'slot_machine': ('슬롯머신', 'Slot Machine'), 'roulette_table': ('룰렛 테이블', 'Roulette Table'),
+          'prize_shelf': ('경품 진열대', 'Prize Shelf'), 'neon_sign': ('네온 간판 블록', 'Neon Sign'), 'chip_tile': ('칩 무늬 타일', 'Chip Tile'),
+          'mini_slot': ('미니 슬롯머신 장식', 'Mini Slot Decoration'), 'gold_stool': ('골드 바 의자', 'Gold Bar Stool'),
+          'chandelier': ('샹들리에', 'Chandelier'), 'rabbit_statue': ('행운의 토끼 조각상', 'Lucky Rabbit Statue')}
+PRIZE_ITEMS = {'casino_map': ('카지노 지도', 'Casino Map'), 'lucky_rabbit_foot': ('행운의 토끼발', 'Lucky Rabbit Foot'),
+               'neon_jacket': ('네온 재킷', 'Neon Jacket'), 'gold_party_hat': ('금빛 파티 모자', 'Golden Party Hat')}
+for i, (k, e) in PRIZE_ITEMS.items():
+    ko[f'item.{NS}.{i}'] = k
+    en[f'item.{NS}.{i}'] = e
 for b, (k, e) in BLOCKS.items():
     ko[f'block.{NS}.{b}'] = k
     en[f'block.{NS}.{b}'] = e
 CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 'Cobble Bank'), 'atm': ('코블 은행 ATM', 'Cobble Bank ATM'),
-        'vault': ('칩 금고', 'Chip Vault'), 'laundry': ('세탁소', 'Laundry')}
+        'vault': ('칩 금고', 'Chip Vault'), 'laundry': ('세탁소', 'Laundry'), 'slot': ('슬롯머신', 'Slot Machine'),
+        'roulette': ('룰렛', 'Roulette'), 'prize': ('경품 상점', 'Prize Shop')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
@@ -409,17 +767,19 @@ w(os.path.join(A, 'lang', 'ko_kr.json'), ko)
 w(os.path.join(A, 'lang', 'en_us.json'), en)
 
 # ───────── 루트 테이블 ─────────
-def loot(name, extra_check=False):
+def loot(name, extra_check=False, part_check=False):
     pool = {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{name}'}]}
     conds = [{'condition': 'minecraft:survives_explosion'}]
     if extra_check:
         conds.append({'condition': 'minecraft:block_state_property', 'block': f'{NS}:{name}', 'properties': {'extra': 'false'}})
+    if part_check:
+        conds.append({'condition': 'minecraft:block_state_property', 'block': f'{NS}:{name}', 'properties': {'part': '0'}})
     pool['conditions'] = conds
     w(os.path.join(D, 'loot_table', 'blocks', name + '.json'), {'type': 'minecraft:block', 'pools': [pool], 'random_sequence': f'{NS}:blocks/{name}'})
 
 
 for b in BLOCKS:
-    loot(b, b in ('atm', 'bank_counter'))
+    loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf'), b == 'roulette_table')
 
 # ───────── 레시피 ─────────
 def shaped(name, pattern, key, count=1):
@@ -434,6 +794,13 @@ shaped('laundry_counter', ['BBB', 'BCB', 'DDD'], {'B': 'minecraft:iron_bars', 'C
 w(os.path.join(D, 'recipe', 'casino_seal.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
                                                   'ingredients': ['minecraft:gold_block', 'minecraft:emerald_block', 'minecraft:diamond'],
                                                   'result': {'id': f'{NS}:casino_seal', 'count': 1}})
+
+shaped('slot_machine', ['GPG', 'RLR', 'IBI'], {'G': 'minecraft:gold_ingot', 'P': 'minecraft:glass_pane', 'R': 'minecraft:redstone',
+                                               'L': 'minecraft:lever', 'I': 'minecraft:iron_ingot', 'B': 'minecraft:iron_block'})
+shaped('roulette_table', ['RCK', 'WWW', 'PGP'], {'R': 'minecraft:red_wool', 'C': 'minecraft:clock', 'K': 'minecraft:black_wool',
+                                                 'W': 'minecraft:green_wool', 'P': 'minecraft:dark_oak_planks', 'G': 'minecraft:gold_block'})
+shaped('prize_shelf', ['GGG', 'ICI', 'PPP'], {'G': 'minecraft:glass', 'I': 'minecraft:gold_ingot', 'C': 'minecraft:chest',
+                                              'P': 'minecraft:dark_oak_planks'})
 
 # ───────── 태그 ─────────
 w(os.path.join(ROOT, 'data', 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),

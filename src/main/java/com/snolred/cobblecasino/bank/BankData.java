@@ -150,6 +150,44 @@ public class BankData extends SavedData {
     /** 카지노 인장: "차원|좌표" */
     public final List<String> seals = new ArrayList<>();
 
+    // ───────── 게임 (1단계) ─────────
+    /** 서버 공유 잭팟 (칩 × 100, 소수 적립용). -1 = 아직 기본금을 안 채움 */
+    public long jackpot100 = -1;
+    /** 잃은 칩 금고 (칩 × 100). 금고 털기(나중 단계) 상금 */
+    public long lostVault100;
+    /** 계좌가 아직 없는 사람의 누적 베팅 (계좌를 열면 옮겨 감) */
+    public final Map<UUID, Long> looseBets = new HashMap<>();
+    /** 경품 주간 재고: 이번 주 키(일요일 날짜의 epochDay)와 경품 id → 이번 주 팔린 개수 */
+    public long prizeWeek = Long.MIN_VALUE;
+    public final Map<String, Integer> prizeSold = new HashMap<>();
+    /** 게임 결과 기록 (최근 300건, 서버가 정한 결과) */
+    public record GameRec(long day, String player, String game, long bet, long payout, String detail) {}
+
+    public final Deque<GameRec> games = new ArrayDeque<>();
+
+    public void record(long day, String player, String game, long bet, long payout, String detail) {
+        games.addFirst(new GameRec(day, player, game, bet, payout, detail == null ? "" : detail));
+        while (games.size() > 300) games.removeLast();
+        setDirty();
+    }
+
+    /** 누적 베팅 (등급용). 계좌가 없으면 따로 모아 둔다 */
+    public long totalBet(UUID player) {
+        Account a = accounts.get(player);
+        return a != null ? a.totalBet : looseBets.getOrDefault(player, 0L);
+    }
+
+    public void addBet(UUID player, long bet) {
+        Account a = accounts.get(player);
+        if (a != null) a.totalBet += bet;
+        else looseBets.merge(player, bet, Long::sum);
+        setDirty();
+    }
+
+    public int tierOf(UUID player) {
+        return Tiers.tierFor(totalBet(player));
+    }
+
     // ───────── 계좌 도구 ─────────
     public Optional<Account> account(UUID player) {
         return Optional.ofNullable(accounts.get(player));
@@ -176,6 +214,8 @@ public class BankData extends SavedData {
         a = new Account(player, no, name);
         a.openedDay = day;
         a.lastInterestDay = day;
+        Long loose = looseBets.remove(player);
+        if (loose != null) a.totalBet += loose;
         accounts.put(player, a);
         log(player, day, "계좌 개설", 0, 0, a.no);
         setDirty();
@@ -366,6 +406,27 @@ public class BankData extends SavedData {
             sl.add(t);
         }
         root.put("seals", sl);
+        root.putLong("jackpot", jackpot100);
+        root.putLong("lost_vault", lostVault100);
+        CompoundTag lb = new CompoundTag();
+        looseBets.forEach((k, v) -> lb.putLong(k.toString(), v));
+        root.put("loose_bets", lb);
+        root.putLong("prize_week", prizeWeek);
+        CompoundTag ps = new CompoundTag();
+        prizeSold.forEach(ps::putInt);
+        root.put("prize_sold", ps);
+        ListTag gl = new ListTag();
+        for (GameRec g : games) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("d", g.day());
+            t.putString("p", g.player());
+            t.putString("g", g.game());
+            t.putLong("b", g.bet());
+            t.putLong("w", g.payout());
+            t.putString("x", g.detail());
+            gl.add(t);
+        }
+        root.put("games", gl);
         return root;
     }
 
@@ -456,6 +517,19 @@ public class BankData extends SavedData {
             if (t0 instanceof CompoundTag t) {
                 String s = t.getStringOr("s", "");
                 if (!s.isEmpty() && !d.seals.contains(s)) d.seals.add(s);
+            }
+        }
+        d.jackpot100 = root.getLongOr("jackpot", -1L);
+        d.lostVault100 = root.getLongOr("lost_vault", 0L);
+        CompoundTag lb = root.getCompoundOrEmpty("loose_bets");
+        for (String k : lb.keySet()) parse(k).ifPresent(u -> d.looseBets.put(u, lb.getLongOr(k, 0L)));
+        d.prizeWeek = root.getLongOr("prize_week", Long.MIN_VALUE);
+        CompoundTag ps = root.getCompoundOrEmpty("prize_sold");
+        for (String k : ps.keySet()) d.prizeSold.put(k, ps.getIntOr(k, 0));
+        for (Tag t0 : root.getListOrEmpty("games")) {
+            if (t0 instanceof CompoundTag t) {
+                d.games.addLast(new GameRec(t.getLongOr("d", 0L), t.getStringOr("p", "?"), t.getStringOr("g", "?"), t.getLongOr("b", 0L),
+                        t.getLongOr("w", 0L), t.getStringOr("x", "")));
             }
         }
         return d;

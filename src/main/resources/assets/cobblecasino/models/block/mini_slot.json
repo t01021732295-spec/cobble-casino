@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/mini_slot_front",
+    "side": "cobblecasino:block/mini_slot_side",
+    "top": "cobblecasino:block/mini_slot_side",
+    "particle": "cobblecasino:block/mini_slot_side"
+  }
+}

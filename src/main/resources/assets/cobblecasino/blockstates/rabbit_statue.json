@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/rabbit_statue"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/rabbit_statue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/rabbit_statue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/rabbit_statue",
+      "y": 270
+    }
+  }
+}

@@ -6,6 +6,15 @@
     "cobblecasino:atm",
     "cobblecasino:chip_vault",
     "cobblecasino:laundry_counter",
-    "cobblecasino:casino_seal"
+    "cobblecasino:casino_seal",
+    "cobblecasino:slot_machine",
+    "cobblecasino:roulette_table",
+    "cobblecasino:prize_shelf",
+    "cobblecasino:neon_sign",
+    "cobblecasino:chip_tile",
+    "cobblecasino:mini_slot",
+    "cobblecasino:gold_stool",
+    "cobblecasino:chandelier",
+    "cobblecasino:rabbit_statue"
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCK",
+    "WWW",
+    "PGP"
+  ],
+  "key": {
+    "R": "minecraft:red_wool",
+    "C": "minecraft:clock",
+    "K": "minecraft:black_wool",
+    "W": "minecraft:green_wool",
+    "P": "minecraft:dark_oak_planks",
+    "G": "minecraft:gold_block"
+  },
+  "result": {
+    "id": "cobblecasino:roulette_table",
+    "count": 1
+  }
+}

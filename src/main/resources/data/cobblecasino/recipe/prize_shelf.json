@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "ICI",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "I": "minecraft:gold_ingot",
+    "C": "minecraft:chest",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:prize_shelf",
+    "count": 1
+  }
+}

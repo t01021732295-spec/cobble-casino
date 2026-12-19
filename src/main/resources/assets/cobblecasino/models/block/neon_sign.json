@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "cobblecasino:block/neon_sign_front",
+    "side": "cobblecasino:block/neon_sign_side",
+    "top": "cobblecasino:block/neon_sign_side",
+    "particle": "cobblecasino:block/neon_sign_side"
+  }
+}

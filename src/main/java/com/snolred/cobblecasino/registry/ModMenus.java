@@ -21,5 +21,12 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<VaultMenu>> VAULT = MENUS.register("vault", () -> IMenuTypeExtension.create(VaultMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<LaundryMenu>> LAUNDRY = MENUS.register("laundry", () -> IMenuTypeExtension.create(LaundryMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.SlotMenu>> SLOT =
+            MENUS.register("slot", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.SlotMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.RouletteMenu>> ROULETTE =
+            MENUS.register("roulette", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.RouletteMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.PrizeMenu>> PRIZE =
+            MENUS.register("prize", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.PrizeMenu::new));
+
     private ModMenus() {}
 }

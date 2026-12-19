@@ -156,7 +156,8 @@ public abstract class CasinoScreen<T extends CasinoMenu> extends AbstractContain
         CompoundTag t = st();
         String m = t.getStringOr("msg", "");
         if (m.isEmpty()) return;
-        int c = t.getIntOr("msg_color", 0) == 1 ? 0xFFFF7A7A : 0xFF8CF0B0;
+        int mc = t.getIntOr("msg_color", 0);
+        int c = mc == 1 ? 0xFFFF7A7A : mc == 2 ? 0xFFC9C0B3 : 0xFF8CF0B0;
         List<net.minecraft.util.FormattedCharSequence> lines = font.split(Component.literal(m), mw);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), x, y + i * 10, c, false);
     }
