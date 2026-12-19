@@ -355,6 +355,8 @@ jobs:
             sleep 4
             shot games2
             cmd "/time set 13000"
+            cmd "/fill -30 119 25 30 119 95 minecraft:stone"
+            cmd "/fill -30 120 25 30 135 95 minecraft:air"
             cmd "/tp @s 0.5 120 80.5 180 0"
             sleep 3
             cmd "/casino build"
