@@ -321,7 +321,7 @@ jobs:
             sleep 3
             snap race-running
             xdotool key Escape; sleep 0.5
-            cmd "/tp @s 9 124 9 160 25"
+            cmd "/tp @s 10.5 130 9.5 180 45"
             sleep 1.5
             shot race-world
             sleep 8
@@ -329,6 +329,7 @@ jobs:
             cmd "/casino uitest race"
             shot race-result
             xdotool key Escape; sleep 1.5
+            cmd "/difficulty easy"
             cmd "/tp @s 0.5 120 4.5 180 10"
             cmd "/casino uitest arena"
             click 500 460
@@ -341,6 +342,7 @@ jobs:
             sleep 1.5
             shot arena-world
             sleep 5
+            cmd "/difficulty peaceful"
             cmd "/tp @s 0.5 120 4.5 180 10"
             cmd "/casino uitest arena"
             shot arena-result

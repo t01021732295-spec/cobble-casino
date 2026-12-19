@@ -29,28 +29,28 @@ import org.jspecify.annotations.Nullable;
  * 동물 레이스 (레이스 출발대). 출전 동물 5마리가 출발대 뒤 트랙(14칸)을 실제로 달린다.
  * 동물마다 숨은 속도 · 지구력 · 변덕이 있고, 출전표에는 최근 5경기 순위만 보인다.
  * 풀 베팅: 이긴 동물에 건 사람들이 전체 풀의 90%를 건 비율대로 나눠 갖는다 (테이크 10%).
- * 혼자서도 할 수 있게 하우스가 승률만큼 기본 풀(2,000칩)을 깔아 둔다. 그래서 내가 건 쪽 배당은 언제나 0.9 ÷ 승률 이하라 환수율이 90%를 넘지 않는다.
+ * 혼자서도 할 수 있게 하우스가 승률만큼 기본 풀(1만 칩)을 깔아 둔다. 그래서 내가 건 쪽 배당은 언제나 0.9 ÷ 승률 이하라 환수율이 90%를 넘지 않는다.
  */
 public final class Race {
     private Race() {}
 
     public static final long[] UNITS = {10, 50, 100, 500};
     public static final int LANES = 5, TRACK = 14, BET_SECONDS = 30, SHOW_TICKS = 100;
-    public static final double TAKE = 0.10, SEED = 2000;
+    public static final double TAKE = 0.10, SEED = 10000;
 
     /** 출전 동물: 이름 · 종류 · 화면 색 · 숨은 속도 · 지구력 · 변덕 */
     public record Runner(String name, int kind, int color, double speed, double stamina, double whim) {}
 
     public static final int HORSE = 0, DONKEY = 1, PIG = 2, CHICKEN = 3;
     public static final List<Runner> ROSTER = List.of(
-            new Runner("말 바람", HORSE, 0xFFF3EFD9, 1.08, 0.80, 0.10),
-            new Runner("말 번개", HORSE, 0xFF8A5A2B, 1.12, 0.55, 0.16),
-            new Runner("말 그림자", HORSE, 0xFF3A3140, 1.02, 0.95, 0.08),
-            new Runner("당나귀 뚝심", DONKEY, 0xFF9A8F84, 0.95, 1.00, 0.06),
-            new Runner("돼지 핑키", PIG, 0xFFF4A6B8, 0.92, 0.85, 0.22),
-            new Runner("돼지 꿀꿀", PIG, 0xFFE58FA6, 0.90, 0.90, 0.26),
-            new Runner("닭 꼬꼬", CHICKEN, 0xFFFFFFFF, 0.86, 0.70, 0.34),
-            new Runner("닭 볏돌이", CHICKEN, 0xFFE9D9A6, 0.88, 0.65, 0.30));
+            new Runner("말 바람", HORSE, 0xFFF3EFD9, 1.030, 0.80, 0.10),
+            new Runner("말 번개", HORSE, 0xFF8A5A2B, 1.040, 0.60, 0.16),
+            new Runner("말 그림자", HORSE, 0xFF3A3140, 1.015, 0.95, 0.08),
+            new Runner("당나귀 뚝심", DONKEY, 0xFF9A8F84, 0.995, 1.00, 0.06),
+            new Runner("돼지 핑키", PIG, 0xFFF4A6B8, 1.000, 0.85, 0.22),
+            new Runner("돼지 꿀꿀", PIG, 0xFFE58FA6, 0.990, 0.90, 0.26),
+            new Runner("닭 꼬꼬", CHICKEN, 0xFFFFFFFF, 0.985, 0.75, 0.34),
+            new Runner("닭 볏돌이", CHICKEN, 0xFFE9D9A6, 0.990, 0.70, 0.30));
 
     /** 이름 → 최근 순위 (앞이 최신) */
     public static final Map<String, Deque<Integer>> FORM = new HashMap<>();
@@ -71,7 +71,7 @@ public final class Race {
         int n = rs.length;
         double[] pos = new double[n];
         double[] day = new double[n];
-        for (int i = 0; i < n; i++) day[i] = 1.0 + (r.nextDouble() - 0.5) * 0.12; // 그날 컨디션
+        for (int i = 0; i < n; i++) day[i] = 1.0 + (r.nextDouble() - 0.5) * 0.20; // 그날 컨디션
         List<double[]> frames = new ArrayList<>();
         frames.add(pos.clone());
         boolean done = false;

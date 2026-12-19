@@ -310,7 +310,7 @@ public final class CasinoCommands {
         String ore = com.snolred.cobblecasino.game.MysteryOre.check(500_000, rnd);
         say(src, arena + " · " + scratch, ChatFormatting.AQUA);
         say(src, gacha + " · " + ore, ChatFormatting.AQUA);
-        boolean newOk = c2 > 0.95 && c2 < 0.99 && c10 > 0.93 && c10 < 1.01 && race < 0.95 && arena.contains("SCRIPT_BAD 0") && scratch.contains("CARD_BAD 0");
+        boolean newOk = c2 > 0.95 && c2 < 0.99 && c10 > 0.93 && c10 < 1.01 && race > 0.70 && race < 0.95 && arena.contains("SCRIPT_BAD 0") && scratch.contains("CARD_BAD 0");
         say(src, newOk ? "NEWGAMES_OK" : "NEWGAMES_BAD", newOk ? ChatFormatting.GREEN : ChatFormatting.RED);
         return 1;
     }
