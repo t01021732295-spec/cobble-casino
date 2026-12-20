@@ -583,11 +583,13 @@ jobs:
             cmd "/tp @s 0.5 122 112.5 180 30"
             sleep 3
             shot casino-rope
-            cmd "/tp @s -0.5 128 72.5 180 50"
+            cmd "/tp @s -0.5 133 62.5 180 90"
             sleep 3
             cmd "/casino ui8 giant"
             sleep 2
             shot casino-giant
+            sleep 3
+            shot casino-giant2
             cmd "/tp @s -0.5 133 77.5 180 15"
             sleep 4
             shot casino-2f
@@ -600,9 +602,15 @@ jobs:
             cmd "/tp @s -27.5 110 86.5 180 15"
             sleep 3
             shot casino-vault-room
-            cmd "/tp @s -27.5 110 53.5 180 15"
+            cmd "/tp @s -27.5 110 49.5 180 20"
             sleep 3
             shot casino-secret
+            cmd "/tp @s -29.5 121 34.5 0 25"
+            sleep 3
+            shot casino-secret-shelf
+            cmd "/tp @s 13.5 121 93.5 90 35"
+            sleep 3
+            shot casino-stairs-down
             cmd "/tp @s 0.5 121 125.5 180 10"
             sleep 2
             cmd "/casino ui8 beasts"

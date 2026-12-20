@@ -32,9 +32,8 @@ public class StreakScreen extends CasinoScreen<StreakMenu> {
             int sel = t.getIntOr("unit", 0);
             for (int i = 0; i < units.length; i++) {
                 int k = i;
-                UiButton b = button(UiButton.chipLabel(units[i]), 14 + i * 44, 140, 40, 20, i == sel ? UiButton.GOLD : UiButton.DARK,
+                button(UiButton.chipLabel(units[i]), 14 + i * 44, 140, 40, 20, i == sel ? UiButton.GOLD : UiButton.DARK,
                         () -> send(StreakMenu.A_UNIT, k, ""));
-                b.active = i != sel;
             }
             UiButton go = button(kind == StreakMenu.HILO ? "카드 받기" : "판 걸기", 196, 140, 54, 20, UiButton.RED, () -> send(StreakMenu.A_START));
             go.active = t.getLongOr("chips", 0L) >= units[sel];
