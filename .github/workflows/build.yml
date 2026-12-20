@@ -33,6 +33,11 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           ./gradlew build --no-daemon 2>&1 | tee build.log
+          J=$(ls build/moddev/artifacts/minecraft-patched-*.jar 2>/dev/null | head -1)
+          if [ -n "$J" ]; then
+            javap -cp "$J" net.minecraft.client.gui.GuiGraphicsExtractor > api.txt 2>&1 || true
+            javap -cp "$J" net.minecraft.client.renderer.RenderPipelines >> api.txt 2>&1 || true
+          fi
 
       - name: Server smoke test
         id: smoke
@@ -615,6 +620,7 @@ jobs:
           [ -f server.log ] && tail -c 80000 server.log > /tmp/pub/server-tail.txt || true
           [ -f client.log ] && grep -i -E "cobblecasino|missing|unable to|failed to load|exception|error|System chat" client.log | grep -v -E "DEBUG|Masking|ALSA" | head -c 150000 > /tmp/pub/client-filtered.txt || true
           cp shot-*.png /tmp/pub/ 2>/dev/null || true
+          cp api.txt /tmp/pub/ 2>/dev/null || true
           if [ "${{ steps.build.outcome }}" = "failure" ]; then
             # 컴파일이 깨졌을 때 26.x API 이름 확인용
             {
