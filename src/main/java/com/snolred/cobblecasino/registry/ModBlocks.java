@@ -143,7 +143,8 @@ public final class ModBlocks {
     public static final DeferredBlock<com.snolred.cobblecasino.block.VipCurtainBlock> HIGHROLLER_CURTAIN = BLOCKS.registerBlock("highroller_curtain",
             p -> new com.snolred.cobblecasino.block.VipCurtainBlock(p, 9), () -> curtain());
 
-    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> VELVET_ROPE = deco8("velvet_rope", Blocks.GOLD_BLOCK, 0);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.VelvetRopeBlock> VELVET_ROPE = BLOCKS.registerBlock("velvet_rope",
+            com.snolred.cobblecasino.block.VelvetRopeBlock::new, () -> deco(Blocks.GOLD_BLOCK).noOcclusion());
     public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> POTTED_PALM = deco8("potted_palm", Blocks.OAK_LEAVES, 0);
     public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> SECURITY_CAMERA = deco8("security_camera", Blocks.IRON_BLOCK, 3);
     public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> CHIP_STACK = deco8("chip_stack", Blocks.POLISHED_DIORITE, 0);

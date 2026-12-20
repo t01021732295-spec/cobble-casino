@@ -740,7 +740,15 @@ for item in SIMPLE_ITEMS:
     w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{item}'}})
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
 for item in ['bat', 'nailed_bat', 'war_axe', 'pistol']:
-    w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{NS}:item/{item}'}})
+    m = {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{NS}:item/{item}'}}
+    if item == 'pistol':
+        # 권총은 총구(그림 오른쪽)가 앞을 보게: 칼 각도 그대로 쓰면 총구가 나를 본다
+        m['display'] = {
+            'firstperson_righthand': {'rotation': [0, 90, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'firstperson_lefthand': {'rotation': [0, 90, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+            'thirdperson_righthand': {'rotation': [0, -90, 90], 'translation': [0, 3, 1], 'scale': [0.85, 0.85, 0.85]},
+            'thirdperson_lefthand': {'rotation': [0, -90, 90], 'translation': [0, 3, 1], 'scale': [0.85, 0.85, 0.85]}}
+    w(os.path.join(A, 'models', 'item', item + '.json'), m)
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
 w(os.path.join(A, 'models', 'item', 'bullet.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/bullet'}})
 w(os.path.join(A, 'items', 'bullet.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/bullet'}})

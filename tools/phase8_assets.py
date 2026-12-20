@@ -329,11 +329,36 @@ NEW_BLOCKS['highroller_curtain'] = ('하이롤러 룸 커튼', 'High Roller Curt
 
 # ───────── 장식 ─────────
 block('velvet_red', solid('#a81d31'))
-model('velvet_rope', {'gold': GOLD, 'rope': T('velvet_red')}, [
-    el([6.5, 0, 6.5], [9.5, 1, 9.5], 'gold'), el([7.25, 1, 7.25], [8.75, 12, 8.75], 'gold'), el([6.75, 12, 6.75], [9.25, 14, 9.25], 'gold'),
-    el([0, 9, 7.5], [7, 10, 8.5], 'rope', shape=False), el([9, 9, 7.5], [16, 10, 8.5], 'rope', shape=False),
-    el([2, 8, 7.5], [5, 9, 8.5], 'rope', shape=False), el([11, 8, 7.5], [14, 9, 8.5], 'rope', shape=False)])
-facing_state('velvet_rope', 'velvet_rope')
+ROPE_TEX = {'gold': GOLD, 'rope': T('velvet_red')}
+POST_EL = lambda: [el([6.5, 0, 6.5], [9.5, 1, 9.5], 'gold'), el([7.25, 1, 7.25], [8.75, 12, 8.75], 'gold'),
+                   el([6.75, 12, 6.75], [9.25, 14, 9.25], 'gold')]
+# 기둥에서 북쪽 끝까지 (고리 높이 11 → 끝 9): 옆 칸 로프와 이어진다
+HOOK_EL = lambda: [el([7.5, 10.5, 5], [8.5, 11.5, 7], 'rope', shape=False), el([7.5, 10, 3], [8.5, 11, 5], 'rope', shape=False),
+                   el([7.5, 9.5, 1.5], [8.5, 10.5, 3], 'rope', shape=False), el([7.5, 9, 0], [8.5, 10, 1.5], 'rope', shape=False)]
+# 기둥 없는 칸: 끝(9) → 가운데로 처진다(7.5)
+SAG_EL = lambda: [el([7.5, 9, 0], [8.5, 10, 2], 'rope', shape=False), el([7.5, 8.5, 2], [8.5, 9.5, 4], 'rope', shape=False),
+                  el([7.5, 8, 4], [8.5, 9, 6], 'rope', shape=False), el([7.5, 7.5, 6], [8.5, 8.5, 8.01], 'rope', shape=False)]
+model('velvet_rope_post', ROPE_TEX, POST_EL(), shape_key='_rope_tmp')
+model('velvet_rope_hook', ROPE_TEX, HOOK_EL(), shape_key='_rope_tmp')
+model('velvet_rope_sag', ROPE_TEX, SAG_EL(), shape_key='_rope_tmp')
+SHAPES.pop('_rope_tmp', None)
+# 아이템 · 파티클용 (기둥 + 양쪽 고리)
+_hooks_ew = []
+for e in HOOK_EL():
+    f, t = e['from'], e['to']
+    _hooks_ew.append(dict(e, **{'from': [f[2], f[1], f[0]], 'to': [t[2], t[1], t[0]]}))
+    _hooks_ew.append(dict(e, **{'from': [16 - t[2], f[1], f[0]], 'to': [16 - f[2], t[1], t[0]]}))
+model('velvet_rope', ROPE_TEX, POST_EL() + _hooks_ew)
+_mp = [{'when': {'post': 'true'}, 'apply': {'model': f'{NS}:block/velvet_rope_post'}},
+       {'when': {'post': 'false', 'north': 'false', 'east': 'false', 'south': 'false', 'west': 'false'},
+        'apply': {'model': f'{NS}:block/velvet_rope_post'}}]
+for side, r in ROT.items():
+    for post, mdl in (('true', 'velvet_rope_hook'), ('false', 'velvet_rope_sag')):
+        ap = {'model': f'{NS}:block/{mdl}'}
+        if r:
+            ap['y'] = r
+        _mp.append({'when': {side: 'true', 'post': post}, 'apply': ap})
+w(os.path.join(A, 'blockstates', 'velvet_rope.json'), {'multipart': _mp})
 NEW_BLOCKS['velvet_rope'] = ('벨벳 로프', 'Velvet Rope')
 
 pot = canvas(16, 16, '#c99a2e', 255)

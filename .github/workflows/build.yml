@@ -580,6 +580,19 @@ jobs:
             cmd "/tp @s -27.5 121 30.5 45 10"
             sleep 3
             shot casino-vvip2
+            cmd "/tp @s 0.5 122 112.5 180 30"
+            sleep 3
+            shot casino-rope
+            cmd "/tp @s 0.5 121 94.5 180 0"
+            cmd "/item replace entity @s weapon.mainhand with cobblecasino:pistol"
+            sleep 2
+            shot pistol-fp
+            xdotool key F5; sleep 2
+            shot pistol-back
+            xdotool key F5; sleep 2
+            shot pistol-front
+            xdotool key F5; sleep 1
+            cmd "/item replace entity @s weapon.mainhand with minecraft:air"
             cmd "/tp @s -22.5 127 50.5 -90 35"
             sleep 3
             shot casino-race

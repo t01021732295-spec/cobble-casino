@@ -126,6 +126,19 @@ public final class CasinoBuilder {
         return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
     }
 
+    /** 벨벳 로프 한 줄: 양 끝과 두 칸마다 기둥, 그 사이는 로프만. 다 놓은 뒤 이웃끼리 잇는다. */
+    private void ropeLine(int x0, int z0, int x1, int z1) {
+        int n = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+        int dx = Integer.signum(x1 - x0), dz = Integer.signum(z1 - z0);
+        for (int i = 0; i <= n; i++) {
+            boolean post = i == 0 || i == n || i % 2 == 0;
+            set(x0 + dx * i, 0, z0 + dz * i, ModBlocks.VELVET_ROPE.get().defaultBlockState()
+                    .setValue(com.snolred.cobblecasino.block.VelvetRopeBlock.POST, post));
+        }
+        for (int i = 0; i <= n; i++)
+            com.snolred.cobblecasino.block.VelvetRopeBlock.reconnect(level, at(x0 + dx * i, 0, z0 + dz * i), FLAGS);
+    }
+
     private void deco(Block b, int lx, int ly, int lz, int k) {
         set(lx, ly, lz, face(b.defaultBlockState(), dir(k)));
     }
@@ -240,11 +253,9 @@ public final class CasinoBuilder {
         // 바깥 카펫 + 벨벳 로프 줄
         for (int z = -8; z < 0; z++) {
             for (int x = 32; x <= 37; x++) set(x, -1, z, (x == 32 || x == 37) ? Blocks.GOLD_BLOCK : Blocks.CRIMSON_PLANKS);
-            if (z % 2 == 0) {
-                set(31, 0, z, face(ModBlocks.VELVET_ROPE.get().defaultBlockState(), dir(0)));
-                set(38, 0, z, face(ModBlocks.VELVET_ROPE.get().defaultBlockState(), dir(0)));
-            }
         }
+        ropeLine(31, -8, 31, -1);
+        ropeLine(38, -8, 38, -1);
         // 카지노 인장 4개 (바닥 아래, 건물 전체가 구역 안)
         for (int[] q : new int[][]{{17, 17}, {52, 17}, {17, 52}, {52, 52}}) {
             set(q[0], -2, q[1], ModBlocks.CASINO_SEAL.get());
@@ -317,10 +328,8 @@ public final class CasinoBuilder {
         set(29, 3, 1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(0)));
         set(40, 3, 1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(0)));
         // 통로 양옆 벨벳 로프 · 야자수
-        for (int z = 3; z <= 10; z += 2) {
-            deco(ModBlocks.VELVET_ROPE.get(), 31, 0, z, 0);
-            deco(ModBlocks.VELVET_ROPE.get(), 38, 0, z, 0);
-        }
+        ropeLine(31, 3, 31, 9);
+        ropeLine(38, 3, 38, 9);
         deco(ModBlocks.POTTED_PALM.get(), 1, 0, 1, 0);
         deco(ModBlocks.POTTED_PALM.get(), 68, 0, 1, 0);
         deco(ModBlocks.POTTED_PALM.get(), 31, 0, 11, 0);
@@ -351,7 +360,8 @@ public final class CasinoBuilder {
         deco(ModBlocks.POTTED_PALM.get(), 20, 0, 12, 0);
         deco(ModBlocks.CHIP_STACK.get(), 12, 1, 23, 2);
         // 라운지 경계 로프 (입구 쪽 x 22 줄, 가운데 틈으로 들어간다)
-        for (int z = 12; z <= 24; z += 2) if (z != 18) deco(ModBlocks.VELVET_ROPE.get(), 22, 0, z, 1);
+        ropeLine(22, 12, 22, 16);
+        ropeLine(22, 20, 22, 24);
     }
 
     /** 오른쪽 앞: 무대 (x 49~68, z 12~24) */

@@ -1,19 +1,102 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "cobblecasino:block/velvet_rope"
+  "multipart": [
+    {
+      "when": {
+        "post": "true"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_post"
+      }
     },
-    "facing=east": {
-      "model": "cobblecasino:block/velvet_rope",
-      "y": 90
+    {
+      "when": {
+        "post": "false",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_post"
+      }
     },
-    "facing=south": {
-      "model": "cobblecasino:block/velvet_rope",
-      "y": 180
+    {
+      "when": {
+        "north": "true",
+        "post": "true"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_hook"
+      }
     },
-    "facing=west": {
-      "model": "cobblecasino:block/velvet_rope",
-      "y": 270
+    {
+      "when": {
+        "north": "true",
+        "post": "false"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_sag"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "post": "true"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_hook",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "post": "false"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_sag",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "post": "true"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_hook",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "post": "false"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_sag",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "post": "true"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_hook",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "post": "false"
+      },
+      "apply": {
+        "model": "cobblecasino:block/velvet_rope_sag",
+        "y": 270
+      }
     }
-  }
+  ]
 }
