@@ -718,6 +718,7 @@ w(os.path.join(A, 'equipment', 'casino.json'), {'layers': {'humanoid': [{'textur
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase2_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase3_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase4_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase5_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',

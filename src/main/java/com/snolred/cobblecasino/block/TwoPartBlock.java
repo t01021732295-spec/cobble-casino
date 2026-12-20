@@ -118,4 +118,11 @@ public class TwoPartBlock extends HorizontalDirectionalBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** 모델 모양대로 (ModShapes 표) */
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+                                                                 net.minecraft.world.phys.shapes.CollisionContext ctx) {
+        net.minecraft.world.phys.shapes.VoxelShape s = ModShapes.of(state);
+        return s != null ? s : super.getShape(state, level, pos, ctx);
+    }
 }

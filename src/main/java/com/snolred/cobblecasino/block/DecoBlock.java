@@ -43,6 +43,7 @@ public class DecoBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return shape;
+        VoxelShape s = ModShapes.of(state);
+        return s != null ? s : shape;
     }
 }
