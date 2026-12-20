@@ -15,6 +15,7 @@ public class VaultScreen extends CasinoScreen<VaultMenu> {
     @Override
     protected void build() {
         button("정리", 132, 6, 36, 14, UiButton.GOLD, () -> send(VaultMenu.A_TIDY));
+        button("새 비번", 90, 6, 40, 14, UiButton.RED, () -> send(VaultMenu.A_CODE, 0, ""));
     }
 
     @Override
@@ -39,6 +40,7 @@ public class VaultScreen extends CasinoScreen<VaultMenu> {
         String line = "칩 " + fmt(clean) + (t.getIntOr("check_count", 0) > 0 ? " + 수표 " + t.getIntOr("check_count", 0) + "장(" + fmt(checks) + ")" : "")
                 + (dirty > 0 ? " · 더러운 칩 " + fmt(dirty) : "");
         UiKit.text(g, line, 8, 87, GOLD);
-        UiKit.text(g, "칩·수표만 · 호퍼로 못 빼냄", 8, 97, 0xFF9AA2AD);
+        String code = t.getStringOr("code", "");
+        UiKit.text(g, code.isEmpty() ? "칩·수표만 · 호퍼로 못 빼냄" : "비밀번호 " + code + " · 남이 500칩 내고 맞추면 털려요", 8, 97, 0xFF9AA2AD);
     }
 }

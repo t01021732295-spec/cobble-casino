@@ -59,6 +59,12 @@ public class VaultMenu extends CasinoMenu {
     public void handle(ServerPlayer sp, int action, long amount, String text) {
         if (action == A_CODE) {
             if (be == null) return;
+            if (text == null || text.isEmpty()) {
+                be.randomizeCode();
+                ding();
+                ok("새 비밀번호: " + be.code() + " (남한테 알려 주지 마세요)");
+                return;
+            }
             if (!com.snolred.cobblecasino.game.VaultCrack.validCode(text)) {
                 fail("비밀번호는 서로 다른 숫자 4개예요 (예: 2580)");
                 return;
