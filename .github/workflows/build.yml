@@ -583,7 +583,7 @@ jobs:
             cmd "/tp @s 0.5 122 112.5 180 30"
             sleep 3
             shot casino-rope
-            cmd "/tp @s -0.5 133 62.5 180 90"
+            cmd "/tp @s -0.5 128 63.5 180 80"
             sleep 3
             cmd "/casino ui8 giant"
             sleep 2
