@@ -85,7 +85,7 @@ public final class CasinoHud {
     static void draw(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return; // F1
         if (mc.debugEntries.isOverlayVisible()) return;
 
         long tick = mc.player.tickCount;
