@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BNB",
+    "B B"
+  ],
+  "key": {
+    "B": "minecraft:black_concrete",
+    "N": "minecraft:note_block"
+  },
+  "result": {
+    "id": "cobblecasino:grand_piano",
+    "count": 1
+  }
+}

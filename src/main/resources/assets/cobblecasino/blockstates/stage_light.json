@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/stage_light"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/stage_light",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/stage_light",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/stage_light",
+      "y": 270
+    }
+  }
+}

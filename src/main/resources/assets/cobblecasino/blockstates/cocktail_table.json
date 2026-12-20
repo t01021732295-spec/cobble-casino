@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/cocktail_table"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/cocktail_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/cocktail_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/cocktail_table",
+      "y": 270
+    }
+  }
+}

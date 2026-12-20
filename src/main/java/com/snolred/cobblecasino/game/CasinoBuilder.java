@@ -20,13 +20,14 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * `/casino build`: 50×50 라스베가스 카지노 한 채를 플레이어 앞에 세운다.
- * 로컬 좌표: lx 0~49 (입구 밖에서 봤을 때 왼쪽 → 오른쪽), lz 0~49 (입구 → 안쪽), ly 0 = 바닥 위 첫 칸.
- * 구역: 입구 로비(환전 · 은행 · ATM · 경품 · 복권 · 뽑기 · 광석 상자) · 왼쪽 슬롯 홀 · 오른쪽 룰렛 · 가운데 카드 · 주사위 · 동전 · 뒤쪽 VIP 라운지 · VVIP 룸 · 금고 문 · 오른쪽 뒤 뒷골목(사채 · 암시장 · 세탁),
- * 광장 크래시 발사대 2대 · 왼쪽 가운데 동물 레이스 트랙 · 오른쪽 가운데 몹 투기장.
+ * `/casino build`: 70×70 라스베가스 카지노 한 채를 플레이어 앞에 세운다.
+ * 로컬 좌표: lx 0~69 (입구 밖에서 봤을 때 왼쪽 → 오른쪽), lz 0~69 (입구 → 안쪽), ly 0 = 바닥 위 첫 칸.
+ * 구역: 입구 로비(은행 · ATM · 환전 · 경품 · 복권 · 뽑기 · 광석 상자 · 명예의 전당) · 왼쪽 앞 바 라운지(바 카운터 · 음료 자판기 · 커피 머신 · 칵테일 테이블) ·
+ * 오른쪽 앞 무대(그랜드 피아노 · 무대 조명) · 왼쪽 슬롯 홀 · 가운데 광장(빅 휠 2 · 주사위 · 동전 결투 · 크래시) · 오른쪽 테이블 홀(룰렛 · 바카라 · 드래곤 타이거 · 블랙잭, 딜러 로제) ·
+ * 왼쪽 뒤 동물 레이스 · 오른쪽 뒤 몹 투기장 · 맨 뒤 VIP 라운지 · VVIP 룸 · 금고 문 · 하이롤러 룸 · 뒷골목(사채 · 암시장 · 세탁).
  */
 public final class CasinoBuilder {
-    public static final int SIZE = 50, HEIGHT = 9;
+    public static final int SIZE = 70, HEIGHT = 9;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private final ServerLevel level;
@@ -40,7 +41,7 @@ public final class CasinoBuilder {
         this.right = in.getClockWise();
     }
 
-    /** 플레이어 위치 · 바라보는 방향 기준: 입구가 플레이어 앞 3칸, 건물은 앞쪽으로 50칸 */
+    /** 플레이어 위치 · 바라보는 방향 기준: 입구가 플레이어 앞 3칸, 건물은 앞쪽으로 70칸 */
     public static String build(ServerLevel level, BlockPos feet, Direction facing) {
         Direction in = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
         BlockPos o = feet.relative(in, 3).relative(in.getCounterClockWise(), SIZE / 2);
@@ -49,7 +50,8 @@ public final class CasinoBuilder {
         b.shell();
         b.interior();
         b.lights();
-        return "카지노를 세웠어요 (" + o.getX() + ", " + o.getY() + ", " + o.getZ() + " 부터 50×50)";
+        b.dealers();
+        return "카지노를 세웠어요 (" + o.getX() + ", " + o.getY() + ", " + o.getZ() + " 부터 70×70, 딜러 로제 " + b.roses + "명)";
     }
 
     // ───────── 좌표 · 방향 ─────────
@@ -102,6 +104,25 @@ public final class CasinoBuilder {
         level.setBlock(main, s, FLAGS);
         level.setBlock(extra, s.setValue(TwoPartBlock.EXTRA, true), FLAGS);
         return main;
+    }
+
+    /** 딜러 로제가 설 테이블 (짓고 나서 한꺼번에 세운다) */
+    private final java.util.List<BlockPos> roseTables = new java.util.ArrayList<>();
+    private int roses;
+
+    private void rose(BlockPos table) {
+        roseTables.add(table);
+    }
+
+    private void dealers() {
+        for (BlockPos t : roseTables) {
+            com.snolred.cobblecasino.entity.RoseEntity.spawn(level, t);
+            roses++;
+        }
+    }
+
+    private void deco(Block b, int lx, int ly, int lz, int k) {
+        set(lx, ly, lz, face(b.defaultBlockState(), dir(k)));
     }
 
     private void roulette(int lx, int lz, int k) {
@@ -169,6 +190,7 @@ public final class CasinoBuilder {
     }
 
     // ───────── 겉모양 ─────────
+
     private void shell() {
         BlockState air = Blocks.AIR.defaultBlockState();
         fill(0, 0, 0, SIZE - 1, HEIGHT + 2, SIZE - 1, air);
@@ -181,11 +203,11 @@ public final class CasinoBuilder {
             }
         }
         // 가운데 빨간 카펫 통로 (입구 → 금고 문)
-        for (int z = 0; z < 44; z++) for (int x = 23; x <= 26; x++) set(x, -1, z, (x == 23 || x == 26) ? Blocks.GOLD_BLOCK : Blocks.CRIMSON_PLANKS);
+        for (int z = 0; z < 66; z++) for (int x = 32; x <= 37; x++) set(x, -1, z, (x == 32 || x == 37) ? Blocks.GOLD_BLOCK : Blocks.CRIMSON_PLANKS);
         // 칩 무늬 원형 광장 (가운데)
-        for (int x = 18; x <= 31; x++) for (int z = 18; z <= 31; z++) {
-            double d = Math.hypot(x - 24.5, z - 24.5);
-            if (d < 7) set(x, -1, z, d < 6 ? ModBlocks.CHIP_TILE.get() : Blocks.GOLD_BLOCK);
+        for (int x = 25; x <= 44; x++) for (int z = 25; z <= 44; z++) {
+            double d = Math.hypot(x - 34.5, z - 34.5);
+            if (d < 9) set(x, -1, z, d < 8 ? ModBlocks.CHIP_TILE.get() : Blocks.GOLD_BLOCK);
         }
         // 벽: 석영 + 금 띠 + 창
         for (int i = 0; i < SIZE; i++) {
@@ -202,158 +224,305 @@ public final class CasinoBuilder {
             boolean lamp = x % 4 == 2 && z % 4 == 2;
             set(x, HEIGHT + 1, z, lamp ? Blocks.SEA_LANTERN : Blocks.POLISHED_BLACKSTONE_BRICKS);
         }
-        // 입구: 가운데 6칸 · 4칸 높이, 위에 네온 간판 줄
-        fill(22, 0, 0, 27, 3, 0, Blocks.AIR.defaultBlockState());
-        for (int x = 18; x <= 31; x++) set(x, 5, -1, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
-        for (int x = 20; x <= 29; x += 3) set(x, 7, -1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(2)));
-        set(21, 0, -1, face(ModBlocks.RABBIT_STATUE.get().defaultBlockState(), dir(2)));
-        set(28, 0, -1, face(ModBlocks.RABBIT_STATUE.get().defaultBlockState(), dir(2)));
-        // 바깥 카펫
-        for (int z = -6; z < 0; z++) for (int x = 22; x <= 27; x++) set(x, -1, z, (x == 22 || x == 27) ? Blocks.GOLD_BLOCK : Blocks.CRIMSON_PLANKS);
+        // 입구: 가운데 6칸 · 4칸 높이, 위에 네온 간판 줄 · 잭팟 전광판
+        fill(32, 0, 0, 37, 3, 0, Blocks.AIR.defaultBlockState());
+        for (int x = 26; x <= 43; x++) set(x, 5, -1, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        for (int x = 29; x <= 41; x += 3) set(x, 7, -1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(2)));
+        set(31, 0, -1, face(ModBlocks.RABBIT_STATUE.get().defaultBlockState(), dir(2)));
+        set(38, 0, -1, face(ModBlocks.RABBIT_STATUE.get().defaultBlockState(), dir(2)));
+        set(29, 0, -2, face(ModBlocks.POTTED_PALM.get().defaultBlockState(), dir(2)));
+        set(40, 0, -2, face(ModBlocks.POTTED_PALM.get().defaultBlockState(), dir(2)));
+        // 바깥 카펫 + 벨벳 로프 줄
+        for (int z = -8; z < 0; z++) {
+            for (int x = 32; x <= 37; x++) set(x, -1, z, (x == 32 || x == 37) ? Blocks.GOLD_BLOCK : Blocks.CRIMSON_PLANKS);
+            if (z % 2 == 0) {
+                set(31, 0, z, face(ModBlocks.VELVET_ROPE.get().defaultBlockState(), dir(0)));
+                set(38, 0, z, face(ModBlocks.VELVET_ROPE.get().defaultBlockState(), dir(0)));
+            }
+        }
         // 카지노 인장 4개 (바닥 아래, 건물 전체가 구역 안)
-        for (int[] q : new int[][]{{12, 12}, {37, 12}, {12, 37}, {37, 37}}) {
+        for (int[] q : new int[][]{{17, 17}, {52, 17}, {17, 52}, {52, 52}}) {
             set(q[0], -2, q[1], ModBlocks.CASINO_SEAL.get());
             Zones.add(level, at(q[0], -2, q[1]));
         }
         // 샹들리에
         for (int x = 6; x < SIZE; x += 12) for (int z = 8; z < SIZE; z += 12) set(x, HEIGHT, z, face(ModBlocks.CHANDELIER.get().defaultBlockState(), dir(0)));
+        // 보안 카메라 (천장 모서리 · 금고 · 테이블 홀)
+        for (int[] c : new int[][]{{2, 2, 0}, {67, 2, 0}, {2, 56, 1}, {67, 56, 3}, {35, 60, 2}, {58, 26, 0}, {12, 26, 0}}) {
+            set(c[0], HEIGHT - 1, c[1], face(ModBlocks.SECURITY_CAMERA.get().defaultBlockState(), dir(c[2])));
+        }
     }
 
     // ───────── 안쪽 ─────────
     private void interior() {
-        // 로비 왼쪽: 은행 창구 2 · ATM 3 · 은행원
-        BlockPos bank1 = two(ModBlocks.BANK_COUNTER.get(), 4, 6, 2, false);
-        two(ModBlocks.BANK_COUNTER.get(), 8, 6, 2, false);
-        staff(ModEntities.BANKER.get(), bank1, 4, 7, 2);
-        for (int x = 12; x <= 18; x += 3) two(ModBlocks.ATM.get(), x, 2, 0, true);
-        // 로비 오른쪽: 환전소 2 · 환전원 · 경품 진열대 2
-        one(ModBlocks.EXCHANGE_COUNTER.get(), 37, 6, 2);
-        one(ModBlocks.EXCHANGE_COUNTER.get(), 40, 6, 2);
-        staff(ModEntities.EXCHANGER.get(), at(37, 0, 6), 37, 7, 2);
-        two(ModBlocks.PRIZE_SHELF.get(), 44, 3, 3, false);
-        two(ModBlocks.PRIZE_SHELF.get(), 44, 6, 3, false);
-        set(31, 3, 1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(0)));
-        set(18, 3, 1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(0)));
-
-        // 왼쪽 슬롯 홀: 3줄 × 6대, 앞에 금빛 의자
+        lobby();
+        barLounge();
+        stage();
+        // 왼쪽 슬롯 홀: 3줄 × 7대, 앞에 금빛 의자, 위에 미니 슬롯 장식
         for (int row = 0; row < 3; row++) {
-            int z = 13 + row * 6;
-            for (int i = 0; i < 6; i++) {
+            int z = 29 + row * 6;
+            for (int i = 0; i < 7; i++) {
                 int x = 3 + i * 3;
                 two(ModBlocks.SLOT_MACHINE.get(), x, z, 2, true);
                 one(ModBlocks.GOLD_STOOL.get(), x, z - 1, 0);
+                set(x, 2, z, face(ModBlocks.MINI_SLOT.get().defaultBlockState(), dir(2)));
             }
-            for (int i = 0; i < 6; i++) set(3 + i * 3, 2, z, face(ModBlocks.MINI_SLOT.get().defaultBlockState(), dir(2)));
         }
-        // 왼쪽 벽 잭팟 전광판
-        for (int z = 13; z <= 25; z += 6) set(1, 4, z, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(1)));
+        for (int z = 29; z <= 41; z += 6) set(1, 4, z, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(1)));
+        deco(ModBlocks.POTTED_PALM.get(), 23, 0, 27, 2);
+        deco(ModBlocks.POTTED_PALM.get(), 23, 0, 44, 2);
 
-        // 오른쪽: 룰렛 테이블 3대
-        for (int i = 0; i < 3; i++) roulette(36 + (i % 2) * 6, 13 + i * 6, 2);
-        // 가운데 아래: 카드 테이블 3대 (블랙잭 딜러 2명, 홀덤 1대)
-        for (int i = 0; i < 3; i++) {
-            int x = 30 + i * 5, z = 33;
-            BlockPos t = two(ModBlocks.CARD_TABLE.get(), x, z, 2, false);
-            if (i < 2) dealer(t, x, z + 1, 2);
-            one(ModBlocks.GOLD_STOOL.get(), x, z - 1, 0);
-            one(ModBlocks.GOLD_STOOL.get(), x - 1, z - 1, 0);
+        plaza();
+        tableHall();
+
+        // 왼쪽 뒤: 동물 레이스 트랙 · 오른쪽 뒤: 몹 투기장
+        raceTrack(20, 56);
+        arenaCage(62, 47);
+        // 가운데 뒤: 카드 테이블 2대 (블랙잭 딜러)
+        for (int x : new int[]{40, 45}) {
+            BlockPos t = two(ModBlocks.CARD_TABLE.get(), x, 49, 2, false);
+            dealer(t, x, 50, 2);
+            one(ModBlocks.GOLD_STOOL.get(), x, 48, 0);
+            one(ModBlocks.GOLD_STOOL.get(), x + 1, 48, 0);
         }
-        // 가운데 광장: 주사위 테이블 2 · 동전 결투대 2
-        two(ModBlocks.DICE_TABLE.get(), 20, 21, 2, false);
-        two(ModBlocks.DICE_TABLE.get(), 31, 27, 0, false);
-        one(ModBlocks.COIN_DUEL.get(), 20, 28, 1);
-        one(ModBlocks.COIN_DUEL.get(), 29, 21, 3);
-
-        // 뒤쪽 가운데: 금고 문 (3×3) 이 통로 끝에서 입구를 본다
-        vaultDoor(26, 47, 2);
-
-        // 뒤 왼쪽: VIP 라운지 (벽 + VIP 커튼 문)
-        room(1, 38, 17, 48, ModBlocks.VIP_CURTAIN.get(), 9);
-        roulette(6, 42, 2);
-        BlockPos vt = two(ModBlocks.CARD_TABLE.get(), 12, 44, 2, false);
-        dealer(vt, 12, 45, 2);
-        one(ModBlocks.RABBIT_STATUE.get(), 15, 40, 2);
-        // VIP 안쪽: VVIP 룸
-        room(1, 44, 5, 48, ModBlocks.VVIP_CURTAIN.get(), 3);
-        one(ModBlocks.GOLD_STOOL.get(), 3, 46, 0);
-        set(3, 3, 47, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(2)));
-
-        // 뒤 오른쪽: 뒷골목 (어두운 벽 + 쇠창살 문): 사채 · 암시장 · 세탁소
-        alley(36, 40, 48, 48);
-        one(ModBlocks.LOAN_SHARK_DESK.get(), 40, 46, 2);
-        one(ModBlocks.BLACK_MARKET.get(), 44, 46, 2);
-        one(ModBlocks.LAUNDRY_COUNTER.get(), 47, 43, 3);
-
-        // ───────── 0.6.0 게임 ─────────
-        // 로비 입구 벽: 복권 판매기 · 뽑기 머신 · 광석 상자
-        one(ModBlocks.LOTTO_MACHINE.get(), 32, 1, 0);
-        one(ModBlocks.LOTTO_MACHINE.get(), 33, 1, 0);
-        one(ModBlocks.GACHA_MACHINE.get(), 35, 1, 0);
-        one(ModBlocks.GACHA_MACHINE.get(), 36, 1, 0);
-        one(ModBlocks.ORE_CRATE.get(), 38, 1, 0);
-        // 가운데 광장: 크래시 발사대 2대 (통로 양옆)
-        one(ModBlocks.CRASH_LAUNCHER.get(), 21, 30, 2);
-        one(ModBlocks.CRASH_LAUNCHER.get(), 28, 30, 2);
-        // 왼쪽 가운데: 동물 레이스 트랙 (출발대가 오른쪽 끝, 레인 5개가 왼쪽으로 13칸)
-        raceTrack();
-        // 오른쪽 가운데: 몹 투기장 우리
-        arenaCage();
+        backRow();
     }
 
-    /** 출발대 (17, 36) 은 안쪽을 보고, 레인은 그 뒤(입구 쪽) 5줄 z 35~31, 동물은 x 16 → 3 으로 달린다 */
-    private void raceTrack() {
-        for (int x = 2; x <= 17; x++) {
-            for (int z = 31; z <= 35; z++) set(x, -1, z, x == 3 ? Blocks.SNOW_BLOCK : (z % 2 == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH));
-            set(x, 0, 30, Blocks.DARK_OAK_FENCE);
-            if (x < 17) set(x, 0, 36, Blocks.DARK_OAK_FENCE);
+    private void lobby() {
+        // 왼쪽: 은행 창구 3 · 은행원 · ATM 4
+        BlockPos bank1 = two(ModBlocks.BANK_COUNTER.get(), 4, 7, 2, false);
+        two(ModBlocks.BANK_COUNTER.get(), 8, 7, 2, false);
+        two(ModBlocks.BANK_COUNTER.get(), 12, 7, 2, false);
+        staff(ModEntities.BANKER.get(), bank1, 4, 8, 2);
+        for (int x = 17; x <= 26; x += 3) two(ModBlocks.ATM.get(), x, 2, 0, true);
+        // 오른쪽: 환전소 2 · 환전원 · 경품 진열대 2 · 복권 · 뽑기 · 광석 상자
+        one(ModBlocks.EXCHANGE_COUNTER.get(), 50, 7, 2);
+        one(ModBlocks.EXCHANGE_COUNTER.get(), 53, 7, 2);
+        staff(ModEntities.EXCHANGER.get(), at(50, 0, 7), 50, 8, 2);
+        two(ModBlocks.PRIZE_SHELF.get(), 64, 3, 3, false);
+        two(ModBlocks.PRIZE_SHELF.get(), 64, 7, 3, false);
+        one(ModBlocks.LOTTO_MACHINE.get(), 43, 1, 0);
+        one(ModBlocks.LOTTO_MACHINE.get(), 44, 1, 0);
+        one(ModBlocks.GACHA_MACHINE.get(), 46, 1, 0);
+        one(ModBlocks.GACHA_MACHINE.get(), 47, 1, 0);
+        one(ModBlocks.ORE_CRATE.get(), 49, 1, 0);
+        // 입구 안쪽 벽: 명예의 전당 2 · 잭팟 전광판 2
+        set(29, 1, 1, face(ModBlocks.HALL_OF_FAME.get().defaultBlockState(), dir(0)));
+        set(40, 1, 1, face(ModBlocks.HALL_OF_FAME.get().defaultBlockState(), dir(0)));
+        set(29, 3, 1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(0)));
+        set(40, 3, 1, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(0)));
+        // 통로 양옆 벨벳 로프 · 야자수
+        for (int z = 3; z <= 10; z += 2) {
+            deco(ModBlocks.VELVET_ROPE.get(), 31, 0, z, 0);
+            deco(ModBlocks.VELVET_ROPE.get(), 38, 0, z, 0);
         }
-        for (int z = 30; z <= 36; z++) set(1, 0, z, Blocks.DARK_OAK_FENCE);
-        one(ModBlocks.RACE_GATE.get(), 17, 36, 0);
-        for (int x = 4; x <= 16; x += 4) one(ModBlocks.GOLD_STOOL.get(), x, 37, 2);
-        set(2, 3, 33, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(1)));
+        deco(ModBlocks.POTTED_PALM.get(), 1, 0, 1, 0);
+        deco(ModBlocks.POTTED_PALM.get(), 68, 0, 1, 0);
+        deco(ModBlocks.POTTED_PALM.get(), 31, 0, 11, 0);
+        deco(ModBlocks.POTTED_PALM.get(), 38, 0, 11, 0);
     }
 
-    /** 투기장 블록 (45, 27) 이 입구를 보고, 우리는 그 뒤 x 42~48 · z 28~32 (몹은 가운데 z 30 에서 싸움) */
-    private void arenaCage() {
-        for (int x = 42; x <= 48; x++) {
-            for (int z = 28; z <= 32; z++) set(x, -1, z, Blocks.SAND);
+    /** 왼쪽 앞: 바 라운지 (x 1~21, z 12~25) */
+    private void barLounge() {
+        for (int x = 1; x <= 21; x++) for (int z = 12; z <= 25; z++) set(x, -1, z, (x + z) % 2 == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS);
+        // 바 카운터 한 줄 (손님은 입구 쪽에 앉는다) + 끝에 커피 머신 2
+        for (int x = 4; x <= 15; x++) one(ModBlocks.BAR_COUNTER.get(), x, 23, 2);
+        one(ModBlocks.COFFEE_MACHINE.get(), 16, 23, 2);
+        one(ModBlocks.COFFEE_MACHINE.get(), 17, 23, 2);
+        for (int x = 4; x <= 16; x += 2) one(ModBlocks.GOLD_STOOL.get(), x, 22, 0);
+        // 카운터 뒤 벽 쪽: 샴페인 타워 · 술 진열(네온)
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 9, 0, 24, 2);
+        for (int x = 3; x <= 18; x += 5) set(x, 3, 25, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        for (int x = 2; x <= 19; x++) set(x, 3, 26, Blocks.DARK_OAK_PLANKS);
+        // 왼쪽 벽: 음료 자판기 3대
+        for (int z = 13; z <= 19; z += 3) two(ModBlocks.DRINK_MACHINE.get(), 1, z, 1, true);
+        // 칵테일 테이블과 의자
+        for (int[] t : new int[][]{{6, 15}, {11, 18}, {16, 14}, {6, 19}}) {
+            deco(ModBlocks.COCKTAIL_TABLE.get(), t[0], 0, t[1], 0);
+            one(ModBlocks.GOLD_STOOL.get(), t[0] - 1, t[1], 1);
+            one(ModBlocks.GOLD_STOOL.get(), t[0] + 1, t[1], 3);
+        }
+        deco(ModBlocks.POTTED_PALM.get(), 20, 0, 12, 0);
+        deco(ModBlocks.CHIP_STACK.get(), 12, 1, 23, 2);
+        // 라운지 경계 로프 (입구 쪽 x 22 줄, 가운데 틈으로 들어간다)
+        for (int z = 12; z <= 24; z += 2) if (z != 18) deco(ModBlocks.VELVET_ROPE.get(), 22, 0, z, 1);
+    }
+
+    /** 오른쪽 앞: 무대 (x 49~68, z 12~24) */
+    private void stage() {
+        for (int x = 49; x <= 68; x++) for (int z = 16; z <= 24; z++) {
+            boolean edge = x == 49 || z == 16;
+            set(x, -1, z, edge ? Blocks.GOLD_BLOCK : (x + z) % 2 == 0 ? Blocks.RED_CONCRETE : Blocks.RED_TERRACOTTA);
+        }
+        deco(ModBlocks.GRAND_PIANO.get(), 58, 0, 20, 2);
+        one(ModBlocks.GOLD_STOOL.get(), 58, 19, 0);
+        deco(ModBlocks.STAGE_LIGHT.get(), 51, 0, 17, 1);
+        deco(ModBlocks.STAGE_LIGHT.get(), 66, 0, 17, 3);
+        deco(ModBlocks.STAGE_LIGHT.get(), 53, 0, 23, 2);
+        deco(ModBlocks.STAGE_LIGHT.get(), 64, 0, 23, 2);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 51, 0, 23, 2);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 66, 0, 23, 2);
+        deco(ModBlocks.CHIP_STACK.get(), 55, 0, 23, 2);
+        deco(ModBlocks.CHIP_STACK.get(), 62, 0, 23, 2);
+        for (int x = 52; x <= 66; x += 2) set(x, 4, 25, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        for (int x = 50; x <= 67; x++) set(x, 4, 26, Blocks.QUARTZ_BLOCK);
+        set(68, 4, 20, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(3)));
+        // 관객석: 칵테일 테이블
+        for (int x = 51; x <= 66; x += 5) {
+            deco(ModBlocks.COCKTAIL_TABLE.get(), x, 0, 13, 0);
+            one(ModBlocks.GOLD_STOOL.get(), x, 12, 0);
+        }
+    }
+
+    /** 가운데 광장: 빅 휠 2 (딜러 로제) · 주사위 2 · 동전 결투 2 · 크래시 발사대 2 */
+    private void plaza() {
+        for (int x : new int[]{28, 41}) {
+            BlockPos w = two(ModBlocks.BIG_WHEEL.get(), x, 26, 2, true);
+            rose(w);
+            deco(ModBlocks.VELVET_ROPE.get(), x - 1, 0, 25, 0);
+            deco(ModBlocks.VELVET_ROPE.get(), x + 1, 0, 25, 0);
+        }
+        two(ModBlocks.DICE_TABLE.get(), 27, 32, 2, false);
+        two(ModBlocks.DICE_TABLE.get(), 41, 37, 0, false);
+        one(ModBlocks.COIN_DUEL.get(), 28, 39, 1);
+        one(ModBlocks.COIN_DUEL.get(), 41, 30, 3);
+        one(ModBlocks.CRASH_LAUNCHER.get(), 30, 42, 2);
+        one(ModBlocks.CRASH_LAUNCHER.get(), 39, 42, 2);
+    }
+
+    /** 오른쪽 가운데: 테이블 홀 (x 47~68, z 27~45). 룰렛 3 · 바카라 2 · 드래곤 타이거 2 · 블랙잭 · 홀덤 */
+    private void tableHall() {
+        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 == 0) set(x, -1, z, Blocks.RED_CARPET);
+        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 != 0) set(x, -1, z, Blocks.GREEN_TERRACOTTA);
+        for (int i = 0; i < 3; i++) roulette(49 + i * 6, 28, 2);
+        // 바카라 · 드래곤 타이거: 딜러 로제가 테이블 뒤에 선다
+        int[][] rt = {{49, 34, 0}, {55, 34, 0}, {61, 34, 1}, {49, 40, 1}};
+        for (int[] t : rt) {
+            Block b = t[2] == 0 ? ModBlocks.BACCARAT_TABLE.get() : ModBlocks.DRAGON_TIGER_TABLE.get();
+            BlockPos main = two(b, t[0], t[1], 2, false);
+            rose(main);
+            one(ModBlocks.GOLD_STOOL.get(), t[0], t[1] - 1, 0);
+            one(ModBlocks.GOLD_STOOL.get(), t[0] + 1, t[1] - 1, 0);
+        }
+        // 블랙잭 · 홀덤 (기존 딜러)
+        for (int x : new int[]{55, 61}) {
+            BlockPos t = two(ModBlocks.CARD_TABLE.get(), x, 40, 2, false);
+            if (x == 55) dealer(t, x, 41, 2);
+            one(ModBlocks.GOLD_STOOL.get(), x, 39, 0);
+            one(ModBlocks.GOLD_STOOL.get(), x + 1, 39, 0);
+        }
+        for (int z = 29; z <= 41; z += 6) set(68, 4, z, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(3)));
+        deco(ModBlocks.CHIP_STACK.get(), 67, 0, 45, 2);
+        deco(ModBlocks.POTTED_PALM.get(), 46, 0, 27, 0);
+        deco(ModBlocks.POTTED_PALM.get(), 46, 0, 45, 0);
+    }
+
+    /** 맨 뒤 줄 (z 58~68): VIP 라운지 · VVIP 룸 · 금고 문 · 하이롤러 룸 · 뒷골목 */
+    private void backRow() {
+        // 왼쪽: VIP 라운지 (x 1~22) + 안쪽 VVIP 룸 (x 1~6, z 64~68)
+        room(1, 58, 22, 68, ModBlocks.VIP_CURTAIN.get(), 10, Blocks.QUARTZ_BLOCK, Blocks.CRIMSON_PLANKS);
+        roulette(5, 61, 2);
+        BlockPos vt = two(ModBlocks.CARD_TABLE.get(), 13, 63, 2, false);
+        dealer(vt, 13, 64, 2);
+        one(ModBlocks.RABBIT_STATUE.get(), 20, 60, 2);
+        for (int x = 15; x <= 20; x++) one(ModBlocks.BAR_COUNTER.get(), x, 67, 2);
+        one(ModBlocks.COFFEE_MACHINE.get(), 21, 67, 2);
+        for (int x = 15; x <= 20; x += 2) one(ModBlocks.GOLD_STOOL.get(), x, 66, 0);
+        deco(ModBlocks.POTTED_PALM.get(), 21, 0, 59, 0);
+        room(1, 64, 7, 68, ModBlocks.VVIP_CURTAIN.get(), 3, Blocks.QUARTZ_BLOCK, Blocks.PURPLE_CARPET);
+        one(ModBlocks.GOLD_STOOL.get(), 3, 66, 0);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 5, 0, 67, 2);
+        deco(ModBlocks.CHIP_STACK.get(), 2, 0, 67, 2);
+        set(4, 3, 68, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(2)));
+
+        // 가운데: 금고 문 (3×3) 이 통로 끝에서 입구를 본다 + 양옆 야자수
+        vaultDoor(34, 67, 2);
+        deco(ModBlocks.POTTED_PALM.get(), 31, 0, 67, 2);
+        deco(ModBlocks.POTTED_PALM.get(), 38, 0, 67, 2);
+        // 금고 앞 라운지 (x 24~30 · x 39~43)
+        for (int[] t : new int[][]{{26, 61}, {28, 65}, {41, 62}}) {
+            deco(ModBlocks.COCKTAIL_TABLE.get(), t[0], 0, t[1], 0);
+            one(ModBlocks.GOLD_STOOL.get(), t[0] - 1, t[1], 1);
+        }
+
+        // 오른쪽 가운데: 하이롤러 룸 (x 44~55, 블랙 다이아몬드 카드만)
+        room(44, 58, 55, 68, ModBlocks.HIGHROLLER_CURTAIN.get(), 49, Blocks.BLACK_CONCRETE, Blocks.BLACK_CARPET);
+        for (int x = 45; x <= 54; x++) set(x, -1, 63, Blocks.GOLD_BLOCK);
+        BlockPos hb = two(ModBlocks.BACCARAT_TABLE.get(), 47, 62, 2, false);
+        rose(hb);
+        one(ModBlocks.GOLD_STOOL.get(), 47, 61, 0);
+        one(ModBlocks.GOLD_STOOL.get(), 48, 61, 0);
+        BlockPos hd = two(ModBlocks.DRAGON_TIGER_TABLE.get(), 51, 62, 2, false);
+        rose(hd);
+        one(ModBlocks.GOLD_STOOL.get(), 51, 61, 0);
+        one(ModBlocks.GOLD_STOOL.get(), 52, 61, 0);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 45, 0, 67, 2);
+        deco(ModBlocks.BLACK_DIAMOND_TROPHY.get(), 49, 0, 67, 2);
+        deco(ModBlocks.BLACK_DIAMOND_TROPHY.get(), 50, 0, 67, 2);
+        deco(ModBlocks.GRAND_PIANO.get(), 53, 0, 66, 2);
+        deco(ModBlocks.STAGE_LIGHT.get(), 45, 0, 59, 0);
+        deco(ModBlocks.STAGE_LIGHT.get(), 54, 0, 59, 0);
+
+        // 오른쪽 뒤: 뒷골목 (x 57~68): 사채 · 암시장 · 세탁소
+        alley(57, 58, 68, 68);
+        one(ModBlocks.LOAN_SHARK_DESK.get(), 61, 66, 2);
+        one(ModBlocks.BLACK_MARKET.get(), 65, 66, 2);
+        one(ModBlocks.LAUNDRY_COUNTER.get(), 68, 62, 3);
+    }
+
+    /** 출발대 (gx, gz) 는 안쪽을 보고, 레인은 그 뒤(입구 쪽) 5줄 gz-5~gz-1, 동물은 x gx-1 → gx-14 로 달린다 (game.Race 와 같은 모양) */
+    private void raceTrack(int gx, int gz) {
+        for (int x = gx - 15; x <= gx; x++) {
+            for (int z = gz - 5; z <= gz - 1; z++) set(x, -1, z, x == gx - 14 ? Blocks.SNOW_BLOCK : (z % 2 == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH));
+            set(x, 0, gz - 6, Blocks.DARK_OAK_FENCE);
+            if (x < gx) set(x, 0, gz, Blocks.DARK_OAK_FENCE);
+        }
+        for (int z = gz - 6; z <= gz; z++) set(gx - 16, 0, z, Blocks.DARK_OAK_FENCE);
+        one(ModBlocks.RACE_GATE.get(), gx, gz, 0);
+        for (int x = gx - 13; x <= gx - 1; x += 4) one(ModBlocks.GOLD_STOOL.get(), x, gz + 1, 2);
+        set(gx - 15, 3, gz - 3, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(1)));
+    }
+
+    /** 투기장 블록 (ax, az) 이 입구를 보고, 우리는 그 뒤 x ax-3~ax+3 · z az+1~az+5 (몹은 가운데 az+3 에서 싸움) */
+    private void arenaCage(int ax, int az) {
+        for (int x = ax - 3; x <= ax + 3; x++) {
+            for (int z = az + 1; z <= az + 5; z++) set(x, -1, z, Blocks.SAND);
             for (int y = 0; y <= 2; y++) {
-                set(x, y, 32, Blocks.IRON_BARS);
-                if (x != 45) set(x, y, 28, Blocks.IRON_BARS);
+                set(x, y, az + 5, Blocks.IRON_BARS);
+                if (x != ax) set(x, y, az + 1, Blocks.IRON_BARS);
             }
         }
-        for (int z = 28; z <= 32; z++) for (int y = 0; y <= 2; y++) {
-            set(42, y, z, Blocks.IRON_BARS);
-            set(48, y, z, Blocks.IRON_BARS);
+        for (int z = az + 1; z <= az + 5; z++) for (int y = 0; y <= 2; y++) {
+            set(ax - 3, y, z, Blocks.IRON_BARS);
+            set(ax + 3, y, z, Blocks.IRON_BARS);
         }
-        for (int x = 42; x <= 48; x++) for (int z = 28; z <= 32; z++) set(x, 3, z, Blocks.IRON_BARS);
-        set(45, 1, 28, Blocks.IRON_BARS);
-        set(45, 2, 28, Blocks.IRON_BARS);
-        one(ModBlocks.ARENA_CAGE.get(), 45, 27, 2);
+        for (int x = ax - 3; x <= ax + 3; x++) for (int z = az + 1; z <= az + 5; z++) set(x, 3, z, Blocks.IRON_BARS);
+        set(ax, 1, az + 1, Blocks.IRON_BARS);
+        set(ax, 2, az + 1, Blocks.IRON_BARS);
+        one(ModBlocks.ARENA_CAGE.get(), ax, az, 2);
     }
 
-    /** 벽으로 둘러싼 방. 입구 쪽(lz0) 벽의 가운데(doorX)에 커튼 2칸 문 */
-    private void room(int x0, int z0, int x1, int z1, Block curtain, int doorX) {
-        for (int x = x0; x <= x1; x++) for (int y = 0; y <= 4; y++) {
-            set(x, y, z0, y == 4 ? Blocks.GOLD_BLOCK : Blocks.QUARTZ_BLOCK);
-        }
+    /** 벽으로 둘러싼 방 (왼쪽 · 오른쪽 · 입구 쪽 벽, 뒤는 건물 벽). 입구 쪽 벽의 doorX 에 커튼 2칸 문 */
+    private void room(int x0, int z0, int x1, int z1, Block curtain, int doorX, Block wall, Block floor) {
+        for (int x = x0; x <= x1; x++) for (int y = 0; y <= 4; y++) set(x, y, z0, y == 4 ? Blocks.GOLD_BLOCK : wall);
         for (int z = z0; z <= z1; z++) for (int y = 0; y <= 4; y++) {
-            set(x1, y, z, y == 4 ? Blocks.GOLD_BLOCK : Blocks.QUARTZ_BLOCK);
+            if (x0 > 1) set(x0, y, z, y == 4 ? Blocks.GOLD_BLOCK : wall);
+            set(x1, y, z, y == 4 ? Blocks.GOLD_BLOCK : wall);
         }
         set(doorX, 0, z0, curtain);
         set(doorX, 1, z0, curtain);
         set(doorX + 1, 0, z0, curtain);
         set(doorX + 1, 1, z0, curtain);
-        for (int x = x0; x < x1; x++) for (int z = z0 + 1; z <= z1; z++) set(x, -1, z, Blocks.CRIMSON_PLANKS);
+        for (int x = x0 + (x0 > 1 ? 1 : 0); x < x1; x++) for (int z = z0 + 1; z <= z1; z++) set(x, -1, z, floor);
     }
 
     private void alley(int x0, int z0, int x1, int z1) {
         for (int x = x0; x <= x1; x++) for (int y = 0; y <= 4; y++) set(x, y, z0, Blocks.DEEPSLATE_BRICKS);
         for (int z = z0; z <= z1; z++) for (int y = 0; y <= 4; y++) set(x0, y, z, Blocks.DEEPSLATE_BRICKS);
-        set(40, 0, z0, Blocks.AIR);
-        set(40, 1, z0, Blocks.AIR);
-        set(41, 0, z0, Blocks.IRON_BARS);
-        set(41, 1, z0, Blocks.IRON_BARS);
+        set(x0 + 4, 0, z0, Blocks.AIR);
+        set(x0 + 4, 1, z0, Blocks.AIR);
+        set(x0 + 5, 0, z0, Blocks.IRON_BARS);
+        set(x0 + 5, 1, z0, Blocks.IRON_BARS);
         for (int x = x0 + 1; x <= x1; x++) for (int z = z0 + 1; z <= z1; z++) set(x, -1, z, Blocks.DEEPSLATE_BRICKS);
     }
 }

@@ -1,33 +1,63 @@
 {
   "variants": {
-    "extra=false,facing=north": {
+    "extra=false,facing=north,spin=true": {
       "model": "cobblecasino:block/slot_machine_lower"
     },
-    "extra=true,facing=north": {
+    "extra=false,facing=north,spin=false": {
+      "model": "cobblecasino:block/slot_machine_lower"
+    },
+    "extra=true,facing=north,spin=true": {
       "model": "cobblecasino:block/slot_machine_upper"
     },
-    "extra=false,facing=east": {
+    "extra=true,facing=north,spin=false": {
+      "model": "cobblecasino:block/slot_machine_upper_still"
+    },
+    "extra=false,facing=east,spin=true": {
       "model": "cobblecasino:block/slot_machine_lower",
       "y": 90
     },
-    "extra=true,facing=east": {
+    "extra=false,facing=east,spin=false": {
+      "model": "cobblecasino:block/slot_machine_lower",
+      "y": 90
+    },
+    "extra=true,facing=east,spin=true": {
       "model": "cobblecasino:block/slot_machine_upper",
       "y": 90
     },
-    "extra=false,facing=south": {
+    "extra=true,facing=east,spin=false": {
+      "model": "cobblecasino:block/slot_machine_upper_still",
+      "y": 90
+    },
+    "extra=false,facing=south,spin=true": {
       "model": "cobblecasino:block/slot_machine_lower",
       "y": 180
     },
-    "extra=true,facing=south": {
+    "extra=false,facing=south,spin=false": {
+      "model": "cobblecasino:block/slot_machine_lower",
+      "y": 180
+    },
+    "extra=true,facing=south,spin=true": {
       "model": "cobblecasino:block/slot_machine_upper",
       "y": 180
     },
-    "extra=false,facing=west": {
+    "extra=true,facing=south,spin=false": {
+      "model": "cobblecasino:block/slot_machine_upper_still",
+      "y": 180
+    },
+    "extra=false,facing=west,spin=true": {
       "model": "cobblecasino:block/slot_machine_lower",
       "y": 270
     },
-    "extra=true,facing=west": {
+    "extra=false,facing=west,spin=false": {
+      "model": "cobblecasino:block/slot_machine_lower",
+      "y": 270
+    },
+    "extra=true,facing=west,spin=true": {
       "model": "cobblecasino:block/slot_machine_upper",
+      "y": 270
+    },
+    "extra=true,facing=west,spin=false": {
+      "model": "cobblecasino:block/slot_machine_upper_still",
       "y": 270
     }
   }

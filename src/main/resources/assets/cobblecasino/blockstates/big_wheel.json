@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "extra=false,facing=north,spin=true": {
+      "model": "cobblecasino:block/big_wheel_lower"
+    },
+    "extra=false,facing=north,spin=false": {
+      "model": "cobblecasino:block/big_wheel_lower"
+    },
+    "extra=true,facing=north,spin=true": {
+      "model": "cobblecasino:block/big_wheel_upper"
+    },
+    "extra=true,facing=north,spin=false": {
+      "model": "cobblecasino:block/big_wheel_upper_still"
+    },
+    "extra=false,facing=east,spin=true": {
+      "model": "cobblecasino:block/big_wheel_lower",
+      "y": 90
+    },
+    "extra=false,facing=east,spin=false": {
+      "model": "cobblecasino:block/big_wheel_lower",
+      "y": 90
+    },
+    "extra=true,facing=east,spin=true": {
+      "model": "cobblecasino:block/big_wheel_upper",
+      "y": 90
+    },
+    "extra=true,facing=east,spin=false": {
+      "model": "cobblecasino:block/big_wheel_upper_still",
+      "y": 90
+    },
+    "extra=false,facing=south,spin=true": {
+      "model": "cobblecasino:block/big_wheel_lower",
+      "y": 180
+    },
+    "extra=false,facing=south,spin=false": {
+      "model": "cobblecasino:block/big_wheel_lower",
+      "y": 180
+    },
+    "extra=true,facing=south,spin=true": {
+      "model": "cobblecasino:block/big_wheel_upper",
+      "y": 180
+    },
+    "extra=true,facing=south,spin=false": {
+      "model": "cobblecasino:block/big_wheel_upper_still",
+      "y": 180
+    },
+    "extra=false,facing=west,spin=true": {
+      "model": "cobblecasino:block/big_wheel_lower",
+      "y": 270
+    },
+    "extra=false,facing=west,spin=false": {
+      "model": "cobblecasino:block/big_wheel_lower",
+      "y": 270
+    },
+    "extra=true,facing=west,spin=true": {
+      "model": "cobblecasino:block/big_wheel_upper",
+      "y": 270
+    },
+    "extra=true,facing=west,spin=false": {
+      "model": "cobblecasino:block/big_wheel_upper_still",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "extra=false,facing=north": {
+      "model": "cobblecasino:block/baccarat_table_0"
+    },
+    "extra=true,facing=north": {
+      "model": "cobblecasino:block/baccarat_table_1"
+    },
+    "extra=false,facing=east": {
+      "model": "cobblecasino:block/baccarat_table_0",
+      "y": 90
+    },
+    "extra=true,facing=east": {
+      "model": "cobblecasino:block/baccarat_table_1",
+      "y": 90
+    },
+    "extra=false,facing=south": {
+      "model": "cobblecasino:block/baccarat_table_0",
+      "y": 180
+    },
+    "extra=true,facing=south": {
+      "model": "cobblecasino:block/baccarat_table_1",
+      "y": 180
+    },
+    "extra=false,facing=west": {
+      "model": "cobblecasino:block/baccarat_table_0",
+      "y": 270
+    },
+    "extra=true,facing=west": {
+      "model": "cobblecasino:block/baccarat_table_1",
+      "y": 270
+    }
+  }
+}

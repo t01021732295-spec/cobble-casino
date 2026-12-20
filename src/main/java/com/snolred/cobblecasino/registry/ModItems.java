@@ -131,6 +131,58 @@ public final class ModItems {
             p -> new com.snolred.cobblecasino.item.PistolItem(p.stacksTo(1).rarity(Rarity.RARE)));
     public static final DeferredItem<net.minecraft.world.item.Item> BULLET = ITEMS.registerSimpleItem("bullet", p -> p.stacksTo(64));
 
+    // ───────── 0.8.0 ─────────
+    public static final DeferredItem<BlockItem> BACCARAT_TABLE = ITEMS.registerSimpleBlockItem("baccarat_table", ModBlocks.BACCARAT_TABLE);
+    public static final DeferredItem<BlockItem> DRAGON_TIGER_TABLE = ITEMS.registerSimpleBlockItem("dragon_tiger_table", ModBlocks.DRAGON_TIGER_TABLE);
+    public static final DeferredItem<BlockItem> BIG_WHEEL = ITEMS.registerSimpleBlockItem("big_wheel", ModBlocks.BIG_WHEEL);
+    public static final DeferredItem<BlockItem> DRINK_MACHINE = ITEMS.registerSimpleBlockItem("drink_machine", ModBlocks.DRINK_MACHINE);
+    public static final DeferredItem<BlockItem> COFFEE_MACHINE = ITEMS.registerSimpleBlockItem("coffee_machine", ModBlocks.COFFEE_MACHINE);
+    public static final DeferredItem<BlockItem> BAR_COUNTER = ITEMS.registerSimpleBlockItem("bar_counter", ModBlocks.BAR_COUNTER);
+    public static final DeferredItem<BlockItem> HALL_OF_FAME = ITEMS.registerSimpleBlockItem("hall_of_fame", ModBlocks.HALL_OF_FAME);
+    public static final DeferredItem<BlockItem> CASINO_OFFICE = ITEMS.registerSimpleBlockItem("casino_office", ModBlocks.CASINO_OFFICE, p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<BlockItem> HIGHROLLER_CURTAIN = ITEMS.registerSimpleBlockItem("highroller_curtain", ModBlocks.HIGHROLLER_CURTAIN, p -> p.rarity(Rarity.EPIC));
+    public static final DeferredItem<BlockItem> VELVET_ROPE = ITEMS.registerSimpleBlockItem("velvet_rope", ModBlocks.VELVET_ROPE);
+    public static final DeferredItem<BlockItem> POTTED_PALM = ITEMS.registerSimpleBlockItem("potted_palm", ModBlocks.POTTED_PALM);
+    public static final DeferredItem<BlockItem> SECURITY_CAMERA = ITEMS.registerSimpleBlockItem("security_camera", ModBlocks.SECURITY_CAMERA);
+    public static final DeferredItem<BlockItem> CHIP_STACK = ITEMS.registerSimpleBlockItem("chip_stack", ModBlocks.CHIP_STACK);
+    public static final DeferredItem<BlockItem> COCKTAIL_TABLE = ITEMS.registerSimpleBlockItem("cocktail_table", ModBlocks.COCKTAIL_TABLE);
+    public static final DeferredItem<BlockItem> GRAND_PIANO = ITEMS.registerSimpleBlockItem("grand_piano", ModBlocks.GRAND_PIANO);
+    public static final DeferredItem<BlockItem> STAGE_LIGHT = ITEMS.registerSimpleBlockItem("stage_light", ModBlocks.STAGE_LIGHT);
+    public static final DeferredItem<BlockItem> CHAMPAGNE_TOWER = ITEMS.registerSimpleBlockItem("champagne_tower", ModBlocks.CHAMPAGNE_TOWER);
+    public static final DeferredItem<BlockItem> BLACK_DIAMOND_TROPHY = ITEMS.registerSimpleBlockItem("black_diamond_trophy", ModBlocks.BLACK_DIAMOND_TROPHY,
+            p -> p.rarity(Rarity.EPIC));
+
+    /** 음료 13종 (game.Drinks) */
+    public static final java.util.Map<String, DeferredItem<net.minecraft.world.item.Item>> DRINKS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (com.snolred.cobblecasino.game.Drinks.Drink d : com.snolred.cobblecasino.game.Drinks.ALL) {
+            DRINKS.put(d.id(), ITEMS.registerItem(d.id(), p -> {
+                var c = net.minecraft.world.item.component.Consumables.defaultDrink();
+                for (var fx : d.fx()) c.onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(fx.make()));
+                var props = p.stacksTo(16).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).alwaysEdible().build(),
+                        c.build());
+                if (d.minTier() >= 7) props = props.rarity(Rarity.EPIC);
+                else if (d.minTier() >= 4) props = props.rarity(Rarity.RARE);
+                else if (d.shop() == com.snolred.cobblecasino.game.Drinks.BAR) props = props.rarity(Rarity.UNCOMMON);
+                if (d.glass()) props = props.usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE);
+                return new net.minecraft.world.item.Item(props);
+            }));
+        }
+    }
+
+    /** 딜러 로제 초상 (게임 화면 전용, 크리에이티브 탭에는 안 나옴) */
+    public static final DeferredItem<net.minecraft.world.item.Item> ROSE_IDLE = ITEMS.registerSimpleItem("rose_idle", p -> p.stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> ROSE_HAPPY = ITEMS.registerSimpleItem("rose_happy", p -> p.stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> ROSE_DEAL = ITEMS.registerSimpleItem("rose_deal", p -> p.stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> ROSE_SMUG = ITEMS.registerSimpleItem("rose_smug", p -> p.stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> ROSE_SULK = ITEMS.registerSimpleItem("rose_sulk", p -> p.stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.Item> ROSE_SHOCK = ITEMS.registerSimpleItem("rose_shock", p -> p.stacksTo(1));
+
+    public static boolean hidden(net.minecraft.world.item.Item it) {
+        return it == ROSE_IDLE.get() || it == ROSE_HAPPY.get() || it == ROSE_DEAL.get() || it == ROSE_SMUG.get() || it == ROSE_SULK.get() || it == ROSE_SHOCK.get();
+    }
+
     public static BankCardItem card(int tier) {
         return CARDS.get(Tiers.clamp(tier) - 1).get();
     }

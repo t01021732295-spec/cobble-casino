@@ -87,6 +87,7 @@ public final class Wager {
                 var cs0 = com.snolred.cobblecasino.world.CasinoState.get(server);
                 cs0.lastBetDay.put(p.getUUID(), day);
                 cs0.setDirty();
+                Progress.onGame(p, game, bet, payout);
                 return;
             }
             long add = Math.round(-net * CasinoConfig.LOST_VAULT_SHARE.get() * 100);
@@ -97,6 +98,7 @@ public final class Wager {
         cs.lastBetDay.put(p.getUUID(), day);
         if (net != 0) cs.weekLoss.merge(p.getUUID(), -net, Long::sum); // 순손실 (딴 판은 빼 줌)
         cs.setDirty();
+        Progress.onGame(p, game, bet, payout);
     }
 
     /**
@@ -112,6 +114,7 @@ public final class Wager {
         var cs = com.snolred.cobblecasino.world.CasinoState.get(server);
         cs.lastBetDay.put(p.getUUID(), day);
         cs.setDirty();
+        Progress.onGame(p, game, bet, payout);
     }
 
     /**
@@ -155,7 +158,8 @@ public final class Wager {
     /** 베팅의 일부를 잭팟에 쌓는다 */
     public static void feedJackpot(BankData d, long bet) {
         jackpot(d);
-        d.jackpot100 += Math.round(bet * CasinoConfig.JACKPOT_RATE.get() * 100);
+        double boost = Happenings.happyHour(null) ? 2.0 : 1.0;
+        d.jackpot100 += Math.round(bet * CasinoConfig.JACKPOT_RATE.get() * 100 * boost);
         d.setDirty();
     }
 

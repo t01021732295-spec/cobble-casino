@@ -103,6 +103,7 @@ public class LaundryMenu extends CasinoMenu {
             d.setDirty();
             ding();
             ok(fmt(dirty) + "칩을 맡겼어요. 게임 하루 뒤 " + fmt(payout) + "칩을 찾아 가세요");
+            com.snolred.cobblecasino.game.Progress.unlock(sp, "launder");
         } else if (action == A_COLLECT) {
             if (l == null) {
                 fail("맡긴 칩이 없어요");

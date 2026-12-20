@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/champagne_tower"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/champagne_tower",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/champagne_tower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/champagne_tower",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/coffee_machine"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/coffee_machine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/coffee_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/coffee_machine",
+      "y": 270
+    }
+  }
+}

@@ -1,63 +1,123 @@
 {
   "variants": {
-    "facing=north,part=0": {
+    "facing=north,part=0,spin=true": {
       "model": "cobblecasino:block/roulette_table_0"
     },
-    "facing=north,part=1": {
+    "facing=north,part=0,spin=false": {
+      "model": "cobblecasino:block/roulette_table_0_still"
+    },
+    "facing=north,part=1,spin=true": {
       "model": "cobblecasino:block/roulette_table_1"
     },
-    "facing=north,part=2": {
+    "facing=north,part=1,spin=false": {
+      "model": "cobblecasino:block/roulette_table_1_still"
+    },
+    "facing=north,part=2,spin=true": {
       "model": "cobblecasino:block/roulette_table_2"
     },
-    "facing=north,part=3": {
+    "facing=north,part=2,spin=false": {
+      "model": "cobblecasino:block/roulette_table_2_still"
+    },
+    "facing=north,part=3,spin=true": {
       "model": "cobblecasino:block/roulette_table_3"
     },
-    "facing=east,part=0": {
+    "facing=north,part=3,spin=false": {
+      "model": "cobblecasino:block/roulette_table_3_still"
+    },
+    "facing=east,part=0,spin=true": {
       "model": "cobblecasino:block/roulette_table_0",
       "y": 90
     },
-    "facing=east,part=1": {
+    "facing=east,part=0,spin=false": {
+      "model": "cobblecasino:block/roulette_table_0_still",
+      "y": 90
+    },
+    "facing=east,part=1,spin=true": {
       "model": "cobblecasino:block/roulette_table_1",
       "y": 90
     },
-    "facing=east,part=2": {
+    "facing=east,part=1,spin=false": {
+      "model": "cobblecasino:block/roulette_table_1_still",
+      "y": 90
+    },
+    "facing=east,part=2,spin=true": {
       "model": "cobblecasino:block/roulette_table_2",
       "y": 90
     },
-    "facing=east,part=3": {
+    "facing=east,part=2,spin=false": {
+      "model": "cobblecasino:block/roulette_table_2_still",
+      "y": 90
+    },
+    "facing=east,part=3,spin=true": {
       "model": "cobblecasino:block/roulette_table_3",
       "y": 90
     },
-    "facing=south,part=0": {
+    "facing=east,part=3,spin=false": {
+      "model": "cobblecasino:block/roulette_table_3_still",
+      "y": 90
+    },
+    "facing=south,part=0,spin=true": {
       "model": "cobblecasino:block/roulette_table_0",
       "y": 180
     },
-    "facing=south,part=1": {
+    "facing=south,part=0,spin=false": {
+      "model": "cobblecasino:block/roulette_table_0_still",
+      "y": 180
+    },
+    "facing=south,part=1,spin=true": {
       "model": "cobblecasino:block/roulette_table_1",
       "y": 180
     },
-    "facing=south,part=2": {
+    "facing=south,part=1,spin=false": {
+      "model": "cobblecasino:block/roulette_table_1_still",
+      "y": 180
+    },
+    "facing=south,part=2,spin=true": {
       "model": "cobblecasino:block/roulette_table_2",
       "y": 180
     },
-    "facing=south,part=3": {
+    "facing=south,part=2,spin=false": {
+      "model": "cobblecasino:block/roulette_table_2_still",
+      "y": 180
+    },
+    "facing=south,part=3,spin=true": {
       "model": "cobblecasino:block/roulette_table_3",
       "y": 180
     },
-    "facing=west,part=0": {
+    "facing=south,part=3,spin=false": {
+      "model": "cobblecasino:block/roulette_table_3_still",
+      "y": 180
+    },
+    "facing=west,part=0,spin=true": {
       "model": "cobblecasino:block/roulette_table_0",
       "y": 270
     },
-    "facing=west,part=1": {
+    "facing=west,part=0,spin=false": {
+      "model": "cobblecasino:block/roulette_table_0_still",
+      "y": 270
+    },
+    "facing=west,part=1,spin=true": {
       "model": "cobblecasino:block/roulette_table_1",
       "y": 270
     },
-    "facing=west,part=2": {
+    "facing=west,part=1,spin=false": {
+      "model": "cobblecasino:block/roulette_table_1_still",
+      "y": 270
+    },
+    "facing=west,part=2,spin=true": {
       "model": "cobblecasino:block/roulette_table_2",
       "y": 270
     },
-    "facing=west,part=3": {
+    "facing=west,part=2,spin=false": {
+      "model": "cobblecasino:block/roulette_table_2_still",
+      "y": 270
+    },
+    "facing=west,part=3,spin=true": {
       "model": "cobblecasino:block/roulette_table_3",
+      "y": 270
+    },
+    "facing=west,part=3,spin=false": {
+      "model": "cobblecasino:block/roulette_table_3_still",
       "y": 270
     }
   }

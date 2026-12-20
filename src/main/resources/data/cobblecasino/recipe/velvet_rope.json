@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    " G ",
+    "GRG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "cobblecasino:velvet_rope",
+    "count": 2
+  }
+}

@@ -184,6 +184,8 @@ public final class TableRound {
         result = r;
         spinId++;
         spunAt = now();
+        // 테이블 블록도 같이 돈다 (룰렛 휠 · 빅 휠)
+        com.snolred.cobblecasino.block.Spinning.spin(level, pos, "빅 휠".equals(rules.game()) ? 66 : 72);
         deadline = -1;
         lastResult.clear();
         lastMsg.clear();
@@ -207,6 +209,12 @@ public final class TableRound {
             if (h != null) House.settle(sp, h, rules.game(), t, back, sb.toString());
             else Wager.settle(sp, rules.game(), t, back, sb.toString());
             lastResult.put(u, new long[]{t, back});
+            for (var b : m.entrySet()) {
+                int mu = rules.mult(b.getKey(), r);
+                if (mu == 36 && rules.game().equals("룰렛")) Progress.unlock(sp, "roulette_number");
+                if (mu == 9 && b.getKey().equals("tie") && rules.game().equals("바카라")) Progress.unlock(sp, "baccarat_tie");
+                if (mu == 41 && rules.game().equals("빅 휠")) Progress.unlock(sp, "wheel_40");
+            }
             lastBets.put(u, new LinkedHashMap<>(m));
             String head = rules.describe(r);
             lastMsg.put(u, back > t ? head + "! " + fmt(back) + "칩을 받았어요 (이익 " + fmt(back - t) + "칩은 더러운 칩)"

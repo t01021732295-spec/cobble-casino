@@ -31,6 +31,24 @@
     "cobblecasino:lotto_machine",
     "cobblecasino:gacha_machine",
     "cobblecasino:ore_crate",
-    "cobblecasino:mystery_ore"
+    "cobblecasino:mystery_ore",
+    "cobblecasino:baccarat_table",
+    "cobblecasino:dragon_tiger_table",
+    "cobblecasino:big_wheel",
+    "cobblecasino:drink_machine",
+    "cobblecasino:coffee_machine",
+    "cobblecasino:bar_counter",
+    "cobblecasino:hall_of_fame",
+    "cobblecasino:casino_office",
+    "cobblecasino:highroller_curtain",
+    "cobblecasino:velvet_rope",
+    "cobblecasino:potted_palm",
+    "cobblecasino:security_camera",
+    "cobblecasino:chip_stack",
+    "cobblecasino:cocktail_table",
+    "cobblecasino:grand_piano",
+    "cobblecasino:stage_light",
+    "cobblecasino:champagne_tower",
+    "cobblecasino:black_diamond_trophy"
   ]
 }

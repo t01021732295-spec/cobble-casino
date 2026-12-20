@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/security_camera"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/security_camera",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/security_camera",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/security_camera",
+      "y": 270
+    }
+  }
+}

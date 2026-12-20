@@ -58,5 +58,14 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.OreShopMenu>> ORE_SHOP =
             MENUS.register("ore_shop", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.OreShopMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.TableGameMenu>> TABLE_GAME =
+            MENUS.register("table_game", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.TableGameMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.DrinkMenu>> DRINK =
+            MENUS.register("drink", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.DrinkMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.PassportMenu>> PASSPORT =
+            MENUS.register("passport", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.PassportMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.OfficeMenu>> OFFICE =
+            MENUS.register("office", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.OfficeMenu::new));
+
     private ModMenus() {}
 }

@@ -41,6 +41,8 @@ public class CobbleCasino {
         NeoForge.EVENT_BUS.register(com.snolred.cobblecasino.event.Phase4Events.class);
         NeoForge.EVENT_BUS.register(com.snolred.cobblecasino.event.HudSync.class);
         modBus.addListener(com.snolred.cobblecasino.event.Phase4Events::onCreativeTabs);
+        NeoForge.EVENT_BUS.register(com.snolred.cobblecasino.event.Phase8Events.class);
+        modBus.addListener(com.snolred.cobblecasino.event.Phase8Events::onCreativeTabs);
         container.registerConfig(ModConfig.Type.SYNCED, CasinoConfig.SPEC);
     }
 

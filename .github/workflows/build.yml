@@ -141,6 +141,37 @@ jobs:
             echo "say TEST mystery ore no self drop"; sleep 1
             run "execute as @e[type=minecraft:item] run data get entity @s Item"
             run "kill @e[type=minecraft:item]"
+            run "setblock 1 120 12 cobblecasino:baccarat_table[facing=north,extra=false]"
+            run "setblock 0 120 12 cobblecasino:baccarat_table[facing=north,extra=true]"
+            run "setblock 3 120 12 cobblecasino:dragon_tiger_table[facing=north,extra=false]"
+            run "setblock 2 120 12 cobblecasino:dragon_tiger_table[facing=north,extra=true]"
+            run "setblock 4 120 12 cobblecasino:big_wheel[facing=north,extra=false]"
+            run "setblock 4 121 12 cobblecasino:big_wheel[facing=north,extra=true]"
+            run "setblock 5 120 12 cobblecasino:drink_machine[facing=north,extra=false]"
+            run "setblock 5 121 12 cobblecasino:drink_machine[facing=north,extra=true]"
+            run "setblock 6 120 12 cobblecasino:coffee_machine[facing=north]"
+            run "setblock 7 120 12 cobblecasino:bar_counter[facing=north]"
+            run "setblock 8 120 12 cobblecasino:hall_of_fame[facing=north]"
+            run "setblock 9 120 12 cobblecasino:casino_office[facing=north]"
+            run "setblock 10 120 12 cobblecasino:highroller_curtain"
+            run "setblock 0 120 14 cobblecasino:velvet_rope[facing=north]"
+            run "setblock 1 120 14 cobblecasino:potted_palm[facing=north]"
+            run "setblock 2 120 14 cobblecasino:security_camera[facing=north]"
+            run "setblock 3 120 14 cobblecasino:chip_stack[facing=north]"
+            run "setblock 4 120 14 cobblecasino:cocktail_table[facing=north]"
+            run "setblock 5 120 14 cobblecasino:grand_piano[facing=north]"
+            run "setblock 6 120 14 cobblecasino:stage_light[facing=north]"
+            run "setblock 7 120 14 cobblecasino:champagne_tower[facing=north]"
+            run "setblock 8 120 14 cobblecasino:black_diamond_trophy[facing=north]"
+            run "execute if block 0 120 12 cobblecasino:baccarat_table if block 4 121 12 cobblecasino:big_wheel[spin=false] if block 5 121 12 cobblecasino:drink_machine if block 9 120 12 cobblecasino:casino_office if block 8 120 14 cobblecasino:black_diamond_trophy if block 12 121 0 cobblecasino:slot_machine[spin=false] run say NEW09_BLOCKS_OK"
+            run "execute summon cobblecasino:rose run say ROSE_SUMMON_OK"
+            run "execute summon cobblecasino:robber run say ROBBER_SUMMON_OK"
+            run "execute summon cobblecasino:runner run say RUNNER_SUMMON_OK"
+            run "execute summon cobblecasino:guest run say GUEST_SUMMON_OK"
+            run "kill @e[type=cobblecasino:robber]"
+            run "kill @e[type=cobblecasino:runner]"
+            run "give @a cobblecasino:mojito"
+            run "casino event auto off"
             run "casino lotto draw"
             run "casino gamblemode on"
             run "casino gamblemode off"
@@ -168,6 +199,8 @@ jobs:
           grep -q 'POKER_EVAL_OK' server.log
           grep -q 'NEW_BLOCKS_OK' server.log
           grep -q 'NEWGAMES_OK' server.log
+          grep -q 'NEW09_BLOCKS_OK' server.log
+          grep -q 'ROSE_SUMMON_OK' server.log
 
       - name: Client visual test
         id: client
@@ -462,37 +495,95 @@ jobs:
             cmd "/tp @s 0.5 121 8.5 180 20"
             sleep 4
             shot games2
+            cmd "/casino ui8 baccarat"
+            sleep 2
+            shot ui-baccarat
+            click 384 412
+            click 872 502
+            sleep 0.5
+            shot ui-baccarat-deal
+            sleep 4
+            shot ui-baccarat-result
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 dragon"
+            shot ui-dragon
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 wheel"
+            shot ui-wheel
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 drink"
+            shot ui-drink
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 bar"
+            shot ui-bar
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 pass"
+            shot ui-pass
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 ach"
+            shot ui-ach
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 tier"
+            shot ui-tier
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 office"
+            shot ui-office
+            xdotool key Escape; sleep 1.5
             cmd "/time set 13000"
-            cmd "/fill -30 119 25 30 119 95 minecraft:stone"
-            cmd "/fill -30 120 25 30 135 95 minecraft:air"
-            cmd "/tp @s 0.5 120 80.5 180 0"
+            cmd "/fill -40 119 20 40 119 115 minecraft:stone"
+            cmd "/tp @s 0.5 120 100.5 180 0"
             sleep 3
             cmd "/casino build"
-            sleep 8
-            cmd "/tp @s 0.5 124 92.5 180 10"
-            sleep 5
+            sleep 10
+            cmd "/time set 6000"
+            cmd "/tp @s 0.5 125 114.5 180 8"
+            sleep 6
             shot casino-outside
-            cmd "/tp @s 0.5 121 74.5 180 8"
+            cmd "/tp @s 0.5 121 94.5 180 8"
             sleep 4
             shot casino-lobby
-            cmd "/tp @s 0.5 125 60.5 180 25"
+            cmd "/tp @s -11 122 79.5 90 12"
             sleep 4
-            shot casino-hall
-            cmd "/tp @s 14.5 121 46.5 90 15"
-            sleep 3
+            shot casino-bar
+            cmd "/tp @s 10.5 122 84.5 -90 10"
+            sleep 4
+            shot casino-stage
+            cmd "/tp @s 0.5 123 76.5 180 18"
+            sleep 4
+            shot casino-plaza
+            cmd "/tp @s 8.5 124 61.5 -90 25"
+            sleep 4
             shot casino-tables
-            cmd "/tp @s -15.5 125 51.5 180 30"
+            cmd "/tp @s 14.5 121 67.5 180 6"
+            sleep 3
+            shot casino-rose
+            cmd "/casino ui8 spin"
+            sleep 1
+            shot casino-spin
+            cmd "/tp @s -24.5 123 38.5 180 20"
+            sleep 3
+            shot casino-vip
+            cmd "/tp @s 14.5 123 37.5 180 22"
+            sleep 3
+            shot casino-highroller
+            cmd "/tp @s -15.5 125 47.5 180 30"
             sleep 3
             shot casino-race
-            cmd "/tp @s 20.5 125 53.5 180 35"
+            cmd "/tp @s 0.5 125 60.5 180 25"
             sleep 3
-            shot casino-arena
-            cmd "/tp @s 10.5 122 70.5 0 10"
-            sleep 3
-            shot casino-lotto
+            shot casino-hall
+            cmd "/casino event raid"
+            sleep 5
+            shot casino-raid
+            cmd "/casino event stop"
+            cmd "/kill @e[type=cobblecasino:robber]"
+            cmd "/casino event happy"
+            sleep 2
+            shot casino-happy
+            cmd "/casino event stop"
             # 성능 점검: 낮에 카지노 홀 안에서 30초 머문 뒤 서버 틱 시간 · 스폰 차단 횟수 기록, F3 화면 사진
             cmd "/time set 6000"
-            cmd "/tp @s 0.5 121 60.5 180 10"
+            cmd "/tp @s 0.5 121 66.5 180 10"
             sleep 30
             cmd "/casino perf"
             xdotool key F3; sleep 3
@@ -542,7 +633,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-log
 
       - name: Publish release jar
-        if: steps.build.outcome == 'success' && steps.smoke.outcome == 'success'
+        if: steps.build.outcome == 'success' && steps.smoke.outcome == 'success' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

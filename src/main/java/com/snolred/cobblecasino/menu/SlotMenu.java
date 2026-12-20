@@ -95,6 +95,7 @@ public class SlotMenu extends CasinoMenu {
             pay += jp;
         }
         Wager.pay(sp, stake, pay);
+        if (jp > 0) com.snolred.cobblecasino.game.Progress.unlock(sp, "jackpot");
         String detail = SlotGame.NAME[r[0]] + "/" + SlotGame.NAME[r[1]] + "/" + SlotGame.NAME[r[2]] + (jp > 0 ? " 잭팟 " + jp : "");
         if (free) {
             // 무료 스핀: 판돈 없이 돌리고, 나온 칩은 하우스가 새로 내준다 (경제 로그에 유입으로)
@@ -111,6 +112,7 @@ public class SlotMenu extends CasinoMenu {
         creeper = res.creeper();
         jackpot = res.jackpot();
         spinId++;
+        if (pos != null && sp.level() instanceof ServerLevel slv) com.snolred.cobblecasino.block.Spinning.spin(slv, pos, 46);
         sound(SoundEvents.LEVER_CLICK, 0.8F);
         if (creeper) sound(SoundEvents.CREEPER_PRIMED, 1.0F);
         if (jackpot && sp.level() instanceof ServerLevel sl) {
