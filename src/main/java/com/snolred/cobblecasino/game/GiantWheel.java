@@ -54,8 +54,15 @@ public final class GiantWheel {
 
     /** 칸 색: 0번 초록, 홀수 빨강, 짝수 검정 */
     public static Block color(int i) {
-        return i == 0 ? Blocks.LIME_CONCRETE : i % 2 == 1 ? Blocks.RED_CONCRETE : Blocks.BLACK_CONCRETE;
+        return mc(i == 0 ? "lime_concrete" : i % 2 == 1 ? "red_concrete" : "black_concrete");
     }
+
+    /** 색 블록은 26.x 에서 이름표가 바뀌어 아이디로 찾는다 */
+    private static Block mc(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
+    }
+
+    private static final Block BALL = mc("white_carpet");
 
     private static boolean red(int n) {
         for (int r : RouletteGame.REDS) if (r == n) return true;
@@ -88,13 +95,13 @@ public final class GiantWheel {
 
     private static void clearBall(Spin s) {
         BlockPos p = s.ring.get(s.at);
-        if (s.level.isLoaded(p) && s.level.getBlockState(p).is(Blocks.WHITE_CARPET)) s.level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        if (s.level.isLoaded(p) && s.level.getBlockState(p).is(BALL)) s.level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
     }
 
     private static void putBall(Spin s) {
         BlockPos p = s.ring.get(s.at);
         BlockState here = s.level.getBlockState(p);
-        if (here.isAir()) s.level.setBlock(p, Blocks.WHITE_CARPET.defaultBlockState(), FLAGS);
+        if (here.isAir()) s.level.setBlock(p, BALL.defaultBlockState(), FLAGS);
     }
 
     public static void tickAll() {

@@ -793,7 +793,7 @@ public final class CasinoBuilder {
         for (int x = 0; x <= 14; x++) for (int z = 45; z <= 56; z++) {
             boolean wall = x == 0 || x == 14 || z == 45 || z == 56;
             for (int y = -1; y <= 8; y++) {
-                if (y == -1) set(x, y, z, (x + z) % 2 == 0 ? Blocks.BLACK_CONCRETE : Blocks.GOLD_BLOCK);
+                if (y == -1) set(x, y, z, (x + z) % 2 == 0 ? mc("black_concrete") : Blocks.GOLD_BLOCK);
                 else set(x, y, z, wall ? (y == 0 || y == 8 ? Blocks.GOLD_BLOCK : mc("black_concrete")) : Blocks.AIR);
             }
         }

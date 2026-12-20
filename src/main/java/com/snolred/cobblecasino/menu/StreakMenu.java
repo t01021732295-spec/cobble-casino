@@ -36,7 +36,7 @@ public class StreakMenu extends CasinoMenu {
     private boolean playing;
     private long bet, pot;
     private int card, steps, result; // result 0 없음 · 1 챙김 · 2 잃음
-    private @Nullable Wager.Stake stake;
+    private Wager.@Nullable Stake stake;
     private final List<Integer> history = new ArrayList<>();
 
     public StreakMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
