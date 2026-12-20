@@ -74,7 +74,7 @@ public class PrizeScreen extends CasinoScreen<PrizeMenu> {
         header(g, x + 6, y + 5, w - 12, "★ 경품 상점 · PRIZE SHOP ★");
         UiKit.round(g, x + 6, y + 146, w - 12, 74, 3, 0xFF0B0A0D);
         UiKit.round(g, x + 7, y + 147, w - 14, 72, 3, FELT);
-        UiKit.outline(g, x + 8, y + 148, w - 16, 64, 0x66E9B949);
+        UiKit.outline(g, x + 8, y + 148, w - 16, 70, 0x66E9B949);
     }
 
     @Override
