@@ -605,10 +605,10 @@ jobs:
             cmd "/tp @s -27.5 110 49.5 180 20"
             sleep 3
             shot casino-secret
-            cmd "/tp @s -29.5 121 34.5 0 25"
+            cmd "/tp @s -28.5 121 32.5 90 15"
             sleep 3
             shot casino-secret-shelf
-            cmd "/tp @s 13.5 121 93.5 90 35"
+            cmd "/tp @s -17.5 121 95.5 90 35"
             sleep 3
             shot casino-stairs-down
             cmd "/tp @s 0.5 121 125.5 180 10"
