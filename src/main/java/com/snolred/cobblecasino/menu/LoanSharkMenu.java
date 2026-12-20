@@ -66,7 +66,7 @@ public class LoanSharkMenu extends CasinoMenu {
     protected void write(CompoundTag t) {
         var server = player.level().getServer();
         CasinoState.Shark s = CasinoState.get(server).sharks.get(player.getUUID());
-        t.putLong("max", CasinoConfig.SHARK_MAX.get());
+        t.putLong("max", -1L); // 한도 없음
         t.putInt("rate", (int) Math.round(CasinoConfig.SHARK_RATE.get() * 100));
         t.putInt("days", CasinoConfig.SHARK_DAYS.get());
         t.putLong("chips", Wager.available(player));

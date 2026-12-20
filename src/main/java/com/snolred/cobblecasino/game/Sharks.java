@@ -31,6 +31,11 @@ public final class Sharks {
 
     public record Result(boolean ok, String msg) {}
 
+    /** 사채업자 수표 발행인 (사람 계좌가 아니라 지급 정지를 할 수 없다) */
+    public static final UUID SHARK_ID = new UUID(0L, 0x5A4C5A4CL);
+    /** 빌린 돈 중 칩으로 주는 최대 (나머지는 수표) */
+    public static final long CHIP_PART = 100_000;
+
     public static long daysLate(MinecraftServer server, CasinoState.Shark s) {
         return GameTime.day(server) - s.dueDay;
     }
@@ -48,10 +53,10 @@ public final class Sharks {
         if (amount <= 0) return new Result(false, "얼마나 필요해?");
         CasinoState.Shark s = cs.sharks.get(sp.getUUID());
         long owedNow = s == null ? 0 : s.owed;
+        // 0.10.0: 사채는 한도 없음 (숫자가 넘치지 않게만 막는다)
+        if (amount > 1_000_000_000_000_000L) return new Result(false, "그런 숫자는 세지도 못해");
         long add = amount + Math.round(amount * CasinoConfig.SHARK_RATE.get());
-        if (owedNow + add > CasinoConfig.SHARK_MAX.get() * (1 + CasinoConfig.SHARK_RATE.get())) {
-            return new Result(false, "그건 너무 많아. 갚을 돈이 " + GameTime.fmt(CasinoConfig.SHARK_MAX.get()) + "칩 원금을 넘으면 안 돼");
-        }
+        if (owedNow > Long.MAX_VALUE / 4 - add) return new Result(false, "이미 빚이 산더미야. 좀 갚고 와");
         if (s == null) {
             s = new CasinoState.Shark();
             s.takenDay = day;
@@ -61,8 +66,16 @@ public final class Sharks {
         s.owed += add;
         s.name = sp.getName().getString();
         cs.setDirty();
-        Chips.give(sp, amount, false);
-        BankData.get(server).mint(day, amount);
+        // 많이 빌리면 칩은 10만까지만 주고 나머지는 사채 명의 수표로 (가방이 칩으로 넘치지 않게)
+        long chips = Math.min(amount, CHIP_PART);
+        Chips.give(sp, chips, false);
+        BankData bd = BankData.get(server);
+        if (amount > chips) {
+            BankData.Check c = bd.newCheck(SHARK_ID, "코블 사채", amount - chips, day);
+            Chips.giveStack(sp, com.snolred.cobblecasino.item.CheckItem.create(com.snolred.cobblecasino.registry.ModItems.CHECK.get(), c.serial,
+                    amount - chips, "코블 사채"));
+        }
+        bd.mint(day, amount);
         return new Result(true, GameTime.fmt(amount) + "칩. 게임 " + (s.dueDay + 1) + "일까지 " + GameTime.fmt(s.owed) + "칩 가져와. 늦으면… 사람 보낸다");
     }
 

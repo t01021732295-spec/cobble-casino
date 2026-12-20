@@ -89,7 +89,7 @@ public final class CasinoConfig {
     public static final ModConfigSpec.DoubleValue LOAN_POOL = B.comment("서버 전체 대출 잔액은 칩 총량의 이 비율까지").defineInRange("loanPool", 0.30, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue SHARK_RATE = B.comment("사채 이자 (0.30 = 30%)").defineInRange("sharkRate", 0.30, 0.0, 10.0);
     public static final ModConfigSpec.IntValue SHARK_DAYS = B.comment("사채 기한(게임 일)").defineInRange("sharkDays", 3, 1, 365);
-    public static final ModConfigSpec.IntValue SHARK_MAX = B.comment("사채 최대(칩)").defineInRange("sharkMax", 100000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue SHARK_MAX = B.comment("사채 최대(칩) — 0.10.0부터 쓰지 않음 (사채는 한도 없음)").defineInRange("sharkMax", 100000, 0, Integer.MAX_VALUE);
     public static final ModConfigSpec.DoubleValue SHARK_PENALTY = B.comment("수금꾼을 처치하면 빚에 붙는 위약금").defineInRange("sharkPenalty", 0.10, 0.0, 10.0);
     public static final ModConfigSpec.BooleanValue COLLECTORS = B.comment("사채를 못 갚으면 수금꾼이 쫓아옴").define("collectors", true);
     public static final ModConfigSpec.IntValue TIER_DECAY_DAYS = B.comment("이만큼 베팅이 없으면 VIP 등급이 한 단계 내려감 (0 = 끔)").defineInRange("tierDecayDays", 30, 0, 3650);

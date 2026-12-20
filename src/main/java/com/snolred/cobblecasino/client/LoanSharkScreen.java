@@ -64,7 +64,7 @@ public class LoanSharkScreen extends CasinoScreen<LoanSharkMenu> {
             UiKit.text(g, "더러운 칩부터 받아요", 16, y + 58, 0xFF9A8F84);
         } else {
             UiKit.text(g, "심사 없음 · 이자 " + t.getIntOr("rate", 30) + "% · " + t.getIntOr("days", 3) + "일 안에", 16, y, CREAM);
-            UiKit.text(g, "최대 " + fmt(t.getLongOr("max", 100000L)) + "칩까지 깨끗한 칩으로 줘요", 16, y + 12, 0xFFC9C0B3);
+            UiKit.text(g, "한도 없음 · 10만까지 칩, 넘는 돈은 수표로 줘요", 16, y + 12, 0xFFC9C0B3);
             UiKit.text(g, "기한을 넘기면 밤에 수금꾼이 찾아와요.", 16, y + 28, 0xFFFF7A7A);
             UiKit.text(g, "오래 버티거나 수금꾼을 잡을수록 더 세져요.", 16, y + 40, 0xFFFF7A7A);
         }

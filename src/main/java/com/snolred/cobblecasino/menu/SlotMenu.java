@@ -55,7 +55,6 @@ public class SlotMenu extends CasinoMenu {
         }
     }
 
-    @Override
     private boolean vvip() {
         if (vvip == null) {
             vvip = com.snolred.cobblecasino.game.Vvip.inRoom(player.level(), pos);
