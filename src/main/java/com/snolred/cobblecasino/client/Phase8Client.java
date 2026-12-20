@@ -20,6 +20,7 @@ public final class Phase8Client {
         event.register(ModMenus.DRINK.get(), DrinkScreen::new);
         event.register(ModMenus.PASSPORT.get(), PassportScreen::new);
         event.register(ModMenus.OFFICE.get(), OfficeScreen::new);
+        event.register(ModMenus.CRACK.get(), CrackScreen::new);
     }
 
     /** 0.10.0: 로제 전용 모델 (머리카락 · 드레스 상자를 덧붙인 단순한 모델) */

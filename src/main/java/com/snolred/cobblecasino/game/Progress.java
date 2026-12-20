@@ -70,7 +70,9 @@ public final class Progress {
             new Ach("labor_done", "노동의 대가", "흑요석 광산에서 풀려나기", 500, false),
             new Ach("labor_3", "광산 단골", "강제 노동 3번 마치기", 1000, false),
             new Ach("concierge", "VVIP 대접", "VVIP 컨시어지 선물 받기", 500, false),
-            new Ach("vvip_drink", "샴페인 서비스", "VVIP 바에서 공짜 음료 받기", 300, false));
+            new Ach("vvip_drink", "샴페인 서비스", "VVIP 바에서 공짜 음료 받기", 300, false),
+            new Ach("safe_cracker", "금고 털이 장인", "금고 비밀번호 맞히기", 800, false),
+            new Ach("safe_house", "사장님 금고", "카지노 사장 금고 털기", 2000, true));
 
     /** 서로 다른 게임으로 세는 이름 (하우스 테이블 표시는 앞부분만) */
     public static final int ALL_GAMES = 12;

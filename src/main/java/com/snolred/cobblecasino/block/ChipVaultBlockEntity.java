@@ -32,6 +32,10 @@ public class ChipVaultBlockEntity extends BlockEntity {
     };
     private @Nullable UUID owner;
     private String ownerName = "";
+    /** 금고 비밀번호 (서로 다른 숫자 4개). 비어 있으면 처음 쓸 때 정해진다 */
+    private String code = "";
+    /** 카지노 사장 금고 (/casino build): 주인이 없고 털면 하우스가 상금을 낸다 */
+    private boolean house;
 
     public ChipVaultBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CHIP_VAULT.get(), pos, state);
@@ -46,7 +50,40 @@ public class ChipVaultBlockEntity extends BlockEntity {
     }
 
     public boolean isOwner(Player p) {
+        if (house) return false;
         return owner == null || owner.equals(p.getUUID());
+    }
+
+    public @Nullable UUID owner() {
+        return owner;
+    }
+
+    public boolean house() {
+        return house;
+    }
+
+    public void makeHouse() {
+        house = true;
+        owner = null;
+        ownerName = "카지노 사장";
+        randomizeCode();
+    }
+
+    public String code() {
+        if (code.length() != 4) randomizeCode();
+        return code;
+    }
+
+    public void setCode(String c) {
+        code = c;
+        setChanged();
+    }
+
+    public void randomizeCode() {
+        java.util.List<Integer> d = new java.util.ArrayList<>(java.util.List.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9));
+        java.util.Collections.shuffle(d);
+        code = "" + d.get(0) + d.get(1) + d.get(2) + d.get(3);
+        setChanged();
     }
 
     public String ownerName() {
@@ -65,6 +102,8 @@ public class ChipVaultBlockEntity extends BlockEntity {
         out.store("items", ItemStack.OPTIONAL_CODEC.listOf(), items.getItems().stream().map(ItemStack::copy).toList());
         if (owner != null) out.store("owner", UUIDUtil.CODEC, owner);
         out.putString("owner_name", ownerName);
+        out.putString("code", code);
+        out.putBoolean("house", house);
     }
 
     @Override
@@ -74,6 +113,8 @@ public class ChipVaultBlockEntity extends BlockEntity {
         for (int i = 0; i < SIZE; i++) items.setItem(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);
         owner = in.read("owner", UUIDUtil.CODEC).orElse(null);
         ownerName = in.getStringOr("owner_name", "");
+        code = in.getStringOr("code", "");
+        house = in.getBooleanOr("house", false);
     }
 
     /** 주인이 금고를 부수면 안의 칩이 쏟아진다 */

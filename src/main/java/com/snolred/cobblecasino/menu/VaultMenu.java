@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /** 칩 금고 화면: 27칸 (칩·수표만). [정리] 은 작은 칩을 큰 칩으로 합친다. */
 public class VaultMenu extends CasinoMenu {
-    public static final int A_TIDY = 1;
+    public static final int A_TIDY = 1, A_CODE = 2;
     private final Container items;
     private final @Nullable ChipVaultBlockEntity be;
 
@@ -57,6 +57,17 @@ public class VaultMenu extends CasinoMenu {
 
     @Override
     public void handle(ServerPlayer sp, int action, long amount, String text) {
+        if (action == A_CODE) {
+            if (be == null) return;
+            if (!com.snolred.cobblecasino.game.VaultCrack.validCode(text)) {
+                fail("비밀번호는 서로 다른 숫자 4개예요 (예: 2580)");
+                return;
+            }
+            be.setCode(text);
+            ding();
+            ok("비밀번호를 " + text + " 로 바꿨어요");
+            return;
+        }
         if (action != A_TIDY) return;
         Chips.tidy(items);
         if (be != null) be.setChanged();
@@ -81,6 +92,7 @@ public class VaultMenu extends CasinoMenu {
         t.putLong("checks", checks);
         t.putInt("check_count", n);
         t.putString("owner", be == null ? "" : be.ownerName());
+        t.putString("code", be == null ? "" : be.code());
     }
 
     @Override

@@ -67,5 +67,8 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.OfficeMenu>> OFFICE =
             MENUS.register("office", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.OfficeMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.CrackMenu>> CRACK =
+            MENUS.register("crack", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.CrackMenu::new));
+
     private ModMenus() {}
 }

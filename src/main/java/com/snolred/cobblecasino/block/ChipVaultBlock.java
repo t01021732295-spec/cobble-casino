@@ -81,7 +81,8 @@ public class ChipVaultBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof ChipVaultBlockEntity be) {
             if (!be.isOwner(sp)) {
-                sp.sendOverlayMessage(Component.literal("🔒 " + be.ownerName() + " 님의 금고예요. 주인만 열 수 있어요").withStyle(ChatFormatting.RED));
+                // 0.11.0: 남의 금고 · 사장 금고는 비밀번호 맞히기
+                com.snolred.cobblecasino.menu.CrackMenu.open(sp, be);
                 return InteractionResult.SUCCESS;
             }
             if (!be.hasOwner()) be.setOwner(sp);
