@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * 딜러 로제 초상 (게임 화면 오른쪽). 표정 6가지: 기본 · 반가움 · 진행 중(자신만만) · 하우스가 이김(비웃음) · 손님이 이김(실망) · 손님이 크게 이김(깜짝).
- * 그림은 숨긴 아이템(rose_*)의 텍스처라서, 감정 컷 PNG 만 바꾸면 그림이 바뀐다.
+ * 그림은 textures/gui/rose/*.png (160×160, 흰 배경을 뺀 감정 컷)를 화면에 바로 그린다. PNG 만 바꾸면 그림이 바뀐다.
  * 연출 (화면 안에서만, 가벼움): 표정이 바뀔 때 부드럽게 넘어가기, 숨 쉬듯 살짝 움직이기, 손님이 이기면 금빛 반짝임과 카드 무늬가 흩날리고,
  * 손님이 지면 초상 둘레가 잠깐 어두워진다. 입자는 최대 40개.
  */
@@ -24,6 +24,15 @@ public final class Rose {
             {"후후, 이번 판은 제 거네요", "아쉽네요. 한 판 더?", "하우스는 늘 조금 이기거든요"},
             {"흥, 운이 좋으시네요", "다음 판은 안 봐줘요", "이번엔 제가 졌네요"},
             {"잠깐, 이게 맞아요?!", "말도 안 돼… 대박이네요", "어머, 제 테이블이 털렸어요!"}};
+
+    private static final net.minecraft.resources.Identifier[] TEX = new net.minecraft.resources.Identifier[Mood.values().length];
+
+    static {
+        for (Mood m : Mood.values()) TEX[m.ordinal()] = com.snolred.cobblecasino.CobbleCasino.id("textures/gui/rose/" + m.name().toLowerCase(java.util.Locale.ROOT) + ".png");
+    }
+
+    /** 160×160 그림 (화면 비율 2 에서 한 점 = 한 픽셀) */
+    private static final int TS = 160;
 
     public static ItemStack portrait(Mood m) {
         return new ItemStack(switch (m) {
@@ -65,14 +74,13 @@ public final class Rose {
         float sc = size / 16F * (1F + 0.012F * br);
         float dy = br * 0.8F + (m == Mood.SHOCK && t < 1F ? -2F * (1F - t) : 0F);
         g.enableScissor(x, y, x + size, y + size);
+        float sc2 = size * (1F + 0.012F * br) / TS;
         if (before != null && t < 1F) {
-            drawItem(g, portrait(before), x, y + dy, sc, size);
-            drawItem(g, portrait(m), x, y + dy, sc, size);
-            // 새 표정이 서서히 드러나게: 위를 판 색으로 덮었다가 걷어 낸다
-            int a = (int) ((1F - t) * 200);
-            g.fill(x, y, x + size, y + size, (a << 24) | 0x2A0E18);
+            // 이전 표정은 서서히 사라지고 새 표정이 서서히 드러난다
+            drawTex(g, before, x, y + dy, sc2, size, 1F - t);
+            drawTex(g, m, x, y + dy, sc2, size, t);
         } else {
-            drawItem(g, portrait(m), x, y + dy, sc, size);
+            drawTex(g, m, x, y + dy, sc2, size, 1F);
         }
         // 손님이 지면 둘레가 잠깐 어두워진다
         if (m == Mood.SMUG && now - changedAt < 1600) {
@@ -95,12 +103,14 @@ public final class Rose {
         return UiKit.mix(0xFF8A6A1E, 0xFFFFE9A8, k);
     }
 
-    private static void drawItem(GuiGraphicsExtractor g, ItemStack s, int x, float y, float scale, int size) {
-        float off = (size - 16 * scale) / 2F;
+    private static void drawTex(GuiGraphicsExtractor g, Mood m, int x, float y, float scale, int size, float alpha) {
+        if (alpha <= 0.01F) return;
+        float off = (size - TS * scale) / 2F;
+        int a = Math.max(0, Math.min(255, (int) (alpha * 255)));
         g.pose().pushMatrix();
         g.pose().translate(x + off, y + off);
         g.pose().scale(scale, scale);
-        g.item(s, 0, 0);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEX[m.ordinal()], 0, 0, 0F, 0F, TS, TS, TS, TS, TS, TS, (a << 24) | 0xFFFFFF);
         g.pose().popMatrix();
     }
 
