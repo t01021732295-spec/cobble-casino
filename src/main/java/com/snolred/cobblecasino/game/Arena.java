@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import com.snolred.cobblecasino.registry.ModEntities;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -39,9 +40,26 @@ public final class Arena {
     public record Fighter(String name, int kind, double power) {}
 
     public static final int ZOMBIE = 0, SKELETON = 1, SPIDER = 2, HUSK = 3, STRAY = 4, DROWNED = 5;
-    public static final List<Fighter> ROSTER = List.of(
-            new Fighter("좀비", ZOMBIE, 1.00), new Fighter("스켈레톤", SKELETON, 0.92), new Fighter("거미", SPIDER, 1.10),
-            new Fighter("허스크", HUSK, 1.05), new Fighter("스트레이", STRAY, 0.96), new Fighter("드라운드", DROWNED, 0.98));
+    /** 0.11.0: 전용 몹 10종은 kind = BEAST + 순번, 끌려온 채무자는 DEBTOR */
+    public static final int BEAST = 100, DEBTOR = 99;
+    public static final double DEBTOR_CHANCE = 0.15;
+    public static final List<Fighter> ROSTER = roster();
+
+    private static List<Fighter> roster() {
+        List<Fighter> r = new ArrayList<>(List.of(
+                new Fighter("좀비", ZOMBIE, 1.00), new Fighter("스켈레톤", SKELETON, 0.92), new Fighter("거미", SPIDER, 1.10),
+                new Fighter("허스크", HUSK, 1.05), new Fighter("스트레이", STRAY, 0.96), new Fighter("드라운드", DROWNED, 0.98)));
+        for (int i = 0; i < Beasts.ALL.size(); i++) r.add(new Fighter(Beasts.ALL.get(i).ko(), BEAST + i, Beasts.ALL.get(i).power()));
+        return List.copyOf(r);
+    }
+
+    private static final String[] DEBTOR_NAMES = {"김빚쟁", "박외상", "이연체", "최파산", "정대출", "강사채", "조이자", "윤독촉"};
+
+    /** 사채를 못 갚아 끌려온 채무자: 약하지만 그만큼 배당이 크다 */
+    static Fighter debtor() {
+        String n = DEBTOR_NAMES[Wager.RNG.nextInt(DEBTOR_NAMES.length)];
+        return new Fighter("끌려온 채무자 " + n, DEBTOR, 0.72 + Wager.RNG.nextDouble() * 0.12);
+    }
 
     /** 몹 이름 → 최근 전적 (true = 승, 앞이 최신) */
     public static final Map<String, Deque<Boolean>> FORM = new HashMap<>();
@@ -128,6 +146,7 @@ public final class Arena {
             List<Fighter> pool = new ArrayList<>(ROSTER);
             pair[0] = pool.remove(Wager.RNG.nextInt(pool.size()));
             pair[1] = pool.remove(Wager.RNG.nextInt(pool.size()));
+            if (Wager.RNG.nextDouble() < DEBTOR_CHANCE) pair[Wager.RNG.nextInt(2)] = debtor();
             double a = pair[0].power() * (0.8 + Wager.RNG.nextDouble() * 0.4);
             double b = pair[1].power() * (0.8 + Wager.RNG.nextDouble() * 0.4);
             chanceA = Math.max(0.12, Math.min(0.88, a * a / (a * a + b * b)));
@@ -243,7 +262,8 @@ public final class Arena {
             fightId++;
             for (int i = 0; i < 2; i++) {
                 double[] s = spot(i, 0);
-                EntityType<?> type = switch (pair[i].kind()) {
+                int k = pair[i].kind();
+                EntityType<?> type = k >= BEAST ? ModEntities.BEASTS.get(k - BEAST).get() : k == DEBTOR ? ModEntities.RUNNER.get() : switch (k) {
                     case ZOMBIE -> EntityTypes.ZOMBIE;
                     case SKELETON -> EntityTypes.SKELETON;
                     case SPIDER -> EntityTypes.SPIDER;

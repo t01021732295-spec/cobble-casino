@@ -32,7 +32,20 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.RunnerEntity>> RUNNER = ENTITIES.registerEntityType("runner",
             com.snolred.cobblecasino.entity.RunnerEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
 
+    /** 0.11.0 몹 투기장 전용 몹 10종 (game/Beasts.ALL 순서) */
+    public static final java.util.List<DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.ArenaBeastEntity>>> BEASTS = beasts();
+
+    private static java.util.List<DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.ArenaBeastEntity>>> beasts() {
+        var out = new java.util.ArrayList<DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.ArenaBeastEntity>>>();
+        for (var info : com.snolred.cobblecasino.game.Beasts.ALL) {
+            out.add(ENTITIES.registerEntityType("arena_" + info.id(), com.snolred.cobblecasino.entity.ArenaBeastEntity::new, MobCategory.MISC,
+                    b -> b.sized(info.width(), info.height()).clientTrackingRange(8)));
+        }
+        return java.util.List.copyOf(out);
+    }
+
     public static void onAttributes(EntityAttributeCreationEvent event) {
+        for (var h : BEASTS) event.put(h.get(), com.snolred.cobblecasino.entity.ArenaBeastEntity.createAttributes().build());
         event.put(ROSE.get(), DealerEntity.createAttributes().build());
         event.put(GUEST.get(), DealerEntity.createAttributes().build());
         event.put(ROBBER.get(), com.snolred.cobblecasino.entity.RobberEntity.createAttributes().build());

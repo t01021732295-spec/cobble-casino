@@ -101,6 +101,10 @@ public final class Sprites {
 
     /** kind: 0 좀비 · 1 스켈레톤 · 2 거미 · 3 허스크 · 4 스트레이 · 5 드라운드 */
     public static void face(GuiGraphicsExtractor g, int kind, int x, int y, int s, int flash) {
+        if (kind >= 99) {
+            beastFace(g, kind, x, y, s, flash);
+            return;
+        }
         String[] f = kind == 1 || kind == 4 ? FACE_SKELETON : kind == 2 ? FACE_SPIDER : FACE_ZOMBIE;
         int base = switch (kind) {
             case 0 -> 0xFF4E8A3A;
@@ -121,7 +125,49 @@ public final class Sprites {
     }
 
     /** 몹 몸 전체 (얼굴 + 몸통 + 팔다리). swing 0~1 = 팔 휘두름 */
+    // 0.11.0 전용 몹 10종 (투기장 화면용 단색 그림): 몸 색 · 눈 색
+    private static final int[][] BEAST_COL = {
+            {0xFFD23A44, 0xFF151515}, {0xFFF2F0EA, 0xFFC8243A}, {0xFFFBFAF6, 0xFF151515}, {0xFFB8212F, 0xFFE3B448}, {0xFF6A3D1C, 0xFFFF3B3B},
+            {0xFF3A1A52, 0xFF3EF2FF}, {0xFF6B737C, 0xFF151515}, {0xFF6AA84F, 0xFFFFE14A}, {0xFFE9B949, 0xFFC8243A}, {0xFFCFD8EA, 0xFF1D2233}};
+
+    private static void beastFace(GuiGraphicsExtractor g, int kind, int x, int y, int s, int flash) {
+        int body = kind == 99 ? 0xFFE0B48A : BEAST_COL[Math.floorMod(kind - 100, BEAST_COL.length)][0];
+        int eye = kind == 99 ? 0xFF2A1A10 : BEAST_COL[Math.floorMod(kind - 100, BEAST_COL.length)][1];
+        if (flash > 0) body = UiKit.mix(body, 0xFFFF3A3A, Math.min(1F, flash / 6F));
+        g.fill(x, y, x + 8 * s, y + 8 * s, body);
+        g.fill(x, y + 7 * s, x + 8 * s, y + 8 * s, UiKit.darker(body, 0.25F));
+        g.fill(x + s, y + 3 * s, x + 3 * s, y + 5 * s, eye);
+        g.fill(x + 5 * s, y + 3 * s, x + 7 * s, y + 5 * s, eye);
+        if (kind == 99) {
+            g.fill(x, y, x + 8 * s, y + 2 * s, 0xFF3A2A1A);   // 머리카락
+            g.fill(x + 3 * s, y + 6 * s, x + 5 * s, y + 7 * s, 0xFF8A4A3A);   // 겁먹은 입
+        }
+    }
+
     public static void mob(GuiGraphicsExtractor g, int kind, int x, int y, int s, boolean faceRight, float swing, int flash) {
+        if (kind >= 100) {
+            int body = BEAST_COL[Math.floorMod(kind - 100, BEAST_COL.length)][0];
+            if (flash > 0) body = UiKit.mix(body, 0xFFFF3A3A, 0.6F);
+            int bob = (int) (swing * 2 * s);
+            g.fill(x - 2 * s, y + 8 * s - bob, x + 10 * s, y + 22 * s - bob, body);
+            g.fill(x - 2 * s, y + 20 * s - bob, x + 10 * s, y + 22 * s - bob, UiKit.darker(body, 0.3F));
+            g.fill(x, y + 22 * s, x + 3 * s, y + 26 * s, UiKit.darker(body, 0.45F));
+            g.fill(x + 5 * s, y + 22 * s, x + 8 * s, y + 26 * s, UiKit.darker(body, 0.45F));
+            beastFace(g, kind, x, y - bob, s, flash);
+            return;
+        }
+        if (kind == 99) {
+            int shirt = flash > 0 ? 0xFFB04A4A : 0xFF7A6A5A;
+            beastFace(g, kind, x, y, s, flash);
+            g.fill(x, y + 8 * s, x + 8 * s, y + 18 * s, shirt);
+            g.fill(x + s, y + 18 * s, x + 4 * s - 1, y + 26 * s, 0xFF3A3A4A);
+            g.fill(x + 4 * s + 1, y + 18 * s, x + 7 * s, y + 26 * s, 0xFF3A3A4A);
+            int reach = (int) ((3 + swing * 5) * s);
+            int ay = y + 10 * s;
+            if (faceRight) g.fill(x + 8 * s, ay, x + 8 * s + reach, ay + 2 * s, 0xFFE0B48A);
+            else g.fill(x - reach, ay, x, ay + 2 * s, 0xFFE0B48A);
+            return;
+        }
         if (kind == 2) {
             // 거미: 몸통 + 다리 8개
             int body = flash > 0 ? 0xFF8A2A2A : 0xFF2B2420;
