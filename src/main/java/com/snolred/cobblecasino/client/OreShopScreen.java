@@ -15,7 +15,7 @@ public class OreShopScreen extends CasinoScreen<OreShopMenu> {
     private long buyMs = -1;
 
     public OreShopScreen(OreShopMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 260, 190);
+        super(menu, inv, title, 260, 204);
     }
 
     @Override
@@ -83,12 +83,14 @@ public class OreShopScreen extends CasinoScreen<OreShopMenu> {
         }
         UiKit.text(g, "칩 가치 기준 환수율 약 90%", 118, 108, 0xFF5B5B5B);
         UiKit.text(g, "깨끗한 칩만 받아요", 118, 120, 0xFF5B5B5B);
-        UiKit.text(g, "사서 바닥에 놓고 곡괭이로 캐세요", 12, 132, 0xFF3F3F3F);
+        UiKit.text(g, "사서 바닥에 놓고", 12, 122, 0xFF3F3F3F);
+        UiKit.text(g, "곡괭이로 캐세요", 12, 132, 0xFF3F3F3F);
         UiKit.text(g, "깨끗한 칩 " + fmt(t.getLongOr("clean", 0L)), 12, 170, 0xFF3F3F3F);
         String m = t.getStringOr("msg", "");
         if (!m.isEmpty()) {
             var lines = font.split(Component.literal(m), 236);
-            if (!lines.isEmpty()) g.text(font, lines.get(0), 12, 180, t.getIntOr("msg_color", 0) == 1 ? 0xFFB02020 : 0xFF1E6B3A, false);
+            for (int i = 0; i < Math.min(2, lines.size()); i++)
+                g.text(font, lines.get(i), 12, 181 + i * 10, t.getIntOr("msg_color", 0) == 1 ? 0xFFB02020 : 0xFF1E6B3A, false);
         }
     }
 }

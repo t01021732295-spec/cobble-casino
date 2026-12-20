@@ -23,7 +23,7 @@ public class PrizeScreen extends CasinoScreen<PrizeMenu> {
     private static final int GX = 10, GY = 60, CW = 62, CH = 40;
 
     public PrizeScreen(PrizeMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 280, 220);
+        super(menu, inv, title, 280, 226);
     }
 
     private List<Prizes.Prize> shown() {
@@ -59,9 +59,9 @@ public class PrizeScreen extends CasinoScreen<PrizeMenu> {
         if (s != null) {
             long price = t.getLongOr("price_" + s.id(), s.price());
             int left = t.getIntOr("left_" + s.id(), -1);
-            UiButton chips = button("칩으로 교환", 150, 192, 58, 18, UiButton.GOLD, () -> send(PrizeMenu.A_BUY_CHIPS));
+            UiButton chips = button("칩으로 교환", 150, 195, 58, 18, UiButton.GOLD, () -> send(PrizeMenu.A_BUY_CHIPS));
             chips.active = left != 0 && t.getLongOr("clean", 0L) >= price;
-            UiButton bank = button("계좌에서", 212, 192, 58, 18, UiButton.GREEN, () -> send(PrizeMenu.A_BUY_BANK));
+            UiButton bank = button("계좌에서", 212, 195, 58, 18, UiButton.GREEN, () -> send(PrizeMenu.A_BUY_BANK));
             bank.active = left != 0 && t.getLongOr("bank", -1L) >= price;
         }
     }
@@ -72,8 +72,8 @@ public class PrizeScreen extends CasinoScreen<PrizeMenu> {
         int x = leftPos, y = topPos;
         vegasPanel(g, x, y, w, h);
         header(g, x + 6, y + 5, w - 12, "★ 경품 상점 · PRIZE SHOP ★");
-        UiKit.round(g, x + 6, y + 146, w - 12, 68, 3, 0xFF0B0A0D);
-        UiKit.round(g, x + 7, y + 147, w - 14, 66, 3, FELT);
+        UiKit.round(g, x + 6, y + 146, w - 12, 74, 3, 0xFF0B0A0D);
+        UiKit.round(g, x + 7, y + 147, w - 14, 72, 3, FELT);
         UiKit.outline(g, x + 8, y + 148, w - 16, 64, 0x66E9B949);
     }
 
@@ -113,6 +113,6 @@ public class PrizeScreen extends CasinoScreen<PrizeMenu> {
                 left == 0 ? 0xFFFF8A9B : left < 0 ? 0xFFA89F92 : 0xFFFFE9A8);
         var lines = font.split(Component.literal(s.desc()), w - 24);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), 12, 174 + i * 9, 0xFFC9C0B3, false);
-        message(g, 12, 194, 134);
+        message(g, 12, 196, 134);
     }
 }

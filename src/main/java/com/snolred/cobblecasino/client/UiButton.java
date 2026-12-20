@@ -119,7 +119,7 @@ public class UiButton extends AbstractButton {
         var font = UiKit.font();
         int tw = font.width(msg);
         int tx = x + (w - tw) / 2, ty = y + (h - 7) / 2;
-        if (tw > w - 4 || leftAlign) tx = x + (leftAlign ? 8 : 2);
+        if (tw > w || leftAlign) tx = x + (leftAlign ? 8 : 2); // 조금 넘치면 가운데 그대로 (19~36 같은 글자가 오른쪽으로 삐져나가지 않게)
         g.text(font, msg, tx, ty, text, style.shadow() && on);
     }
 

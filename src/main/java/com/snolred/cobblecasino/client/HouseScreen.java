@@ -13,7 +13,7 @@ public class HouseScreen extends CasinoScreen<HouseMenu> {
     private EditBox amountBox;
 
     public HouseScreen(HouseMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 250, 176);
+        super(menu, inv, title, 250, 186);
     }
 
     @Override

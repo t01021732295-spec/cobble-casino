@@ -146,18 +146,18 @@ public class LottoScreen extends CasinoScreen<LottoMenu> {
         long now = Util.getMillis();
         if (tab == 0) {
             // 추첨 통: 유리 원 안에서 공 15개가 튄다
-            int dx = x + 30, dy = y + 40, d = 86;
+            int dx = x + 42, dy = y + 50, d = 62; // 위 '당첨금 풀' 글자와 겹치지 않게 작게
             UiKit.circle(g, dx - 3, dy - 3, d + 6, 0xFFE9D9A6);
             UiKit.circle(g, dx, dy, d, 0xFF3A2440);
             for (int i = 0; i < 15; i++) {
                 double a = now / (380.0 + i * 37) + i * 1.7;
-                double r = 24 + 10 * Math.sin(now / 500.0 + i);
+                double r = 15 + 7 * Math.sin(now / 500.0 + i);
                 int bx = dx + d / 2 + (int) (Math.cos(a) * r) - 5, by = dy + d / 2 + (int) (Math.sin(a * 1.3) * r) - 5;
                 int c = i % 4 == 0 ? 0xFFC8243A : i % 4 == 1 ? 0xFFE9B949 : i % 4 == 2 ? 0xFF2E8B45 : 0xFF4C8DF6;
                 UiKit.circle(g, bx, by, 10, c);
                 g.fill(bx + 2, by + 2, bx + 4, by + 4, 0x88FFFFFF);
             }
-            UiKit.circle(g, dx + 12, dy + 10, 14, 0x33FFFFFF);
+            UiKit.circle(g, dx + 9, dy + 7, 11, 0x33FFFFFF);
             g.fill(dx + d / 2 - 6, dy + d, dx + d / 2 + 6, dy + d + 10, 0xFF8A6A1E);
             // 지난 추첨 공 (처음 보면 하나씩 굴러 나옴)
             int[] draw = st().getIntArray("draw").orElse(new int[0]);
@@ -167,7 +167,7 @@ public class LottoScreen extends CasinoScreen<LottoMenu> {
                 if (since < appear) continue;
                 double p = Math.min(1, (since - appear) / 500.0);
                 int fx = dx + d / 2 - 7, fy = dy + d + 4;
-                int tx = x + 12 + i * 28, ty = y + 142;
+                int tx = x + 12 + i * 28, ty = y + 134;
                 int bx = (int) (fx + (tx - fx) * p), by = (int) (fy + (ty - fy) * p - Math.sin(p * Math.PI) * 14);
                 UiKit.circle(g, bx, by, 22, 0xFFFBF7EF);
                 UiKit.circle(g, bx + 2, by + 2, 18, i % 2 == 0 ? 0xFFC8243A : 0xFFE9B949);
@@ -209,19 +209,19 @@ public class LottoScreen extends CasinoScreen<LottoMenu> {
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         CompoundTag t = st();
         if (tab == 0) {
-            UiKit.text(g, "당첨금 풀 " + fmt(t.getLongOr("pool", 0L)) + "칩 · 이번 주 " + t.getIntOr("sold", 0) + "장", 10, 38, 0xFFFFE9A8);
+            UiKit.text(g, "당첨금 풀 " + fmt(t.getLongOr("pool", 0L)) + "칩 · 이번 주 " + t.getIntOr("sold", 0) + "장", 10, 39, 0xFFFFE9A8);
             int[] draw = t.getIntArray("draw").orElse(new int[0]);
             long since = drawAnim < 0 ? 99999 : Util.getMillis() - drawAnim;
             for (int i = 0; i < draw.length; i++) {
                 if (since < 600L * i + 500) continue;
                 String s = String.valueOf(draw[i]);
-                UiKit.center(g, s, 12 + i * 28 + 11, 142 + 7, 0xFFFFFFFF);
+                UiKit.center(g, s, 12 + i * 28 + 11, 134 + 7, 0xFFFFFFFF);
             }
-            UiKit.text(g, draw.length == 0 ? "아직 추첨 기록이 없어요" : t.getIntOr("draw_id", 0) + "회 추첨", 10, 130, 0xFFC9C0B3);
+            UiKit.text(g, draw.length == 0 ? "아직 추첨 기록이 없어요" : t.getIntOr("draw_id", 0) + "회 추첨", 10, 123, 0xFFC9C0B3);
             String txt = t.getStringOr("draw_text", "");
             if (!txt.isEmpty()) {
                 var lines = font.split(Component.literal(txt), 146);
-                if (!lines.isEmpty()) g.text(font, lines.get(0), 10, 167, 0xFF9A8F84, false);
+                for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), 10, 158 + i * 9, 0xFF9A8F84, false);
             }
             UiKit.text(g, "고른 숫자 " + picked.size() + "/5", 160, 32, 0xFFE6DDD0);
             int n = t.getListOrEmpty("mine").size();

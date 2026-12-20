@@ -96,8 +96,8 @@ public class GachaScreen extends CasinoScreen<GachaMenu> {
         boolean cranking = el < CRANK;
         // 머신 몸통
         int mx = x + 20, my = y + 26;
-        UiKit.round(g, mx + 10, my + 90, 100, 60, 3, 0xFFC8243A);
-        UiKit.outline(g, mx + 12, my + 92, 96, 56, 0xFFFFE9A8);
+        UiKit.round(g, mx + 10, my + 90, 100, 40, 3, 0xFFC8243A); // 아래 '전설 보장' 글자·막대와 겹치지 않게 낮춤
+        UiKit.outline(g, mx + 12, my + 92, 96, 36, 0xFFFFE9A8);
         // 유리 구
         UiKit.circle(g, mx + 8, my - 2, 104, 0xFFE9D9A6);
         UiKit.circle(g, mx + 10, my, 100, 0xFF2A1030);
@@ -111,28 +111,28 @@ public class GachaScreen extends CasinoScreen<GachaMenu> {
         UiKit.circle(g, mx + 24, my + 12, 20, 0x33FFFFFF);
         // 손잡이: 뽑을 때 돈다
         double ang = cranking ? el / CRANK * Math.PI * 4 : 0;
-        int hx = mx + 60, hy = my + 118;
+        int hx = mx + 54, hy = my + 112;
         UiKit.circle(g, hx - 10, hy - 10, 20, 0xFFE9B949);
         int ex = hx + (int) (Math.cos(ang) * 9), ey = hy + (int) (Math.sin(ang) * 9);
         g.fill(Math.min(hx, ex) - 1, Math.min(hy, ey) - 1, Math.max(hx, ex) + 2, Math.max(hy, ey) + 2, 0xFF6B4A0A);
         UiKit.circle(g, ex - 3, ey - 3, 7, 0xFFFFFFFF);
         // 배출구 + 떨어지는 캡슐
-        g.fill(mx + 86, my + 120, mx + 104, my + 140, 0xFF0B0A0D);
+        g.fill(mx + 86, my + 108, mx + 104, my + 126, 0xFF0B0A0D);
         List<CompoundTag> rs = results();
         if (pullMs >= 0 && !rs.isEmpty()) {
             int grade = rs.get(0).getIntOr("grade", 3);
             if (el < CRANK) {
                 double p = Math.max(0, (el - CRANK * 0.5) / (CRANK * 0.5));
-                Sprites.capsule(g, mx + 88, my + 90 + (int) (p * 34), 14, Gacha.GRADE_COLOR[grade], false);
+                Sprites.capsule(g, mx + 88, my + 90 + (int) (p * 20), 14, Gacha.GRADE_COLOR[grade], false);
             } else if (el < CRANK + 500) {
                 float p = (el - CRANK) / 500F;
                 int r = (int) (6 + p * 30);
                 for (int k = 0; k < 12; k++) {
                     double a2 = k * Math.PI / 6;
-                    int fx = mx + 95 + (int) (Math.cos(a2) * r), fy = my + 128 + (int) (Math.sin(a2) * r);
+                    int fx = mx + 95 + (int) (Math.cos(a2) * r), fy = my + 117 + (int) (Math.sin(a2) * r);
                     g.fill(fx, fy, fx + 2, fy + 2, UiKit.alpha(Gacha.GRADE_COLOR[grade], (int) (255 * (1 - p))));
                 }
-                Sprites.capsule(g, mx + 88, my + 124, 14, Gacha.GRADE_COLOR[grade], true);
+                Sprites.capsule(g, mx + 88, my + 110, 14, Gacha.GRADE_COLOR[grade], true);
             }
         }
         // 결과 판
@@ -156,8 +156,8 @@ public class GachaScreen extends CasinoScreen<GachaMenu> {
         }
         // 보장 막대
         int pity = st().getIntOr("pity", 0);
-        g.fill(x + 10, y + 166, x + 140, y + 172, 0xFF0B0A0D);
-        g.fill(x + 11, y + 167, x + 11 + (int) (128 * Math.min(1.0, pity / (double) Gacha.PITY)), y + 171, 0xFFFF4FA3);
+        g.fill(x + 10, y + 169, x + 140, y + 175, 0xFF0B0A0D);
+        g.fill(x + 11, y + 170, x + 11 + (int) (128 * Math.min(1.0, pity / (double) Gacha.PITY)), y + 174, 0xFFFF4FA3);
     }
 
     @Override
@@ -197,7 +197,7 @@ public class GachaScreen extends CasinoScreen<GachaMenu> {
             UiKit.center(g, last.getStringOr("name", "?"), 221, 140, Gacha.GRADE_COLOR[grade]);
         }
         int pity = t.getIntOr("pity", 0);
-        UiKit.text(g, "전설 보장까지 " + pity + " / " + Gacha.PITY, 10, 156, 0xFFE6DDD0);
+        UiKit.text(g, "전설 보장까지 " + pity + " / " + Gacha.PITY, 10, 159, 0xFFE6DDD0);
         UiKit.text(g, "깨끗한 칩 " + fmt(t.getLongOr("clean", 0L)), 172, 184, 0xFFC9C0B3);
         UiKit.text(g, "더러운 칩은 받지 않아요", 172, 196, 0xFF9A8F84);
         message(g, 10, 211, 280);

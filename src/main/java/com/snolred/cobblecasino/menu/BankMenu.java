@@ -43,14 +43,14 @@ public class BankMenu extends CasinoMenu {
     private BankMenu(int id, Inventory inv, @Nullable BlockPos pos) {
         super(ModMenus.BANK.get(), id, inv, pos);
         for (int i = 0; i < TRAY; i++) {
-            addSlot(new Slot(tray, i, 59 + i * 18, 150) {
+            addSlot(new Slot(tray, i, 59 + i * 18, 174) {
                 @Override
                 public boolean mayPlace(ItemStack s) {
                     return Chips.isChip(s) || Chips.isCheck(s);
                 }
             });
         }
-        addPlayerSlots(inv, 59, 178);
+        addPlayerSlots(inv, 59, 202);
     }
 
     public static void open(ServerPlayer sp, BlockPos pos) {

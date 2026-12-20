@@ -46,8 +46,22 @@ public final class CasinoNet {
         }
     }
 
+    /** 서버 → 화면 왼쪽 위 정보판: 계좌 잔액 (바뀔 때만 보냄) */
+    public record Hud(boolean hasAccount, long balance) implements CustomPacketPayload {
+        public static final Type<Hud> TYPE = new Type<>(CobbleCasino.id("hud"));
+        public static final StreamCodec<FriendlyByteBuf, Hud> CODEC = StreamCodec.of((b, p) -> {
+            b.writeBoolean(p.hasAccount);
+            b.writeVarLong(p.balance);
+        }, b -> new Hud(b.readBoolean(), b.readVarLong()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("1");
+        var r = event.registrar("2");
         r.playToServer(Action.TYPE, Action.CODEC, (p, c) -> {
             if (c.player() instanceof ServerPlayer sp && sp.containerMenu instanceof CasinoMenu m && m.containerId == p.menuId()) {
                 m.handle(sp, p.action(), p.amount(), p.text());
@@ -55,15 +69,24 @@ public final class CasinoNet {
             }
         });
         r.playToClient(State.TYPE, State.CODEC, (p, c) -> ClientBridge.state(p));
+        r.playToClient(Hud.TYPE, Hud.CODEC, (p, c) -> ClientBridge.hud(p));
     }
 
     public static void send(ServerPlayer sp, State s) {
         PacketDistributor.sendToPlayer(sp, s);
     }
 
+    public static void sendHud(ServerPlayer sp, Hud h) {
+        PacketDistributor.sendToPlayer(sp, h);
+    }
+
     static final class ClientBridge {
         static void state(State p) {
             com.snolred.cobblecasino.client.ClientUi.receive(p.menuId(), p.data());
+        }
+
+        static void hud(Hud p) {
+            com.snolred.cobblecasino.client.CasinoHud.receive(p.hasAccount(), p.balance());
         }
     }
 }

@@ -202,6 +202,9 @@ jobs:
             cmd "/tp @s 0.5 120 4.5 180 10"
             cmd "/casino uitest setup"
             sleep 2
+            cmd "/time set 6000"
+            sleep 2
+            shot hud
             cmd "/casino uitest atm"
             shot atm-pin
             click 860 164; click 896 164; click 932 164; click 860 200
@@ -218,9 +221,9 @@ jobs:
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest bank"
             shot bank
-            click 574 158
+            click 574 134
             shot bank-card
-            click 704 158
+            click 704 134
             shot bank-money
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest exchange"
@@ -391,12 +394,12 @@ jobs:
             shot house
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest bank"
-            click 744 158
+            click 744 134
             shot bank-loan
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest vip"
             cmd "/casino uitest bank"
-            click 792 314
+            click 792 290
             shot bank-vip
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest collector"
@@ -521,6 +524,16 @@ jobs:
           [ -f server.log ] && tail -c 80000 server.log > /tmp/pub/server-tail.txt || true
           [ -f client.log ] && grep -i -E "cobblecasino|missing|unable to|failed to load|exception|error|System chat" client.log | grep -v -E "DEBUG|Masking|ALSA" | head -c 150000 > /tmp/pub/client-filtered.txt || true
           cp shot-*.png /tmp/pub/ 2>/dev/null || true
+          if [ "${{ steps.build.outcome }}" = "failure" ]; then
+            # 컴파일이 깨졌을 때 26.x API 이름 확인용
+            {
+              for cls in net/neoforged/neoforge/client/gui/GuiLayer net/neoforged/neoforge/client/event/RegisterGuiLayersEvent net/minecraft/client/Minecraft net/minecraft/client/gui/components/debug/DebugScreenEntryList net/minecraft/client/multiplayer/ClientLevel net/minecraft/client/Options; do
+                for j in $(find build ~/.gradle -name "*.jar" -size +1M 2>/dev/null | grep -i -E "neoforge|minecraft" | head -40); do
+                  if unzip -l "$j" 2>/dev/null | grep -q " $cls.class$"; then echo "== $cls ($j)"; javap -cp "$j" "${cls//\//.}" 2>&1 | grep -i -E "class |interface |render|extract|screen|debug|hideGui|isOverlayVisible|Clock|DayTime|register" | head -40; break; fi
+                done
+              done
+            } > /tmp/pub/api-probe.txt 2>&1 || true
+          fi
           echo "build=${{ steps.build.outcome }} smoke=${{ steps.smoke.outcome }} client=${{ steps.client.outcome }} sha=${{ github.sha }}" > /tmp/pub/status.txt
           cd /tmp/pub
           git init -q -b ci-log

@@ -26,7 +26,7 @@ public class BankScreen extends CasinoScreen<BankMenu> {
     private EditBox amountBox, targetBox;
 
     public BankScreen(BankMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 280, 262);
+        super(menu, inv, title, 280, 286);
     }
 
     @Override
@@ -181,9 +181,12 @@ public class BankScreen extends CasinoScreen<BankMenu> {
         UiKit.hline(g, x + 5, y + 18, w - 10, 0xFFE9B949);
         UiKit.card(g, x + 6, y + 40, w - 12, 96, 0xFFFFFFFF, 0xFFCFC7B8);
         if (tab == 1 && st().getBooleanOr("has", false)) drawCard(g, x + 14, y + 44);
-        UiKit.round(g, x + 54, y + 140, 172, 32, 2, 0xFF8E96A3);
-        UiKit.round(g, x + 55, y + 141, 170, 30, 2, 0xFFE4E8EE);
-        UiKit.inventoryTray(g, x + 54, y + 174, 172, 82);
+        // 안내 줄 칸 (두 줄, 버튼과 겹치지 않게 패널 아래 따로)
+        UiKit.round(g, x + 6, y + 139, w - 12, 23, 2, 0xFFE6E0D3);
+        UiKit.round(g, x + 7, y + 140, w - 14, 21, 2, 0xFFFBF9F4);
+        UiKit.round(g, x + 54, y + 164, 172, 32, 2, 0xFF8E96A3);
+        UiKit.round(g, x + 55, y + 165, 170, 30, 2, 0xFFE4E8EE);
+        UiKit.inventoryTray(g, x + 54, y + 198, 172, 82);
         UiKit.slots(g, leftPos, topPos, menu, UiKit.SlotStyle.LIGHT);
     }
 
@@ -225,7 +228,7 @@ public class BankScreen extends CasinoScreen<BankMenu> {
         if (!m.isEmpty()) {
             int c = t.getIntOr("msg_color", 0) == 1 ? 0xFFC92A31 : 0xFF1E8A4C;
             var lines = font.split(Component.literal(m), w - 24);
-            if (!lines.isEmpty()) g.text(font, lines.get(0), 12, 125, c, false);
+            for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), 12, 142 + i * 10, c, false);
         }
     }
 

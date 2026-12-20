@@ -24,7 +24,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
     private long lastClack;
 
     public DiceScreen(DiceMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 300, 200);
+        super(menu, inv, title, 300, 206);
     }
 
     private boolean rolling() {
@@ -72,12 +72,12 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
-        UiButton clear = button("칩 거두기", 10, 170, 56, 20, UiButton.DARK, () -> send(DiceMenu.A_CLEAR));
+        UiButton clear = button("칩 거두기", 10, 176, 56, 20, UiButton.DARK, () -> send(DiceMenu.A_CLEAR));
         clear.active = t.getLongOr("total", 0L) > 0;
-        UiButton again = button("다시 걸기", 70, 170, 56, 20, UiButton.DARK, () -> send(DiceMenu.A_REBET));
+        UiButton again = button("다시 걸기", 70, 176, 56, 20, UiButton.DARK, () -> send(DiceMenu.A_REBET));
         again.active = t.getBooleanOr("has_last", false);
         boolean ready = t.getBooleanOr("ready", false);
-        UiButton roll = button(ready ? "준비됨" : "흔들기", 220, 170, 70, 22, ready ? UiButton.DARK : UiButton.RED, () -> {
+        UiButton roll = button(ready ? "준비됨" : "흔들기", 220, 176, 70, 22, ready ? UiButton.DARK : UiButton.RED, () -> {
             if (!rolling()) send(DiceMenu.A_SPIN);
         });
         roll.active = !ready;
@@ -133,7 +133,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
         UiKit.round(g, x + BX - 5, y + BY - 5, 182, 112, 3, 0xFF0B0A0D);
         UiKit.round(g, x + BX - 4, y + BY - 4, 180, 110, 3, 0xFF0F5A32);
         UiKit.outline(g, x + BX - 3, y + BY - 3, 178, 108, 0xFF8A6A1E);
-        UiKit.round(g, x + 8, y + 132, w - 16, 34, 3, FELT2);
+        UiKit.round(g, x + 8, y + 137, w - 16, 35, 3, FELT2);
     }
 
     @Override
@@ -198,11 +198,11 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
         }
         UiKit.text(g, "누를 때", BX, BY + 89, 0xFFC9C0B3);
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L), total = t.getLongOr("total", 0L);
-        UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " (더러운 " + fmt(dirty) + ") · 건 칩 " + fmt(total), 12, 135, 0xFFFFC34D);
+        UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " (더러운 " + fmt(dirty) + ") · 건 칩 " + fmt(total), 12, 140, 0xFFFFC34D);
         int secs = t.getIntOr("secs", -1);
-        if (busy) UiKit.text(g, "주사위를 흔드는 중…", 12, 146, 0xFFFFE9A8);
-        else message(g, 12, 146, w - 24);
-        if (secs >= 0 && !busy) UiKit.right(g, "⏱ " + secs + "초 뒤 흔들어요", w - 12, 135, 0xFFFF7FBF);
+        if (busy) UiKit.text(g, "주사위를 흔드는 중…", 12, 151, 0xFFFFE9A8);
+        else message(g, 12, 151, w - 24);
+        if (secs >= 0 && !busy) UiKit.right(g, "⏱ " + secs + "초 뒤 흔들어요", w - 12, 140, 0xFFFF7FBF);
         String house = t.getStringOr("house", "");
         if (!house.isEmpty()) UiKit.right(g, house + " 님 하우스", w - 10, 20, 0xFFFFE9A8);
         var people = t.getListOrEmpty("people");
@@ -214,7 +214,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
             }
             String line = sb.toString();
             if (font.width(line) > 84) line = font.plainSubstrByWidth(line, 80) + "…";
-            UiKit.text(g, line, 132, 176, 0xFF9EE7F0);
+            UiKit.text(g, line, 132, 182, 0xFF9EE7F0);
         }
     }
 }

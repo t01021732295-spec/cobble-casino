@@ -19,7 +19,7 @@ public class VaultDoorScreen extends CasinoScreen<VaultDoorMenu> {
     private final float[] spinLeft = {0, 0, 0};
 
     public VaultDoorScreen(VaultDoorMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 250, 206);
+        super(menu, inv, title, 250, 214);
     }
 
     @Override

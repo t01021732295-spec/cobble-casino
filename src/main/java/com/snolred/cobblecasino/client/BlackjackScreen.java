@@ -114,12 +114,15 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
             int total = hd.getIntOr("total", 0);
             String tl = (hd.getBooleanOr("soft", false) && total <= 21 ? "소프트 " : "") + total + (total > 21 ? " 버스트" : "");
             int col = total > 21 ? 0xFFFF7A7A : total == 21 ? 0xFFFFE9A8 : CREAM;
-            UiKit.text(g, tl + " · " + fmt(hd.getLongOr("bet", 0L)) + "칩", cx, 146, col);
-            if (phase == 1 && hi == active && n > 1) UiKit.text(g, "▲ 차례", cx, 156, 0xFFFF7FBF);
+            // 합계 · 판돈 · (차례 또는 결과)를 한 줄에. 아래 안내 줄과 겹치지 않게
+            String head = tl + " · " + fmt(hd.getLongOr("bet", 0L)) + "칩";
+            UiKit.text(g, head, cx, 144, col);
+            int ex = cx + font.width(head) + 4;
+            if (phase == 1 && hi == active && n > 1) UiKit.text(g, "▲ 차례", ex, 144, 0xFFFF7FBF);
             if (phase == 2) {
                 double m = hd.getDoubleOr("mult", 0D);
                 String r = m >= 2.5 ? "블랙잭!" : m >= 2 ? "승" : m >= 1 ? "무승부" : "패";
-                UiKit.text(g, r, cx, 156, m >= 2 ? 0xFF8CF0B0 : m >= 1 ? 0xFFC9C0B3 : 0xFFFF7A7A);
+                UiKit.text(g, r, ex, 144, m >= 2 ? 0xFF8CF0B0 : m >= 1 ? 0xFFC9C0B3 : 0xFFFF7A7A);
             }
         }
         dealFx.prime();
@@ -129,6 +132,6 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
         String house = t.getStringOr("house", "");
         if (!house.isEmpty()) UiKit.right(g, house + " 님 하우스", w - 12, 168, 0xFFFFE9A8);
         else UiKit.right(g, "슈 " + t.getIntOr("shoe", 0) + "장", w - 16, 168, 0xFF8FCFA6);
-        message(g, 16, 166, w - 110);
+        message(g, 16, 157, w - 110);
     }
 }

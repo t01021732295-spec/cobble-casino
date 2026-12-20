@@ -152,8 +152,13 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
                 right.add(new Side("이전", () -> go("check")));
             }
             case "balance" -> {
+                // 위 두 줄은 잔액을 크게 보여 주려고 비워 둔다
+                left.add(null);
+                left.add(null);
+                left.add(null);
+                left.add(new Side("비밀번호 변경", () -> go("pin")));
                 right.add(null);
-                right.add(new Side("비밀번호 변경", () -> go("pin")));
+                right.add(null);
                 right.add(new Side("명세표", () -> send(AtmMenu.A_RECEIPT)));
                 right.add(new Side("이전", () -> go("menu")));
             }
@@ -334,42 +339,59 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
             default -> "원하시는 거래를 고르세요";
         };
         boolean menuPage = page.equals("menu");
-        if (!menuPage) UiKit.center(g, title, cx, top, 0xFFFFE27A);
+        if (!menuPage) mid(g, title, cx, SCR_Y + 2, 0xFFFFE27A);
         else {
+            // 카드 정보는 옆 버튼 글자와 겹치지 않게 화면 맨 아래 빈 줄에
             int tier = Tiers.clamp(t.getIntOr("card_tier", 1));
             String no = t.getStringOr("card_no", "");
             String tail = no.length() >= 4 ? no.substring(no.length() - 4) : no;
-            UiKit.center(g, t.getStringOr("name", "") + " · " + Tiers.SHORT[tier - 1] + " ****" + tail, cx, top - 3, 0xFF7FB2E0);
+            mid(g, t.getStringOr("name", "") + " · " + Tiers.SHORT[tier - 1] + " ****" + tail, cx, GAP4, 0xFF7FB2E0);
             return;
         }
+        // 옆 버튼 글자는 화면 위에서 11·35·59·83 줄에 있다. 내용은 그 사이 빈 줄(GAP1~4)에 둔다.
         int ix = SCR_X + 8, iy = top + 14;
         switch (page) {
             case "deposit" -> {
-                text(g, "아래 칩 투입구에", ix + 20, iy + 10, w2);
-                text(g, "칩·수표를 넣고 입금 확인", ix + 20, iy + 22, w2);
-                text(g, "더러운 칩은 돌려드려요", ix + 20, iy + 40, 0xFFFF9A9A);
+                mid(g, "아래 칩 투입구에", cx, GAP1, w2);
+                mid(g, "칩·수표를 넣고 입금 확인", cx, GAP1 + 11, w2);
+                mid(g, "더러운 칩은 돌려드려요", cx, GAP2, 0xFFFF9A9A);
             }
             case "withdraw", "check", "transfer2" -> {
-                text(g, "잔액 " + fmt(t.getLongOr("balance", 0L)), ix + 50, iy + 70, c);
-                if (page.equals("withdraw")) text(g, "오늘 남은 한도 " + fmt(t.getLongOr("atm_left", 0L)), ix + 50, iy + 60, c);
-                if (page.equals("check")) text(g, fmt(t.getLongOr("check_min", 10000L)) + "칩부터", ix + 70, iy + 60, c);
-                text(g, "입력: " + (entry.isEmpty() ? "-" : fmt(parse(entry))), ix + 50, iy + 80, w2);
+                mid(g, "잔액 " + fmt(t.getLongOr("balance", 0L)) + "칩", cx, GAP1, c);
+                if (page.equals("withdraw")) mid(g, "오늘 남은 한도 " + fmt(t.getLongOr("atm_left", 0L)) + "칩", cx, GAP2, c);
+                if (page.equals("check")) mid(g, fmt(t.getLongOr("check_min", 10000L)) + "칩부터", cx, GAP2, c);
+                mid(g, "입력: " + (entry.isEmpty() ? "-" : fmt(parse(entry))), cx, GAP3, w2);
             }
             case "transfer" -> {
-                if (t.getListOrEmpty("others").isEmpty()) text(g, "보낼 수 있는 계좌가 없어요", ix + 30, iy + 30, w2);
+                if (t.getListOrEmpty("others").isEmpty()) mid(g, "보낼 수 있는 계좌가 없어요", cx, GAP2, w2);
                 int fee10 = t.getIntOr("fee_pct10", 10);
-                text(g, "수수료 " + (fee10 / 10.0) + "%", ix + 70, iy + 80, c);
+                mid(g, "수수료 " + (fee10 / 10.0) + "%", cx, GAP4, c);
             }
             case "stop" -> {
-                if (t.getListOrEmpty("checks").isEmpty()) text(g, "멈출 수표가 없어요", ix + 40, iy + 30, w2);
+                if (t.getListOrEmpty("checks").isEmpty()) mid(g, "멈출 수표가 없어요", cx, GAP2, w2);
             }
             case "balance" -> {
-                text(g, t.getStringOr("no", ""), ix + 30, iy + 6, c);
-                UiKit.big(g, fmt(t.getLongOr("balance", 0L)), cx - UiKit.bigWidth(fmt(t.getLongOr("balance", 0L)), 2) / 2, iy + 22, 2, w2);
-                text(g, "칩", cx + UiKit.bigWidth(fmt(t.getLongOr("balance", 0L)), 2) / 2 + 2, iy + 30, w2);
-                text(g, "손에 든 칩 " + fmt(t.getLongOr("clean", 0L)), ix + 30, iy + 48, c);
-                if (t.getLongOr("dirty", 0L) > 0) text(g, "더러운 칩 " + fmt(t.getLongOr("dirty", 0L)), ix + 30, iy + 58, 0xFFFF9A9A);
-                text(g, "등급 " + Tiers.NAME[Tiers.clamp(t.getIntOr("tier", 1)) - 1], ix + 30, iy + 68, c);
+                long bal = t.getLongOr("balance", 0L);
+                String b = fmt(bal);
+                mid(g, t.getStringOr("no", ""), cx, SCR_Y + 15, c);
+                int bw = UiKit.bigWidth(b, 2) + 2 + font.width("칩");
+                UiKit.big(g, b, cx - bw / 2, SCR_Y + 26, 2, w2);
+                text(g, "칩", cx - bw / 2 + UiKit.bigWidth(b, 2) + 2, SCR_Y + 34, w2);
+                mid(g, "손에 든 칩 " + fmt(t.getLongOr("clean", 0L)), cx, GAP2, c);
+                long dirty = t.getLongOr("dirty", 0L);
+                String tierName = "등급 " + Tiers.NAME[Tiers.clamp(t.getIntOr("tier", 1)) - 1];
+                if (dirty > 0) {
+                    String d = "더러운 칩 " + fmt(dirty) + " · ";
+                    int tw = font.width(d) + font.width(tierName);
+                    if (tw <= SCR_W - 8) {
+                        text(g, d, cx - tw / 2, GAP3, 0xFFFF9A9A);
+                        text(g, tierName, cx - tw / 2 + font.width(d), GAP3, c);
+                    } else {
+                        mid(g, "더러운 칩 " + fmt(dirty), cx, GAP3, 0xFFFF9A9A);
+                    }
+                } else {
+                    mid(g, tierName, cx, GAP3, c);
+                }
             }
             case "history" -> {
                 ListTag hist = t.getListOrEmpty("history");
@@ -384,23 +406,33 @@ public class AtmScreen extends CasinoScreen<AtmMenu> {
             }
             case "loan" -> {
                 CompoundTag lt = st();
-                text(g, "신용 " + lt.getStringOr("loan_credit", "-") + " · 이자 " + lt.getIntOr("loan_rate", 10) + "%", ix + 20, iy + 14, w2);
+                mid(g, "신용 " + lt.getStringOr("loan_credit", "-") + " · 이자 " + lt.getIntOr("loan_rate", 10) + "%", cx, GAP1, w2);
                 long owed = lt.getLongOr("loan_owed", 0L);
                 if (owed > 0) {
-                    text(g, "갚을 돈 " + fmt(owed) + "칩", ix + 20, iy + 28, w2);
+                    mid(g, "갚을 돈 " + fmt(owed) + "칩", cx, GAP2, w2);
                     long left = lt.getLongOr("loan_left", 0L);
-                    text(g, left >= 0 ? "기한까지 " + left + "일" : "기한이 " + (-left) + "일 지났어요", ix + 20, iy + 42, w2);
+                    mid(g, left >= 0 ? "기한까지 " + left + "일" : "기한이 " + (-left) + "일 지났어요", cx, GAP3, left >= 0 ? w2 : 0xFFFF9A9A);
                 } else {
-                    text(g, "빌릴 수 있는 돈 " + fmt(lt.getLongOr("loan_limit", 0L)) + "칩", ix + 20, iy + 28, w2);
-                    text(g, "입금액은 계좌로 들어가요", ix + 20, iy + 42, w2);
+                    mid(g, "빌릴 수 있는 돈 " + fmt(lt.getLongOr("loan_limit", 0L)) + "칩", cx, GAP2, w2);
+                    mid(g, "입금액은 계좌로 들어가요", cx, GAP3, c);
                 }
-                if (!entry.isEmpty()) text(g, "입력 " + entry, ix + 20, iy + 56, w2);
+                if (!entry.isEmpty()) mid(g, "입력 " + fmt(parse(entry)), cx, GAP4, w2);
             }
             default -> {
-                var lines = font.split(Component.literal(t.getStringOr("msg", "")), SCR_W - 20);
-                for (int i = 0; i < Math.min(5, lines.size()); i++) g.text(font, lines.get(i), ix + 2, iy + 8 + i * 11, w2, false);
+                // 거래 완료: 옆 버튼 글자(명세표 59줄 · 처음으로 83줄)를 피해 위쪽 세 줄 + 71줄
+                var lines = font.split(Component.literal(t.getStringOr("msg", "")), SCR_W - 16);
+                int[] ys = {SCR_Y + 20, SCR_Y + 31, SCR_Y + 42, GAP3};
+                for (int i = 0; i < Math.min(ys.length, lines.size()); i++) g.text(font, lines.get(i), SCR_X + 8, ys[i], w2, false);
             }
         }
+    }
+
+    /** 옆 버튼 글자 줄 사이 빈 줄 (화면 맨 위 기준 23 · 47 · 71 · 93) */
+    private static final int GAP1 = SCR_Y + 23, GAP2 = SCR_Y + 47, GAP3 = SCR_Y + 71, GAP4 = SCR_Y + 93;
+
+    /** 가운데 맞춤, 화면 폭을 넘으면 말줄임 */
+    private void mid(GuiGraphicsExtractor g, String s, int cx, int y, int c) {
+        UiKit.center(g, clip(s, SCR_W - 6), cx, y, c);
     }
 
     private static void text(GuiGraphicsExtractor g, String s, int x, int y, int c) {

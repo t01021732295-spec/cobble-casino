@@ -220,7 +220,11 @@ public class ArenaScreen extends CasinoScreen<ArenaMenu> {
                 UiKit.center(g, ss.get(Math.max(0, Math.min(1, wnr))).getStringOr("name", "?") + " 승!", AX + AW / 2, AY + 62, 0xFFFFE9A8);
             } else if (ph == Arena.Phase.OPEN.ordinal()) {
                 int secs = t.getIntOr("secs", -1);
-                UiKit.center(g, secs >= 0 ? "경기까지 " + secs + "초" : "칩을 걸면 30초 뒤 시작", AX + AW / 2, AY + 40, 0xFFFFE9A8);
+                String wait = secs >= 0 ? "경기까지 " + secs + "초" : "칩을 걸면 30초 뒤 시작";
+                int ww = font.width(wait);
+                // 몹 그림 위에 글자가 겹쳐 안 읽히지 않게 어두운 띠를 깔아 준다
+                UiKit.round(g, AX + AW / 2 - ww / 2 - 4, AY + 38, ww + 8, 12, 2, 0xC0101216);
+                UiKit.center(g, wait, AX + AW / 2, AY + 40, 0xFFFFE9A8);
             }
         }
         UiKit.text(g, "건 칩 " + fmt(t.getLongOr("total", 0L)) + " · 가진 칩 " + fmt(t.getLongOr("clean", 0L) + t.getLongOr("dirty", 0L)), 10, 199, 0xFFC9C0B3);
