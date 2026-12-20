@@ -14,6 +14,8 @@ public final class RouletteGame {
     public static final String[] OUTSIDE = {"low", "even", "red", "black", "odd", "high"};
     public static final String[] OUTSIDE_NAME = {"1~18", "짝수", "빨강", "검정", "홀수", "19~36"};
     public static final long[] UNITS = {10, 50, 100, 500};
+    /** VVIP 룸 하이리밋 룰렛 칩 */
+    public static final long[] VVIP_UNITS = {1_000, 5_000, 10_000, 50_000};
 
     public static boolean isRed(int n) {
         for (int r : REDS) if (r == n) return true;
@@ -60,7 +62,12 @@ public final class RouletteGame {
     }
 
     /** 여럿이 같이 거는 판 규칙 */
-    public static final TableRound.Rules RULES = new TableRound.Rules() {
+    public static final TableRound.Rules RULES = rules("룰렛", UNITS);
+    /** VVIP 룸 하이리밋 룰렛 (같은 휠, 큰 칩) */
+    public static final TableRound.Rules VVIP_RULES = rules("VVIP 룰렛", VVIP_UNITS);
+
+    private static TableRound.Rules rules(String name, long[] units) {
+        return new TableRound.Rules() {
         private final int[][] all = make();
 
         private static int[][] make() {
@@ -70,7 +77,7 @@ public final class RouletteGame {
         }
 
         public String game() {
-            return "룰렛";
+            return name;
         }
 
         public boolean validKey(String key) {
@@ -78,7 +85,7 @@ public final class RouletteGame {
         }
 
         public long[] units() {
-            return UNITS;
+            return units;
         }
 
         public int[] roll(net.minecraft.util.RandomSource rnd) {
@@ -101,4 +108,5 @@ public final class RouletteGame {
             return all;
         }
     };
+    }
 }

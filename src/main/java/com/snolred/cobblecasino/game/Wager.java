@@ -33,6 +33,23 @@ public final class Wager {
         return Chips.cleanOn(p) + Chips.dirtyOn(p);
     }
 
+    /** 화면이 "올인"으로 보내는 판돈 값. 서버가 실제 금액(가진 칩, 한 판 최대 베팅까지)으로 바꾼다 */
+    public static final long ALL_IN = Long.MAX_VALUE;
+
+    /**
+     * 올인으로 더 올릴 수 있는 칩: min(가진 칩, 한 판 최대) - 이미 건 칩.
+     * 0 이하면 더 걸 수 없음.
+     */
+    public static long allInRoom(ServerPlayer p, long max, long already) {
+        return Math.min(available(p), max) - already;
+    }
+
+    /** 올인할 수 없을 때 안내 문구 */
+    public static String allInBlocked(ServerPlayer p, long max, long already) {
+        if (available(p) <= already) return "걸 칩이 없어요. 환전소에서 칩을 바꿔 오세요";
+        return "이미 한 판 최대(" + String.format("%,d", max) + "칩)까지 걸었어요";
+    }
+
     /** 한 판 최대 베팅 (VIP 등급) */
     public static long maxBet(BankData d, ServerPlayer p) {
         return Tiers.MAX_BET[d.tierOf(p.getUUID()) - 1];
@@ -50,6 +67,8 @@ public final class Wager {
             if (dirty > 0) Chips.give(p, dirty, true);
             return null;
         }
+        // 가방이 비었으면 올인한 판 (정산 때 연출)
+        AllIn.taken(p, available(p) == 0);
         return new Stake(clean, dirty);
     }
 
@@ -74,6 +93,7 @@ public final class Wager {
 
     /** vault = false 면 잃은 칩을 금고에 쌓지 않는다 (복권처럼 하우스 게임이 아닌 것) */
     public static void settle(ServerPlayer p, String game, long bet, long payout, String detail, boolean vault) {
+        AllIn.resolve(p, game, bet, payout);
         MinecraftServer server = p.level().getServer();
         BankData d = BankData.get(server);
         long day = GameTime.day(server);
@@ -106,6 +126,7 @@ public final class Wager {
      * 칩이 사람 사이를 오갈 뿐이라 서버 칩 총량(유입·유출)과 잃은 칩 금고에는 넣지 않는다. 누적 베팅(등급)은 쌓인다.
      */
     public static void recordPvp(ServerPlayer p, String game, long bet, long payout, String detail) {
+        AllIn.resolve(p, game, bet, payout);
         MinecraftServer server = p.level().getServer();
         BankData d = BankData.get(server);
         long day = GameTime.day(server);
@@ -122,6 +143,7 @@ public final class Wager {
      * 칩 총량에서 빠지고(유출) 누적 베팅(등급)은 쌓이지만, 잃은 칩 금고에는 넣지 않는다.
      */
     public static void spend(ServerPlayer p, String game, long cost, String detail) {
+        AllIn.unmark(p);
         MinecraftServer server = p.level().getServer();
         BankData d = BankData.get(server);
         long day = GameTime.day(server);

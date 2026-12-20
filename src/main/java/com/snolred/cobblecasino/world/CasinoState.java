@@ -94,6 +94,8 @@ public class CasinoState extends SavedData {
     public int[] lastDraw = new int[0];
     public int drawId;
     public String lastDrawText = "";
+    /** /casino build 로 지은 VVIP 룸 안쪽 상자: "차원|x0|y0|z0|x1|y1|z1" */
+    public final java.util.List<String> vvipRooms = new java.util.ArrayList<>();
     /** 찾아가지 않은 당첨금 */
     public final Map<UUID, Long> lottoWin = new HashMap<>();
 
@@ -198,6 +200,7 @@ public class CasinoState extends SavedData {
         root.putIntArray("last_draw", lastDraw);
         root.putInt("draw_id", drawId);
         root.putString("last_draw_text", lastDrawText);
+        root.putString("vvip_rooms", String.join(";", vvipRooms));
         CompoundTag lw = new CompoundTag();
         lottoWin.forEach((k, v) -> lw.putLong(k.toString(), v));
         root.put("lotto_win", lw);
@@ -266,6 +269,7 @@ public class CasinoState extends SavedData {
         d.lastDraw = root.getIntArray("last_draw").orElse(new int[0]);
         d.drawId = root.getIntOr("draw_id", 0);
         d.lastDrawText = root.getStringOr("last_draw_text", "");
+        for (String v : root.getStringOr("vvip_rooms", "").split(";")) if (!v.isBlank()) d.vvipRooms.add(v);
         CompoundTag lw = root.getCompoundOrEmpty("lotto_win");
         for (String k : lw.keySet()) parse(k).ifPresent(u -> d.lottoWin.put(u, lw.getLongOr(k, 0L)));
         return d;

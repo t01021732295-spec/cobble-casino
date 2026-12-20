@@ -61,15 +61,18 @@ public class CrashScreen extends CasinoScreen<CrashMenu> {
         boolean canBet = ph != Crash.Phase.FLYING.ordinal();
         for (int i = 0; i < Crash.UNITS.length; i++) {
             long u = Crash.UNITS[i];
-            UiButton chip = button(u >= 1000 ? "1천" : fmt(u), 10 + i * 31, 160, 29, 18, UiButton.chip(colors[i], text[i]), () -> send(CrashMenu.A_BET, u, ""));
+            UiButton chip = button(u >= 1000 ? "1천" : fmt(u), 10 + i * 28, 160, 26, 18, UiButton.chip(colors[i], text[i]), () -> send(CrashMenu.A_BET, u, ""));
             chip.active = canBet && u <= max;
         }
-        button("자동 착지 " + AUTO_LABEL[autoIdx], 168, 160, 70, 18, UiButton.DARK, () -> {
+        UiButton allChip = button("올인", 150, 160, 26, 18, UiButton.allIn(), () -> send(CrashMenu.A_BET, com.snolred.cobblecasino.game.Wager.ALL_IN, ""));
+        allChip.active = canBet;
+        allChip.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("가진 칩을 몽땅 판돈에 (한 판 최대까지)")));
+        button("자동 착지 " + AUTO_LABEL[autoIdx], 179, 160, 70, 18, UiButton.DARK, () -> {
             autoIdx = (autoIdx + 1) % AUTO_LABEL.length;
             send(CrashMenu.A_AUTO, autoIdx, "");
             rebuild();
         });
-        UiButton clear = button("거두기", 242, 160, 48, 18, UiButton.DARK, () -> send(CrashMenu.A_CLEAR));
+        UiButton clear = button("거두기", 252, 160, 38, 18, UiButton.DARK, () -> send(CrashMenu.A_CLEAR));
         clear.active = canBet && t.getLongOr("bet", 0L) > 0;
         boolean riding = t.getBooleanOr("riding", false) && t.getIntOr("cashed", 0) == 0;
         if (riding) {

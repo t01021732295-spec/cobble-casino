@@ -17,6 +17,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
     private static final UiButton.Style FELT_CELL = new UiButton.Style(0xFF14653A, 0xFF14653A, 0xFFE9B949, 0xFFF4EFE6, false, UiButton.Shape.FLAT);
     private static final UiButton.Style RED_CELL = new UiButton.Style(0xFF9C1C2E, 0xFF9C1C2E, 0xFFE9B949, 0xFFFFFFFF, false, UiButton.Shape.FLAT);
 
+    private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
     private long unit = 10;
     private int seenSpin = -1;
     private long animStart = -1;
@@ -65,13 +66,19 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
         long max = t.getLongOr("max", 500L);
         for (int i = 0; i < SicBo.UNITS.length; i++) {
             long u = SicBo.UNITS[i];
-            UiButton chip = button(fmt(u), BX + 34 + i * 34, BY + 84, 30, 18, UiButton.chip(colors[i], text[i]), () -> {
+            UiButton chip = button(fmt(u), BX + 33 + i * 28, BY + 84, 26, 18, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
+        UiButton allChip = button("올인", BX + 146, BY + 84, 28, 18, UiButton.allIn(), () -> {
+            unit = ALL;
+            rebuild();
+        });
+        allChip.setSelected(unit == ALL);
+        allChip.setTooltip(Tooltip.create(Component.literal("고른 뒤 칸을 누르면 가진 칩을 몽땅 그 칸에 (한 판 최대까지)")));
         UiButton clear = button("칩 거두기", 10, 176, 56, 20, UiButton.DARK, () -> send(DiceMenu.A_CLEAR));
         clear.active = t.getLongOr("total", 0L) > 0;
         UiButton again = button("다시 걸기", 70, 176, 56, 20, UiButton.DARK, () -> send(DiceMenu.A_REBET));

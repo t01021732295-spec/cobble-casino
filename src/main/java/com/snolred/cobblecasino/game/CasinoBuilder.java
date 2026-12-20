@@ -399,7 +399,7 @@ public final class CasinoBuilder {
 
     /** 오른쪽 가운데: 테이블 홀 (x 47~68, z 27~45). 룰렛 3 · 바카라 2 · 드래곤 타이거 2 · 블랙잭 · 홀덤 */
     private void tableHall() {
-        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 == 0) set(x, -1, z, mc("red_carpet"));
+        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 == 0) set(x, -1, z, mc("red_wool"));
         for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 != 0) set(x, -1, z, mc("green_terracotta"));
         for (int i = 0; i < 3; i++) roulette(49 + i * 6, 28, 2);
         // 바카라 · 드래곤 타이거: 딜러 로제가 테이블 뒤에 선다
@@ -436,11 +436,7 @@ public final class CasinoBuilder {
         one(ModBlocks.COFFEE_MACHINE.get(), 21, 67, 2);
         for (int x = 15; x <= 20; x += 2) one(ModBlocks.GOLD_STOOL.get(), x, 66, 0);
         deco(ModBlocks.POTTED_PALM.get(), 21, 0, 59, 0);
-        room(1, 64, 7, 68, ModBlocks.VVIP_CURTAIN.get(), 3, Blocks.QUARTZ_BLOCK, mc("purple_carpet"));
-        one(ModBlocks.GOLD_STOOL.get(), 3, 66, 0);
-        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 5, 0, 67, 2);
-        deco(ModBlocks.CHIP_STACK.get(), 2, 0, 67, 2);
-        set(4, 3, 68, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(2)));
+        vvipRoom();
 
         // 가운데: 금고 문 (3×3) 이 통로 끝에서 입구를 본다 + 양옆 야자수
         vaultDoor(34, 67, 2);
@@ -454,7 +450,10 @@ public final class CasinoBuilder {
 
         // 오른쪽 가운데: 하이롤러 룸 (x 44~55, 로열 카드부터)
         room(44, 58, 55, 68, ModBlocks.HIGHROLLER_CURTAIN.get(), 49, mc("black_concrete"), mc("black_carpet"));
-        for (int x = 45; x <= 54; x++) set(x, -1, 63, Blocks.GOLD_BLOCK);
+        for (int x = 45; x <= 54; x++) {
+            set(x, -1, 63, Blocks.GOLD_BLOCK);
+            set(x, 0, 63, Blocks.AIR); // 금줄이 보이게 카펫을 걷는다
+        }
         BlockPos hb = two(ModBlocks.BACCARAT_TABLE.get(), 47, 62, 2, false);
         rose(hb);
         one(ModBlocks.GOLD_STOOL.get(), 47, 61, 0);
@@ -475,6 +474,43 @@ public final class CasinoBuilder {
         one(ModBlocks.LOAN_SHARK_DESK.get(), 61, 66, 2);
         one(ModBlocks.BLACK_MARKET.get(), 65, 66, 2);
         one(ModBlocks.LAUNDRY_COUNTER.get(), 68, 62, 3);
+    }
+
+    /**
+     * VVIP 룸 (x 1~10 · z 63~68, 안쪽 x 1~9 · z 64~68, VVIP 카드부터).
+     * 하이리밋 슬롯 3대 · 하이리밋 룰렛 · VVIP 바(무료 음료) · 전용 ATM · 샹들리에 천장. 커튼을 우클릭하면 컨시어지 선물.
+     * 안쪽 상자를 Vvip.addRoom 으로 적어 두면 그 안의 슬롯 · 룰렛 · 음료가 VVIP 규칙으로 돈다.
+     */
+    private void vvipRoom() {
+        room(1, 63, 10, 68, ModBlocks.VVIP_CURTAIN.get(), 4, mc("purple_concrete"), mc("purple_carpet"));
+        // 벽 안쪽 금 띠 · 천장(금 + 자수정) · 샹들리에
+        for (int x = 1; x <= 9; x++) for (int z = 64; z <= 68; z++) {
+            boolean edge = x == 1 || x == 9 || z == 64 || z == 68;
+            set(x, 5, z, edge ? Blocks.GOLD_BLOCK : mc("amethyst_block"));
+        }
+        for (int x = 1; x <= 10; x++) set(x, 5, 63, Blocks.GOLD_BLOCK);
+        for (int z = 63; z <= 68; z++) set(10, 5, z, Blocks.GOLD_BLOCK);
+        set(5, 4, 66, face(ModBlocks.CHANDELIER.get().defaultBlockState(), dir(0)));
+        // 밖에서 보이는 간판
+        for (int x = 3; x <= 6; x++) set(x, 3, 62, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        // 하이리밋 슬롯 3대 (뒤 벽)
+        for (int x = 1; x <= 3; x++) two(ModBlocks.SLOT_MACHINE.get(), x, 68, 2, true);
+        set(2, 3, 68, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(2)));
+        // 하이리밋 룰렛 (x 6~7 · z 66~67)
+        roulette(6, 66, 2);
+        one(ModBlocks.GOLD_STOOL.get(), 6, 65, 0);
+        // VVIP 바 (오른쪽 뒤) + 샴페인 타워
+        one(ModBlocks.BAR_COUNTER.get(), 8, 68, 2);
+        one(ModBlocks.BAR_COUNTER.get(), 9, 68, 2);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 9, 0, 67, 3);
+        // 전용 ATM (오른쪽 벽)
+        two(ModBlocks.ATM.get(), 9, 64, 3, true);
+        // 장식: 그랜드 피아노 · 트로피 · 칩 더미 · 화분
+        deco(ModBlocks.GRAND_PIANO.get(), 1, 0, 64, 1);
+        deco(ModBlocks.BLACK_DIAMOND_TROPHY.get(), 4, 0, 68, 2);
+        deco(ModBlocks.CHIP_STACK.get(), 5, 0, 68, 2);
+        deco(ModBlocks.POTTED_PALM.get(), 7, 0, 64, 0);
+        Vvip.addRoom(level, at(1, -1, 64), at(9, 5, 68));
     }
 
     /** 출발대 (gx, gz) 는 안쪽을 보고, 레인은 그 뒤(입구 쪽) 5줄 gz-5~gz-1, 동물은 x gx-1 → gx-14 로 달린다 (game.Race 와 같은 모양) */
@@ -520,7 +556,14 @@ public final class CasinoBuilder {
         set(doorX, 1, z0, curtain);
         set(doorX + 1, 0, z0, curtain);
         set(doorX + 1, 1, z0, curtain);
-        for (int x = x0 + (x0 > 1 ? 1 : 0); x < x1; x++) for (int z = z0 + 1; z <= z1; z++) set(x, -1, z, floor);
+        // 카펫은 1/16칸 높이라 바닥 칸(y -1)에 깔면 한 칸 꺼져 보인다 → 같은 색 콘크리트를 깔고 카펫은 그 위(y 0)에
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(floor).getPath();
+        boolean carpet = id.endsWith("_carpet");
+        Block base = carpet ? mc(id.replace("_carpet", "_concrete")) : floor;
+        for (int x = x0 + (x0 > 1 ? 1 : 0); x < x1; x++) for (int z = z0 + 1; z <= z1; z++) {
+            set(x, -1, z, base);
+            if (carpet) set(x, 0, z, floor);
+        }
     }
 
     private void alley(int x0, int z0, int x1, int z1) {

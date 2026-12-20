@@ -53,8 +53,12 @@ public final class Duels {
     public static String propose(ServerPlayer from, @Nullable ServerPlayer to, long amount, boolean heads) {
         if (to == null) return "!상대를 찾지 못했어요";
         if (to == from) return "!나 자신과는 겨룰 수 없어요";
-        if (amount < 10) return "!10칩 이상 걸어 주세요";
         long max = Wager.maxBet(BankData.get(from.level().getServer()), from);
+        if (amount == Wager.ALL_IN) {
+            amount = Wager.allInRoom(from, max, 0); // 올인: 가진 칩 몽땅 (한 판 최대까지)
+            AllIn.intend(from);
+        }
+        if (amount < 10) return "!10칩 이상 걸어 주세요";
         if (amount > max) return "!지금 등급은 한 판에 " + GameTime.fmt(max) + "칩까지예요";
         if (Wager.available(from) < amount) return "!가진 칩이 모자라요";
         long now = from.level().getGameTime();

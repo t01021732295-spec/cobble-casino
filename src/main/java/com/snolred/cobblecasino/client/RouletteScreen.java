@@ -25,6 +25,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
     private static final UiButton.Style ZERO_CELL = new UiButton.Style(0xFF1F8A4C, 0xFF1F8A4C, 0xFF0F5A32, 0xFFFFFFFF, false, UiButton.Shape.FLAT);
     private static final UiButton.Style FELT_CELL = new UiButton.Style(0xFF14653A, 0xFF14653A, 0xFFE9B949, 0xFFF4EFE6, false, UiButton.Shape.FLAT);
 
+    private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
     private long unit = 10;
     private int seenSpin = -1;
     private long animStart = -1;
@@ -80,15 +81,24 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF2E8B45, 0xFF22262A};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949};
         long max = t.getLongOr("max", 500L);
-        for (int i = 0; i < RouletteGame.UNITS.length; i++) {
-            long u = RouletteGame.UNITS[i];
-            UiButton chip = button(fmt(u), BX + 56 + i * 34, BY + 72, 30, 18, UiButton.chip(colors[i], text[i]), () -> {
+        boolean vvip = t.getBooleanOr("vvip", false);
+        long[] units = vvip ? RouletteGame.VVIP_UNITS : RouletteGame.UNITS;
+        if (unit != ALL && java.util.Arrays.stream(units).noneMatch(x -> x == unit)) unit = units[0];
+        for (int i = 0; i < units.length; i++) {
+            long u = units[i];
+            UiButton chip = button(u >= 10_000 ? (u / 1000) + "K" : fmt(u), BX + 56 + i * 28, BY + 72, 26, 18, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
+        UiButton allChip = button("올인", BX + 168, BY + 72, 30, 18, UiButton.allIn(), () -> {
+            unit = ALL;
+            rebuild();
+        });
+        allChip.setSelected(unit == ALL);
+        allChip.setTooltip(Tooltip.create(Component.literal("고른 뒤 칸을 누르면 가진 칩을 몽땅 그 칸에 (한 판 최대까지)")));
         UiButton clear = button("칩 거두기", 10, 184, 56, 20, UiButton.DARK, () -> send(RouletteMenu.A_CLEAR));
         clear.active = t.getLongOr("total", 0L) > 0;
         lockable.add(clear);
@@ -170,7 +180,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
         vegasPanel(g, x, y, w, h);
-        header(g, x + 6, y + 5, w - 12, "♦ 룰렛 · EUROPEAN ROULETTE ♦");
+        header(g, x + 6, y + 5, w - 12, st().getBooleanOr("vvip", false) ? "♛ VVIP 하이리밋 룰렛 ♛" : "♦ 룰렛 · EUROPEAN ROULETTE ♦");
         // 휠: 나무 테 · 칸 37개 · 금색 가운데
         int cx = x + CX, cy = y + CY;
         UiKit.circle(g, cx - R - 8, cy - R - 8, (R + 8) * 2, 0xFF3A2410);

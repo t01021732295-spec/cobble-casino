@@ -48,6 +48,11 @@ public class VipCurtainBlock extends Block {
             sp.sendOverlayMessage(Component.literal("🚪 " + Tiers.CARD[minTier - 1] + " 이상을 가진 분만 들어갈 수 있어요").withStyle(ChatFormatting.RED));
             return InteractionResult.SUCCESS;
         }
+        if (minTier == com.snolred.cobblecasino.game.Vvip.TIER) {
+            // VVIP 룸 커튼: 컨시어지가 하루 1번 웰컴 칩을 건넨다
+            com.snolred.cobblecasino.game.Vvip.concierge(sp, pos);
+            return InteractionResult.SUCCESS;
+        }
         if (Perks.has(sp, 4) && Perks.left(sp, Perks.DRINK, 1) > 0) {
             Perks.use(sp, Perks.DRINK);
             sp.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));

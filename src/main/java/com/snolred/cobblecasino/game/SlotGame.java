@@ -17,6 +17,12 @@ public final class SlotGame {
     public static final int[] WEIGHT = {1, 2, 3, 7, 16, 5};
     public static final int[] TRIPLE = {200, 60, 25, 12, 6, 0};
     public static final long[] BETS = {10, 50, 100, 500};
+    /** VVIP 룸 하이리밋 슬롯 판돈 */
+    public static final long[] VVIP_BETS = {1_000, 5_000, 10_000, 50_000};
+
+    public static long[] bets(boolean vvip) {
+        return vvip ? VVIP_BETS : BETS;
+    }
     /** 잭팟 전액은 최대 판돈(500)일 때. 작게 걸면 그 비율만큼 */
     public static final long JACKPOT_FULL_BET = 500;
 

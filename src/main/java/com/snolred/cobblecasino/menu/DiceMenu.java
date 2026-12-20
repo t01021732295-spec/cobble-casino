@@ -63,7 +63,10 @@ public class DiceMenu extends CasinoMenu {
         switch (action) {
             case A_BET -> {
                 String err = r.bet(sp, text, amount);
-                if (err == null) {
+                if (err == null && amount == com.snolred.cobblecasino.game.Wager.ALL_IN) {
+                    sound(SoundEvents.ANVIL_PLACE, 0.7F);
+                    ok("올인! " + SicBo.label(text) + "에 " + fmt(r.lastAllIn) + "칩 (합계 " + fmt(r.total(sp.getUUID())) + "칩)");
+                } else if (err == null) {
                     sound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1.6F);
                     ok(SicBo.label(text) + "에 " + fmt(amount) + "칩 (합계 " + fmt(r.total(sp.getUUID())) + "칩)");
                 } else if (!err.isEmpty()) fail(err);

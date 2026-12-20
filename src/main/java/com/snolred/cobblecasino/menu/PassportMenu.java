@@ -52,7 +52,7 @@ public class PassportMenu extends CasinoMenu {
                 rank = (int) Math.max(0, Math.min(2, amount));
                 ok("");
             }
-            case A_PAGE -> page = (int) Math.max(0, Math.min(3, amount));
+            case A_PAGE -> page = (int) Math.max(0, Math.min((com.snolred.cobblecasino.game.Progress.ACH.size() - 1) / 8, amount));
             case A_CLAIM -> {
                 String r = Progress.claimTier(sp);
                 if (r.startsWith("!")) fail(r.substring(1));

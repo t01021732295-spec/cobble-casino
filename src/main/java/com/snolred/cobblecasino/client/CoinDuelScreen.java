@@ -60,9 +60,13 @@ public class CoinDuelScreen extends CasinoScreen<CoinDuelMenu> {
         tl.setSelected(!heads);
         EditBox ab = box(172, 58, 76, "금액", amountText, 9);
         ab.setResponder(s -> amountText = s);
-        UiButton go = button("신청하기", 172, 78, 76, 18, UiButton.RED,
+        UiButton go = button("신청하기", 172, 78, 46, 18, UiButton.RED,
                 () -> send(CoinDuelMenu.A_PROPOSE, parse(amountText), (heads ? "H:" : "T:") + target));
         go.active = !target.isEmpty() && t.getStringOr("out_to", "").isEmpty();
+        UiButton all = button("올인", 220, 78, 28, 18, UiButton.allIn(),
+                () -> send(CoinDuelMenu.A_PROPOSE, com.snolred.cobblecasino.game.Wager.ALL_IN, (heads ? "H:" : "T:") + target));
+        all.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("가진 칩을 몽땅 걸고 신청 (한 판 최대까지)")));
+        all.active = go.active;
         if (!t.getStringOr("in_from", "").isEmpty()) {
             button("수락", 150, 126, 46, 18, UiButton.GREEN, () -> send(CoinDuelMenu.A_ACCEPT));
             button("거절", 200, 126, 46, 18, UiButton.DARK, () -> send(CoinDuelMenu.A_DENY));

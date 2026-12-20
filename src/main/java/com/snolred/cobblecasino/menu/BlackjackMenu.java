@@ -93,10 +93,24 @@ public class BlackjackMenu extends CasinoMenu {
         switch (action) {
             case A_ADD -> {
                 if (phase == 1) return;
-                boolean ok = false;
+                boolean all = amount == Wager.ALL_IN;
+                boolean ok = all;
                 for (long u : UNITS) ok |= u == amount;
                 if (!ok) return;
                 long max = House.maxBetAt(d, sp, h);
+                if (all) {
+                    amount = Wager.allInRoom(sp, max, pending);
+                    if (amount <= 0) {
+                        fail(Wager.allInBlocked(sp, max, pending));
+                        return;
+                    }
+                    pending += amount;
+                    if (phase == 2) phase = 0;
+                    com.snolred.cobblecasino.game.AllIn.intend(sp);
+                    sound(SoundEvents.ANVIL_PLACE, 0.7F);
+                    ok("올인! 판돈 " + fmt(pending) + "칩");
+                    return;
+                }
                 if (pending + amount > max) {
                     fail("이 테이블에서는 한 판에 " + fmt(max) + "칩까지예요");
                     return;
@@ -109,6 +123,7 @@ public class BlackjackMenu extends CasinoMenu {
             case A_CLEAR -> {
                 if (phase == 1) return;
                 pending = 0;
+                com.snolred.cobblecasino.game.AllIn.cancel(sp.getUUID());
                 ok("판돈을 거뒀어요");
             }
             case A_CALL -> {

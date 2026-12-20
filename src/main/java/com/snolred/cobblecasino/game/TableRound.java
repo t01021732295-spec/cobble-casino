@@ -63,6 +63,8 @@ public final class TableRound {
     public long deadline = -1, spunAt = -1000;
     public int spinId;
     public int @Nullable [] result;
+    /** 마지막 올인으로 올린 칩 (화면 안내용) */
+    public long lastAllIn;
 
     private TableRound(Rules rules, ServerLevel level, BlockPos pos) {
         this.rules = rules;
@@ -118,15 +120,24 @@ public final class TableRound {
     /** 칸에 칩 올리기. 문제가 있으면 그 이유 */
     public @Nullable String bet(ServerPlayer sp, String k, long amount) {
         if (!rules.validKey(k)) return "";
-        boolean unitOk = false;
-        for (long u : rules.units()) unitOk |= u == amount;
-        if (!unitOk) return "";
+        if (amount != Wager.ALL_IN) {
+            boolean unitOk = false;
+            for (long u : rules.units()) unitOk |= u == amount;
+            if (!unitOk) return "";
+        }
         if (animating()) return "지난 판 결과가 나오는 중이에요";
         CasinoState.House h = house();
         String blocked = House.blocked(sp, h);
         if (blocked != null) return blocked;
         BankData d = BankData.get(level.getServer());
         long max = House.maxBetAt(d, sp, h);
+        if (amount == Wager.ALL_IN) {
+            // 올인: 가진 칩(한 판 최대까지)에서 이미 건 칩을 뺀 나머지를 이 칸에 몽땅
+            amount = Wager.allInRoom(sp, max, total(sp.getUUID()));
+            if (amount <= 0) return Wager.allInBlocked(sp, max, total(sp.getUUID()));
+            lastAllIn = amount;
+            AllIn.intend(sp);
+        }
         long t = total(sp.getUUID()) + amount;
         if (t > max) return (h != null ? "이 하우스 테이블은 " : "지금 등급은 ") + "한 판에 " + fmt(max) + "칩까지예요";
         if (t > Wager.available(sp)) return "가진 칩이 모자라요";
@@ -144,6 +155,7 @@ public final class TableRound {
     }
 
     public void clear(UUID p) {
+        AllIn.cancel(p);
         bets.remove(p);
         ready.remove(p);
         if (bets.isEmpty()) deadline = -1;
@@ -208,10 +220,11 @@ public final class TableRound {
             for (var b : m.entrySet()) sb.append(' ').append(rules.label(b.getKey())).append(' ').append(b.getValue());
             if (h != null) House.settle(sp, h, rules.game(), t, back, sb.toString());
             else Wager.settle(sp, rules.game(), t, back, sb.toString());
+            if (rules.game().startsWith("VVIP")) Progress.unlock(sp, "vvip_room");
             lastResult.put(u, new long[]{t, back});
             for (var b : m.entrySet()) {
                 int mu = rules.mult(b.getKey(), r);
-                if (mu == 36 && rules.game().equals("룰렛")) Progress.unlock(sp, "roulette_number");
+                if (mu == 36 && rules.game().endsWith("룰렛")) Progress.unlock(sp, "roulette_number");
                 if (mu == 9 && b.getKey().equals("tie") && rules.game().equals("바카라")) Progress.unlock(sp, "baccarat_tie");
                 if (mu == 41 && rules.game().equals("빅 휠")) Progress.unlock(sp, "wheel_40");
             }

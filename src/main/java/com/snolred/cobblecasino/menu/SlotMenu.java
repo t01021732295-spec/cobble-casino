@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * 결과는 서버가 정하고, 화면은 받은 릴을 차례로 멈추는 연출만 한다.
  */
 public class SlotMenu extends CasinoMenu {
-    public static final int A_BET = 1, A_SPIN = 2, A_FREE = 3;
+    public static final int A_BET = 1, A_SPIN = 2, A_FREE = 3, A_ALLIN = 4;
     /** 화면 연출(약 1.4초)이 끝나기 전에 다시 돌리지 못하게 */
     private static final int COOLDOWN = 28;
 
@@ -33,6 +33,10 @@ public class SlotMenu extends CasinoMenu {
     private long payout, jackpotWon;
     private boolean creeper, jackpot;
     private long lastSpin = -1000;
+    /** 올인 모드: 다음 한 판에 가방의 칩을 몽땅 (한 판 최대까지) */
+    private boolean allIn;
+    /** VVIP 룸 하이리밋 슬롯 (서버에서만 정함) */
+    private @Nullable Boolean vvip;
 
     public SlotMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         this(id, inv, (BlockPos) null);
@@ -52,17 +56,55 @@ public class SlotMenu extends CasinoMenu {
     }
 
     @Override
+    private boolean vvip() {
+        if (vvip == null) {
+            vvip = com.snolred.cobblecasino.game.Vvip.inRoom(player.level(), pos);
+            if (vvip) bet = SlotGame.VVIP_BETS[0];
+        }
+        return vvip;
+    }
+
+    private long[] bets() {
+        return SlotGame.bets(vvip());
+    }
+
+    @Override
     public void handle(ServerPlayer sp, int action, long amount, String text) {
         BankData d = bank();
         long max = Wager.maxBet(d, sp);
+        boolean vv = vvip();
+        if (vv && action != A_FREE) {
+            String vb = com.snolred.cobblecasino.game.Vvip.blocked(sp);
+            if (vb != null) {
+                fail(vb);
+                return;
+            }
+        }
         if (action == A_BET) {
-            if (!SlotGame.validBet(amount)) return;
+            boolean valid = false;
+            for (long b : bets()) valid |= b == amount;
+            if (!valid) return;
             if (amount > max) {
                 fail("지금 등급은 한 판에 " + fmt(max) + "칩까지예요");
                 return;
             }
             bet = amount;
+            allIn = false;
             ok("판돈 " + fmt(bet) + "칩");
+            return;
+        }
+        if (action == A_ALLIN) {
+            allIn = !allIn;
+            if (allIn) {
+                long room = Wager.allInRoom(sp, max, 0);
+                if (room <= 0) {
+                    allIn = false;
+                    fail(Wager.allInBlocked(sp, max, 0));
+                    return;
+                }
+                sound(SoundEvents.ANVIL_PLACE, 0.7F);
+                ok("올인 준비! 다음 한 판에 " + fmt(room) + "칩을 걸어요" + (room < Wager.available(sp) ? " (한 판 최대)" : ""));
+            } else ok("올인을 풀었어요. 판돈 " + fmt(bet) + "칩");
             return;
         }
         if (action != A_SPIN && action != A_FREE) return;
@@ -74,8 +116,20 @@ public class SlotMenu extends CasinoMenu {
             return;
         }
         long saveBet = bet;
+        boolean goAll = allIn && !free;
+        if (goAll) {
+            long room = Wager.allInRoom(sp, max, 0);
+            if (room <= 0) {
+                allIn = false;
+                fail(Wager.allInBlocked(sp, max, 0));
+                buzz();
+                return;
+            }
+            bet = room;
+            com.snolred.cobblecasino.game.AllIn.intend(sp);
+        }
         if (free) bet = SlotGame.BETS[0];
-        if (bet > max) bet = SlotGame.BETS[0];
+        if (bet > max) bet = bets()[0];
         Wager.Stake stake = free ? new Wager.Stake(0, 0) : Wager.take(sp, bet);
         if (stake == null) {
             fail("칩이 모자라요. 판돈을 줄이거나 환전소에서 칩을 바꿔 오세요");
@@ -103,7 +157,7 @@ public class SlotMenu extends CasinoMenu {
             if (pay > 0) bd.mint(day(), pay);
             bd.record(day(), sp.getName().getString(), "슬롯 무료 스핀", 0, pay, detail);
         } else {
-            Wager.settle(sp, "슬롯", bet, pay, detail);
+            Wager.settle(sp, vv ? "VVIP 슬롯" : "슬롯", bet, pay, detail);
         }
         reels = r;
         mult = res.mult();
@@ -123,7 +177,9 @@ public class SlotMenu extends CasinoMenu {
                     + "칩을 터뜨렸어요!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
         }
         long spent = free ? 0 : bet;
-        if (free) bet = saveBet;
+        if (free || goAll) bet = saveBet;
+        if (goAll) allIn = false;
+        if (vv && !free) com.snolred.cobblecasino.game.Progress.unlock(sp, "vvip_room");
         if (free && pay > 0) {
             ok("무료 스핀 " + res.label() + " → " + fmt(pay) + "칩 (더러운 칩)");
         } else if (free) {
@@ -142,6 +198,8 @@ public class SlotMenu extends CasinoMenu {
     @Override
     protected void write(CompoundTag t) {
         BankData d = bank();
+        t.putBoolean("vvip", vvip());
+        t.putBoolean("allin", allIn);
         t.putLong("bet", bet);
         for (int i = 0; i < 3; i++) t.putInt("r" + i, reels[i]);
         t.putInt("spin", spinId);

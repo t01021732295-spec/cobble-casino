@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 public class RouletteMenu extends CasinoMenu {
     public static final int A_BET = 1, A_CLEAR = 2, A_SPIN = 3, A_REBET = 4;
     private int seenSpin = -1;
+    /** VVIP 룸 안의 테이블이면 하이리밋 규칙 (서버에서만 정함) */
+    private @Nullable Boolean vvip;
 
     public RouletteMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         this(id, inv, (BlockPos) null);
@@ -53,8 +55,13 @@ public class RouletteMenu extends CasinoMenu {
         return true;
     }
 
+    private boolean vvip() {
+        if (vvip == null) vvip = com.snolred.cobblecasino.game.Vvip.inRoom(player.level(), pos);
+        return vvip;
+    }
+
     private TableRound round() {
-        return TableRound.get((ServerLevel) player.level(), pos, RouletteGame.RULES);
+        return TableRound.get((ServerLevel) player.level(), pos, vvip() ? RouletteGame.VVIP_RULES : RouletteGame.RULES);
     }
 
     @Override
@@ -63,8 +70,16 @@ public class RouletteMenu extends CasinoMenu {
         TableRound r = round();
         switch (action) {
             case A_BET -> {
+                String vb = vvip() ? com.snolred.cobblecasino.game.Vvip.blocked(sp) : null;
+                if (vb != null) {
+                    fail(vb);
+                    return;
+                }
                 String err = r.bet(sp, text, amount);
-                if (err == null) {
+                if (err == null && amount == com.snolred.cobblecasino.game.Wager.ALL_IN) {
+                    sound(SoundEvents.ANVIL_PLACE, 0.7F);
+                    ok("올인! " + RouletteGame.label(text) + "에 " + fmt(r.lastAllIn) + "칩 (합계 " + fmt(r.total(sp.getUUID())) + "칩)");
+                } else if (err == null) {
                     sound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1.6F);
                     ok(RouletteGame.label(text) + "에 " + fmt(amount) + "칩 (합계 " + fmt(r.total(sp.getUUID())) + "칩)");
                 } else if (!err.isEmpty()) fail(err);
@@ -134,6 +149,7 @@ public class RouletteMenu extends CasinoMenu {
         t.putLong("dirty", Chips.dirtyOn(player));
         var h = r.house();
         t.putLong("max", House.maxBetAt(d, player, h));
+        t.putBoolean("vvip", vvip());
         t.putString("house", h == null ? "" : h.ownerName);
         if (seenSpin < 0) seenSpin = r.spinId;
         else if (seenSpin != r.spinId) {

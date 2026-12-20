@@ -32,7 +32,7 @@ public class DrinkScreen extends CasinoScreen<DrinkMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return t.getStringOr("sel", "") + "|" + t.getLongOr("chips", 0L) + "|" + t.getBooleanOr("free", false) + "|" + t.getBooleanOr("happy", false);
+        return t.getStringOr("sel", "") + "|" + t.getLongOr("chips", 0L) + "|" + t.getBooleanOr("free", false) + "|" + t.getBooleanOr("happy", false) + "|" + t.getIntOr("vvip_free", 0);
     }
 
     @Override
@@ -56,8 +56,10 @@ public class DrinkScreen extends CasinoScreen<DrinkMenu> {
         UiButton five = button("5개", 212, 180, 58, 18, UiButton.DARK, () -> send(DrinkMenu.A_BUY5));
         five.active = tier >= s.minTier() && chips >= price * 5;
         if (t.getBooleanOr("free", false)) {
-            UiButton free = button("오늘 1잔 공짜", 150, 158, 120, 16, UiButton.GREEN, () -> send(DrinkMenu.A_FREE));
-            free.active = tier >= s.minTier() && s.price() <= 300;
+            int vf = t.getIntOr("vvip_free", 0);
+            UiButton free = button(vf > 0 ? "VVIP 무료 (" + vf + "잔 남음)" : "오늘 1잔 공짜", 150, 158, 120, 16, vf > 0 ? UiButton.allIn() : UiButton.GREEN,
+                    () -> send(DrinkMenu.A_FREE));
+            free.active = tier >= s.minTier() && (vf > 0 || s.price() <= 300);
         }
     }
 

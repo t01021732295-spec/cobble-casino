@@ -28,6 +28,11 @@ public class UiButton extends AbstractButton {
     public static final Style TEAL = new Style(0xFF2CC9B5, 0xFF138C7E, 0xFF06463F, 0xFFFFFFFF, true, Shape.SOFT);
     public static final Style FLAT_DARK = new Style(0xFF1C232D, 0xFF1C232D, 0xFF2E3846, 0xFFE6EDF3, false, Shape.FLAT);
 
+    /** 올인 칩 (진홍 + 금빛 글자) */
+    public static Style allIn() {
+        return chip(0xFFB0102E, 0xFFFFE066);
+    }
+
     /** 카지노 칩 색 */
     public static Style chip(int color, int text) {
         return new Style(UiKit.lighter(color, 0.15F), UiKit.darker(color, 0.15F), UiKit.darker(color, 0.55F), text, text == 0xFFFFFFFF, Shape.CHIP);

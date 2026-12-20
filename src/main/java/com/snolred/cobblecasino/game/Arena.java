@@ -158,13 +158,23 @@ public final class Arena {
             return deadline < 0 ? -1 : (int) Math.max(0, (deadline - now() + 19) / 20);
         }
 
+        /** 마지막 올인으로 올린 칩 (화면 안내용) */
+        public long lastAllIn;
+
         public @Nullable String bet(ServerPlayer sp, int side, long amount) {
             if (side < 0 || side > 1) return "";
-            boolean unit = false;
+            boolean all = amount == Wager.ALL_IN;
+            boolean unit = all;
             for (long u : UNITS) unit |= u == amount;
             if (!unit) return "";
             if (phase != Phase.OPEN) return "지금은 싸우는 중이에요. 다음 경기에 거세요";
             long max = Wager.maxBet(BankData.get(level.getServer()), sp);
+            if (all) {
+                amount = Wager.allInRoom(sp, max, total(sp.getUUID()));
+                if (amount <= 0) return Wager.allInBlocked(sp, max, total(sp.getUUID()));
+                lastAllIn = amount;
+                AllIn.intend(sp);
+            }
             long t = total(sp.getUUID()) + amount;
             if (t > max) return "지금 등급은 한 경기에 " + fmt(max) + "칩까지예요";
             if (t > Wager.available(sp)) return "가진 칩이 모자라요";
@@ -177,6 +187,7 @@ public final class Arena {
 
         public void clear(UUID u) {
             if (phase != Phase.OPEN) return;
+            AllIn.cancel(u);
             bets.remove(u);
             ready.remove(u);
             if (bets.isEmpty()) deadline = -1;

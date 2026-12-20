@@ -56,7 +56,10 @@ public final class Progress {
             new Ach("open_casino", "사장님", "내 카지노 영업 시작", 1000, true),
             new Ach("guests100", "손님이 줄을 서요", "내 카지노 손님 100명", 2000, false),
             new Ach("vip", "VIP", "VIP 등급 달성", 2000, true),
-            new Ach("black_diamond", "블랙 다이아몬드", "최고 등급 달성", 10000, true));
+            new Ach("black_diamond", "블랙 다이아몬드", "최고 등급 달성", 10000, true),
+            new Ach("all_in_win", "배짱 승부", "가진 칩을 모두 걸고(올인) 이기기", 1000, false),
+            new Ach("all_in_lose", "빈털터리", "올인했다가 몽땅 잃기 (위로금)", 300, false),
+            new Ach("vvip_room", "VVIP 손님", "VVIP 룸에서 한 판 하기", 1500, true));
 
     /** 서로 다른 게임으로 세는 이름 (하우스 테이블 표시는 앞부분만) */
     public static final int ALL_GAMES = 12;

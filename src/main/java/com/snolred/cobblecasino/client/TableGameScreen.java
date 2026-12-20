@@ -25,6 +25,7 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
     private static final UiButton.Style GOLD_CELL = new UiButton.Style(0xFF6B4A0A, 0xFF6B4A0A, 0xFFFFE9A8, 0xFFFFE9A8, false, UiButton.Shape.FLAT);
     private static final int PX = 244, PY = 24, PS = 80;
 
+    private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
     private long unit = -1;
     private int seenSpin = -1;
     private long animStart = -1;
@@ -138,16 +139,23 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
         long max = t.getLongOr("max", 500L);
         for (int i = 0; i < us.length; i++) {
             long u = us[i];
-            UiButton chip = button(fmt(u), 10 + i * 34, 168, 30, 16, UiButton.chip(colors[i], text[i]), () -> {
+            UiButton chip = button(fmt(u), 10 + i * 31, 168, 29, 16, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max && !locked;
         }
-        UiButton clear = button("거두기", 148, 168, 40, 16, UiButton.DARK, () -> send(TableGameMenu.A_CLEAR));
+        UiButton allChip = button("올인", 134, 168, 28, 16, UiButton.allIn(), () -> {
+            unit = ALL;
+            rebuild();
+        });
+        allChip.setSelected(unit == ALL);
+        allChip.active = !locked;
+        allChip.setTooltip(Tooltip.create(Component.literal("고른 뒤 칸을 누르면 가진 칩을 몽땅 그 칸에 (한 판 최대까지)")));
+        UiButton clear = button("거두기", 165, 168, 34, 16, UiButton.DARK, () -> send(TableGameMenu.A_CLEAR));
         clear.active = t.getLongOr("total", 0L) > 0;
-        UiButton again = button("다시", 192, 168, 34, 16, UiButton.DARK, () -> send(TableGameMenu.A_REBET));
+        UiButton again = button("다시", 202, 168, 30, 16, UiButton.DARK, () -> send(TableGameMenu.A_REBET));
         again.active = t.getBooleanOr("has_last", false) && !locked;
         boolean ready = t.getBooleanOr("ready", false);
         String go = kind() == TableGames.BIG_WHEEL ? "돌리기" : "카드 받기";

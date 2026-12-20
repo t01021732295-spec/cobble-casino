@@ -67,14 +67,20 @@ public class ArenaScreen extends CasinoScreen<ArenaMenu> {
         long max = t.getLongOr("max", 500L);
         for (int i = 0; i < Arena.UNITS.length; i++) {
             long u = Arena.UNITS[i];
-            UiButton chip = button(fmt(u), 10 + i * 34, 176, 30, 18, UiButton.chip(colors[i], text[i]), () -> {
+            UiButton chip = button(fmt(u), 10 + i * 29, 176, 27, 18, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
-        UiButton clear = button("거두기", 148, 176, 48, 18, UiButton.DARK, () -> send(ArenaMenu.A_CLEAR));
+        UiButton allChip = button("올인", 126, 176, 28, 18, UiButton.allIn(), () -> {
+            unit = com.snolred.cobblecasino.game.Wager.ALL_IN;
+            rebuild();
+        });
+        allChip.setSelected(unit == com.snolred.cobblecasino.game.Wager.ALL_IN);
+        allChip.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("고른 뒤 걸기를 누르면 가진 칩을 몽땅 (한 판 최대까지)")));
+        UiButton clear = button("거두기", 157, 176, 39, 18, UiButton.DARK, () -> send(ArenaMenu.A_CLEAR));
         clear.active = open && t.getLongOr("total", 0L) > 0;
         boolean ready = t.getBooleanOr("ready", false);
         UiButton go = button(!open ? "경기 중" : ready ? "준비 완료" : "경기 시작!", 200, 174, 90, 22, ready || !open ? UiButton.DARK : UiButton.RED,

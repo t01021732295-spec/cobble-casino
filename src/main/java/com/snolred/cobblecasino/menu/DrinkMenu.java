@@ -61,7 +61,20 @@ public class DrinkMenu extends CasinoMenu {
         return p;
     }
 
+    private @Nullable Boolean vvip;
+
+    /** VVIP 룸 안의 바 · 자판기 · 커피 머신 (VVIP 등급부터 아무 음료나 하루 3잔 공짜) */
+    private boolean vvip() {
+        if (vvip == null) vvip = com.snolred.cobblecasino.game.Vvip.inRoom(player.level(), pos);
+        return vvip;
+    }
+
+    private int vvipFree(ServerPlayer sp) {
+        return vvip() ? com.snolred.cobblecasino.game.Vvip.freeDrinksLeft(sp) : 0;
+    }
+
     private boolean canFree(ServerPlayer sp) {
+        if (vvipFree(sp) > 0) return true;
         return shop == Drinks.BAR && Perks.has(sp, 4) && Perks.left(sp, Perks.DRINK, 1) > 0;
     }
 
@@ -80,6 +93,13 @@ public class DrinkMenu extends CasinoMenu {
                 if (bd.tierOf(sp.getUUID()) < d.minTier()) {
                     fail(d.name() + "은(는) " + Tiers.NAME[d.minTier() - 1] + " 등급부터 주문할 수 있어요");
                     buzz();
+                    return;
+                }
+                if (action == A_FREE && vvipFree(sp) > 0) {
+                    Perks.use(sp, com.snolred.cobblecasino.game.Vvip.DRINK_KEY);
+                    Chips.giveStack(sp, new ItemStack(ModItems.DRINKS.get(d.id()).get()));
+                    sound(SoundEvents.BOTTLE_FILL, 1.2F);
+                    ok("VVIP 서비스: " + d.name() + " 한 잔! (오늘 " + vvipFree(sp) + "잔 더 공짜)");
                     return;
                 }
                 if (action == A_FREE) {
@@ -126,6 +146,7 @@ public class DrinkMenu extends CasinoMenu {
         t.putInt("tier", bank().tierOf(player.getUUID()));
         t.putBoolean("happy", Happenings.happyHour(player.level().getServer()));
         t.putBoolean("free", canFree(player));
+        t.putInt("vvip_free", vvipFree(player));
         t.putLong("chips", Wager.available(player));
     }
 }

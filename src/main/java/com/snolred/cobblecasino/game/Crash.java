@@ -113,13 +113,21 @@ public final class Crash {
         }
 
         public @Nullable String bet(ServerPlayer sp, long amount) {
-            boolean unit = false;
+            boolean all = amount == Wager.ALL_IN;
+            boolean unit = all;
             for (long u : UNITS) unit |= u == amount;
             if (!unit) return "";
             if (phase == Phase.FLYING) return "날아가는 중이에요. 다음 판에 거세요";
             BankData d = BankData.get(level.getServer());
-            Seat s = seats.computeIfAbsent(sp.getUUID(), u -> new Seat(sp.getName().getString()));
             long max = Wager.maxBet(d, sp);
+            if (all) {
+                Seat cur = seats.get(sp.getUUID());
+                long already = cur == null ? 0 : cur.bet;
+                amount = Wager.allInRoom(sp, max, already);
+                if (amount <= 0) return Wager.allInBlocked(sp, max, already);
+                AllIn.intend(sp);
+            }
+            Seat s = seats.computeIfAbsent(sp.getUUID(), u -> new Seat(sp.getName().getString()));
             if (s.bet + amount > max) return "지금 등급은 한 판에 " + fmt(max) + "칩까지예요";
             if (s.bet + amount > Wager.available(sp)) return "가진 칩이 모자라요";
             s.bet += amount;
@@ -133,6 +141,7 @@ public final class Crash {
 
         public void clear(UUID u) {
             if (phase == Phase.FLYING) return;
+            AllIn.cancel(u);
             seats.remove(u);
             if (seats.isEmpty() && phase == Phase.BETTING) {
                 phase = Phase.WAIT;

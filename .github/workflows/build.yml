@@ -278,6 +278,11 @@ jobs:
             shot slot-result
             for k in 1 2 3; do xdotool click 1; sleep 2.2; done
             shot slot-result2
+            # 올인: 슬롯 올인 칩 켜고 한 판
+            click 656 508
+            shot slot-allin
+            xdotool mousemove 748 508; sleep 0.3; xdotool click 1; sleep 3
+            shot slot-allin-result
             xdotool key Escape; sleep 1.5
             cmd "/casino uitest roulette"
             click 844 368
@@ -566,6 +571,15 @@ jobs:
             cmd "/tp @s 14.5 126 41.5 180 40"
             sleep 3
             shot casino-highroller
+            cmd "/tp @s 14.5 121 37.5 180 15"
+            sleep 3
+            shot casino-highroller-floor
+            cmd "/tp @s -30.5 121 33.5 180 12"
+            sleep 3
+            shot casino-vvip
+            cmd "/tp @s -27.5 121 30.5 45 10"
+            sleep 3
+            shot casino-vvip2
             cmd "/tp @s -22.5 127 50.5 -90 35"
             sleep 3
             shot casino-race

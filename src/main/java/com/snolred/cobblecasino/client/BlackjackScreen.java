@@ -47,10 +47,13 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
         long max = t.getLongOr("max", 500L), pending = t.getLongOr("pending", 0L);
         for (int i = 0; i < BlackjackMenu.UNITS.length; i++) {
             long u = BlackjackMenu.UNITS[i];
-            UiButton chip = button(fmt(u), 10 + i * 34, 184, 30, 22, UiButton.chip(colors[i], text[i]), () -> send(BlackjackMenu.A_ADD, u, ""));
+            UiButton chip = button(fmt(u), 10 + i * 29, 184, 27, 22, UiButton.chip(colors[i], text[i]), () -> send(BlackjackMenu.A_ADD, u, ""));
             chip.active = pending + u <= max;
         }
-        UiButton clear = button("거두기", 148, 184, 44, 22, UiButton.DARK, () -> send(BlackjackMenu.A_CLEAR));
+        UiButton allChip = button("올인", 126, 184, 28, 22, UiButton.allIn(), () -> send(BlackjackMenu.A_ADD, com.snolred.cobblecasino.game.Wager.ALL_IN, ""));
+        allChip.active = pending < max;
+        allChip.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("가진 칩을 몽땅 판돈에 (한 판 최대까지)")));
+        UiButton clear = button("거두기", 157, 184, 36, 22, UiButton.DARK, () -> send(BlackjackMenu.A_CLEAR));
         clear.active = pending > 0;
         long last = t.getLongOr("last_bet", 0L);
         UiButton deal = button(pending > 0 ? "딜 · " + fmt(pending) : last > 0 ? "같은 판돈 딜" : "딜", 196, 184, 94, 22, UiButton.RED,

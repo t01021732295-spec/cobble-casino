@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
@@ -54,7 +55,8 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return t.getLongOr("bet", 10L) + "|" + t.getLongOr("max", 500L) + "|" + t.getIntOr("free", 0);
+        return t.getLongOr("bet", 10L) + "|" + t.getLongOr("max", 500L) + "|" + t.getIntOr("free", 0) + "|" + t.getBooleanOr("allin", false)
+                + "|" + t.getBooleanOr("vvip", false);
     }
 
     @Override
@@ -64,13 +66,19 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
         long bet = t.getLongOr("bet", 10L), max = t.getLongOr("max", 500L);
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF2E8B45, 0xFF22262A};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949};
-        for (int i = 0; i < SlotGame.BETS.length; i++) {
-            long b = SlotGame.BETS[i];
-            UiButton chip = button(fmt(b), 14 + i * 40, 166, 36, 22, UiButton.chip(colors[i], text[i]), () -> send(SlotMenu.A_BET, b, ""));
-            chip.setSelected(b == bet);
+        boolean vvip = t.getBooleanOr("vvip", false), allIn = t.getBooleanOr("allin", false);
+        long[] bets = SlotGame.bets(vvip);
+        for (int i = 0; i < bets.length; i++) {
+            long b = bets[i];
+            UiButton chip = button(b >= 10_000 ? (b / 1000) + "K" : fmt(b), 14 + i * 32, 166, 30, 22, UiButton.chip(colors[i], text[i]), () -> send(SlotMenu.A_BET, b, ""));
+            chip.setSelected(b == bet && !allIn);
             chip.active = b <= max;
             lockable.add(chip);
         }
+        UiButton allChip = button("올인", 142, 166, 32, 22, UiButton.allIn(), () -> send(SlotMenu.A_ALLIN));
+        allChip.setSelected(allIn);
+        allChip.setTooltip(Tooltip.create(Component.literal("켜면 다음 한 판에 가진 칩을 몽땅 걸어요 (한 판 최대까지)")));
+        lockable.add(allChip);
         UiButton spin = button("SPIN", 178, 164, 52, 26, UiButton.RED, this::spin);
         lockable.add(spin);
         int free = t.getIntOr("free", 0);
@@ -313,7 +321,8 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         CompoundTag t = st();
         // 제목 · 잭팟
-        UiKit.bold(g, "COBBLE SLOTS", 14, 22, 0xFFFFE9A8);
+        boolean vvipSlot = t.getBooleanOr("vvip", false);
+        UiKit.bold(g, vvipSlot ? "VVIP SLOTS" : "COBBLE SLOTS", 14, 22, vvipSlot ? 0xFFE0B0FF : 0xFFFFE9A8);
         UiKit.round(g, 104, 19, 120, 14, 2, 0xFF0B0B0B);
         UiKit.text(g, "공유 잭팟", 108, 22, 0xFFFF8A9B);
         UiKit.right(g, fmt(t.getLongOr("pot", 5000L)), 220, 22, (Util.getMillis() / 500) % 2 == 0 ? 0xFFFF2D4A : 0xFFFF5A6E);
@@ -324,7 +333,8 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L);
         UiKit.text(g, "칩 " + fmt(clean + dirty), 18, 113, 0xFFFFC34D);
         UiKit.text(g, "더러운 " + fmt(dirty), 18, 122, 0xFFB08A7A);
-        UiKit.text(g, "베팅 " + fmt(bet), 92, 113, 0xFF7FE8F0);
+        if (t.getBooleanOr("allin", false)) UiKit.text(g, "베팅 올인!", 92, 113, (Util.getMillis() / 300) % 2 == 0 ? 0xFFFF5A6E : 0xFFFFE066);
+        else UiKit.text(g, "베팅 " + fmt(bet), 92, 113, 0xFF7FE8F0);
         UiKit.text(g, "당첨 " + (shown ? fmt(pay) : "-"), 92, 122, shown && pay > 0 ? 0xFF8CF0B0 : 0xFFC9C0B3);
         if (busy) UiKit.text(g, "릴이 돌아가는 중…", 14, 140, 0xFFFFE9A8);
         else if (shown || animStart < 0) message(g, 14, 136, 214);
