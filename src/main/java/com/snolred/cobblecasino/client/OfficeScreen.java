@@ -42,7 +42,7 @@ public class OfficeScreen extends CasinoScreen<OfficeMenu> {
                 UiButton.DARK, () -> send(OfficeMenu.A_VIP));
         v.active = vip < 2 && t.getBooleanOr("vip_ok", false) && chips >= Business.VIP_COST[Math.min(vip, 1)];
         v.setTooltip(Tooltip.create(Component.literal("VIP 등급부터 · 평판 +10, 수입 +25% (단계마다) · 하루 유지비 300칩")));
-        UiButton c = button("금고 정산 " + fmt(t.getLongOr("till", 0L)), 10, 152, 130, 20, UiButton.GOLD, () -> send(OfficeMenu.A_COLLECT));
+        UiButton c = button("금고 정산 " + fmt(t.getLongOr("till", 0L)), 10, 152, 130, 20, t.getLongOr("till", 0L) > 0 ? UiButton.GOLD : UiButton.DARK, () -> send(OfficeMenu.A_COLLECT));
         c.active = t.getLongOr("till", 0L) > 0;
         if (open) button("영업 중지", 144, 152, 70, 20, UiButton.RED, () -> send(OfficeMenu.A_CLOSE));
         else {

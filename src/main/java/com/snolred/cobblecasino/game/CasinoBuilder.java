@@ -338,7 +338,8 @@ public final class CasinoBuilder {
         // 카운터 뒤 벽 쪽: 샴페인 타워 · 술 진열(네온)
         deco(ModBlocks.CHAMPAGNE_TOWER.get(), 9, 0, 24, 2);
         for (int x = 3; x <= 18; x += 5) set(x, 3, 25, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
-        for (int x = 2; x <= 19; x++) set(x, 3, 26, Blocks.DARK_OAK_PLANKS);
+        // 바 뒷벽 (술장): 나무 벽 + 금 띠
+        for (int x = 1; x <= 20; x++) for (int y = 0; y <= 4; y++) set(x, y, 26, y == 4 ? Blocks.GOLD_BLOCK : Blocks.DARK_OAK_PLANKS);
         // 왼쪽 벽: 음료 자판기 3대
         for (int z = 13; z <= 19; z += 3) two(ModBlocks.DRINK_MACHINE.get(), 1, z, 1, true);
         // 칵테일 테이블과 의자
@@ -370,7 +371,8 @@ public final class CasinoBuilder {
         deco(ModBlocks.CHIP_STACK.get(), 55, 0, 23, 2);
         deco(ModBlocks.CHIP_STACK.get(), 62, 0, 23, 2);
         for (int x = 52; x <= 66; x += 2) set(x, 4, 25, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
-        for (int x = 50; x <= 67; x++) set(x, 4, 26, Blocks.QUARTZ_BLOCK);
+        // 무대 뒷벽
+        for (int x = 49; x <= 68; x++) for (int y = 0; y <= 5; y++) set(x, y, 26, y == 5 ? Blocks.GOLD_BLOCK : mc("black_concrete"));
         set(68, 4, 20, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(3)));
         // 관객석: 칵테일 테이블
         for (int x = 51; x <= 66; x += 5) {
@@ -450,7 +452,7 @@ public final class CasinoBuilder {
             one(ModBlocks.GOLD_STOOL.get(), t[0] - 1, t[1], 1);
         }
 
-        // 오른쪽 가운데: 하이롤러 룸 (x 44~55, 블랙 다이아몬드 카드만)
+        // 오른쪽 가운데: 하이롤러 룸 (x 44~55, 로열 카드부터)
         room(44, 58, 55, 68, ModBlocks.HIGHROLLER_CURTAIN.get(), 49, mc("black_concrete"), mc("black_carpet"));
         for (int x = 45; x <= 54; x++) set(x, -1, 63, Blocks.GOLD_BLOCK);
         BlockPos hb = two(ModBlocks.BACCARAT_TABLE.get(), 47, 62, 2, false);

@@ -21,6 +21,7 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
     private static final UiButton.Style BLUE_CELL = new UiButton.Style(0xFF1F4E9C, 0xFF1F4E9C, 0xFFE9B949, 0xFFFFFFFF, false, UiButton.Shape.FLAT);
     private static final UiButton.Style RED_CELL = new UiButton.Style(0xFF9C1C2E, 0xFF9C1C2E, 0xFFE9B949, 0xFFFFFFFF, false, UiButton.Shape.FLAT);
     private static final UiButton.Style GREEN_CELL = new UiButton.Style(0xFF14653A, 0xFF14653A, 0xFFE9B949, 0xFFF4EFE6, false, UiButton.Shape.FLAT);
+    private static final UiButton.Style CREAM_CELL = new UiButton.Style(0xFFE9E2D0, 0xFFE9E2D0, 0xFFE9B949, 0xFF2A1D12, false, UiButton.Shape.FLAT);
     private static final UiButton.Style GOLD_CELL = new UiButton.Style(0xFF6B4A0A, 0xFF6B4A0A, 0xFFFFE9A8, 0xFFFFE9A8, false, UiButton.Shape.FLAT);
     private static final int PX = 244, PY = 24, PS = 80;
 
@@ -96,9 +97,10 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
 
     private UiButton.Style style(String k) {
         return switch (k) {
-            case "player", "tiger", "1", "10" -> BLUE_CELL;
-            case "banker", "dragon", "5", "20" -> RED_CELL;
-            case "joker", "logo", "dragon7", "panda8" -> GOLD_CELL;
+            case "player", "tiger", "2" -> BLUE_CELL;
+            case "banker", "dragon", "5" -> RED_CELL;
+            case "1" -> CREAM_CELL;
+            case "20", "joker", "logo", "dragon7", "panda8" -> GOLD_CELL;
             default -> GREEN_CELL;
         };
     }

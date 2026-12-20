@@ -554,19 +554,19 @@ jobs:
             cmd "/tp @s 8.5 124 61.5 -90 25"
             sleep 4
             shot casino-tables
-            cmd "/tp @s 14.5 121 67.5 180 6"
+            cmd "/tp @s 14.5 120 66.2 180 8"
             sleep 3
             shot casino-rose
             cmd "/casino ui8 spin"
             sleep 1
             shot casino-spin
-            cmd "/tp @s -24.5 123 38.5 180 20"
+            cmd "/tp @s -22.5 126 41.5 180 38"
             sleep 3
             shot casino-vip
-            cmd "/tp @s 14.5 123 37.5 180 22"
+            cmd "/tp @s 14.5 126 41.5 180 40"
             sleep 3
             shot casino-highroller
-            cmd "/tp @s -15.5 125 47.5 180 30"
+            cmd "/tp @s -22.5 127 50.5 -90 35"
             sleep 3
             shot casino-race
             cmd "/tp @s 0.5 125 60.5 180 25"
