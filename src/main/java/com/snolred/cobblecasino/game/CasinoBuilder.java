@@ -45,8 +45,10 @@ public final class CasinoBuilder {
         Direction in = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
         BlockPos o = feet.relative(in, 3).relative(in.getCounterClockWise(), SIZE / 2);
         CasinoBuilder b = new CasinoBuilder(level, o, in);
+        b.clearStaff();
         b.shell();
         b.interior();
+        b.lights();
         return "카지노를 세웠어요 (" + o.getX() + ", " + o.getY() + ", " + o.getZ() + " 부터 50×50)";
     }
 
@@ -138,6 +140,34 @@ public final class CasinoBuilder {
         level.addFreshEntity(e);
     }
 
+    /** 같은 자리에 다시 지을 때 전에 세운 딜러 · 직원이 겹겹이 쌓이지 않게 먼저 내보낸다 */
+    private void clearStaff() {
+        BlockPos a = at(0, 0, 0), b = at(SIZE - 1, HEIGHT, SIZE - 1);
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(
+                Math.min(a.getX(), b.getX()) - 1, a.getY() - 2, Math.min(a.getZ(), b.getZ()) - 1,
+                Math.max(a.getX(), b.getX()) + 2, a.getY() + HEIGHT + 2, Math.max(a.getZ(), b.getZ()) + 2);
+        for (DealerEntity e : level.getEntitiesOfClass(DealerEntity.class, box)) e.discard();
+    }
+
+    /**
+     * 실내 조명: 보이지 않는 빛 블록(밝기 15)을 4칸 간격으로 3층 높이에 깐다.
+     * 그리는 비용이 없고, 바닥이 어디든 밝기 8 이상이라 몬스터가 생길 자리를 찾지 않는다.
+     */
+    private void lights() {
+        BlockState light = Blocks.LIGHT.defaultBlockState();
+        for (int x = 2; x < SIZE - 1; x += 4) {
+            for (int z = 2; z < SIZE - 1; z += 4) {
+                for (int y : new int[]{3, 2}) {
+                    BlockPos p = at(x, y, z);
+                    if (level.getBlockState(p).isAir()) {
+                        level.setBlock(p, light, FLAGS);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     // ───────── 겉모양 ─────────
     private void shell() {
         BlockState air = Blocks.AIR.defaultBlockState();
@@ -169,7 +199,7 @@ public final class CasinoBuilder {
         }
         // 지붕: 검은 판 + 조명 격자
         for (int x = 0; x < SIZE; x++) for (int z = 0; z < SIZE; z++) {
-            boolean lamp = x % 6 == 3 && z % 6 == 3;
+            boolean lamp = x % 4 == 2 && z % 4 == 2;
             set(x, HEIGHT + 1, z, lamp ? Blocks.SEA_LANTERN : Blocks.POLISHED_BLACKSTONE_BRICKS);
         }
         // 입구: 가운데 6칸 · 4칸 높이, 위에 네온 간판 줄

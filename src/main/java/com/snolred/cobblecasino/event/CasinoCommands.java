@@ -62,6 +62,7 @@ public final class CasinoCommands {
                     say(ctx.getSource(), "🏛 " + r, ChatFormatting.GOLD);
                     return 1;
                 }))
+                .then(Commands.literal("perf").executes(ctx -> perf(ctx.getSource())))
                 .then(Commands.literal("log").executes(ctx -> log(ctx.getSource(), 10))
                         .then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 50))
                                 .executes(ctx -> log(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "count")))))
@@ -139,6 +140,21 @@ public final class CasinoCommands {
     }
 
     /** 시험용: 화면을 바로 연다 (관리자). setup = 계좌 + 카드(비밀번호 1234) + 칩 · 수표 · 더러운 칩 */
+    /** 성능 점검: 서버 틱 시간, 주변 엔티티 수, 구역 안 몬스터 스폰 차단 횟수 */
+    private static int perf(CommandSourceStack src) {
+        var server = src.getServer();
+        double ms = server.getAverageTickTimeNanos() / 1_000_000.0;
+        int near = 0;
+        if (src.getEntity() != null) {
+            near = src.getLevel().getEntities((net.minecraft.world.entity.Entity) null, src.getEntity().getBoundingBox().inflate(48), e -> true).size();
+        }
+        String msg = String.format("PERF tick=%.2fms entities48=%d placementDenied=%d finalizeCancelled=%d",
+                ms, near, CasinoEvents.placementDenied, CasinoEvents.finalizeCancelled);
+        com.snolred.cobblecasino.CobbleCasino.LOGGER.info(msg);
+        say(src, msg, ChatFormatting.GRAY);
+        return 1;
+    }
+
     private static int uitest(CommandSourceStack src, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var sp = src.getPlayerOrException();
         var server = src.getServer();

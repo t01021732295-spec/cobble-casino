@@ -487,6 +487,14 @@ jobs:
             cmd "/tp @s 10.5 122 70.5 0 10"
             sleep 3
             shot casino-lotto
+            # 성능 점검: 낮에 카지노 홀 안에서 30초 머문 뒤 서버 틱 시간 · 스폰 차단 횟수 기록, F3 화면 사진
+            cmd "/time set 6000"
+            cmd "/tp @s 0.5 121 60.5 180 10"
+            sleep 30
+            cmd "/casino perf"
+            xdotool key F3; sleep 3
+            shot perf-inside
+            xdotool key F3; sleep 1
             cmd "/tp @s 0.5 120 8.5 0 0"
             cmd "/time set 6000"
             sleep 2

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -35,7 +36,28 @@ public final class CasinoEvents {
         }
     }
 
-    /** 구역 안에서는 몬스터가 저절로 생기지 않는다 */
+    /** 성능 점검용 숫자 (/casino perf) */
+    public static long placementDenied, finalizeCancelled;
+
+    /**
+     * 구역 안에서는 몬스터가 저절로 생기지 않는다.
+     * 자리 검사 단계에서 막는다: 몹을 만들어 놓고 취소하면(FinalizeSpawn) 몹 한도가 안 차서
+     * 게임이 매 틱 구역 안 청크마다 좀비 · 스켈레톤을 수백 마리씩 만들었다 버려 렉이 걸렸다.
+     */
+    @SubscribeEvent
+    public static void onPlacement(MobSpawnEvent.SpawnPlacementCheck event) {
+        if (!event.getDefaultResult()) return;
+        if (event.getEntityType().getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) return;
+        EntitySpawnReason r = event.getSpawnType();
+        if (r != EntitySpawnReason.NATURAL && r != EntitySpawnReason.CHUNK_GENERATION) return;
+        if (!(event.getLevel().getLevel() instanceof ServerLevel level)) return;
+        if (Zones.inside(level, event.getPos())) {
+            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+            placementDenied++;
+        }
+    }
+
+    /** 자리 검사를 거치지 않는 스폰(순찰대 · 지원군 등)은 여기서 막는다 */
     @SubscribeEvent
     public static void onSpawn(FinalizeSpawnEvent event) {
         Mob mob = event.getEntity();
@@ -44,7 +66,10 @@ public final class CasinoEvents {
         EntitySpawnReason r = event.getSpawnType();
         boolean natural = r == EntitySpawnReason.NATURAL || r == EntitySpawnReason.CHUNK_GENERATION || r == EntitySpawnReason.PATROL
                 || r == EntitySpawnReason.REINFORCEMENT || r == EntitySpawnReason.EVENT;
-        if (natural && Zones.inside(level, mob.blockPosition())) event.setSpawnCancelled(true);
+        if (natural && Zones.inside(level, mob.blockPosition())) {
+            event.setSpawnCancelled(true);
+            finalizeCancelled++;
+        }
     }
 
     private static long lastDay = -1;
