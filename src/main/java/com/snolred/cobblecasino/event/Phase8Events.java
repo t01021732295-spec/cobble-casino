@@ -144,8 +144,34 @@ public final class Phase8Events {
                 com.snolred.cobblecasino.entity.RoseEntity.spawn((ServerLevel) sp.level(), tp);
                 say(src, "ROSE_SPAWN_OK", ChatFormatting.GRAY);
             }
+            case "hilo" -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, com.snolred.cobblecasino.menu.StreakMenu.HILO);
+            case "double" -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, com.snolred.cobblecasino.menu.StreakMenu.DOUBLE);
+            case "giant" -> {
+                // 시험: 가까운 큰 룰렛 기둥을 찾아 바닥 휠 공을 돌린다
+                for (BlockPos p : BlockPos.betweenClosed(pos.offset(-14, -4, -14), pos.offset(14, 4, 14))) {
+                    if (sp.level().getBlockState(p).is(com.snolred.cobblecasino.registry.ModBlocks.GIANT_ROULETTE_HUB.get())) {
+                        com.snolred.cobblecasino.game.GiantWheel.spin((ServerLevel) sp.level(), p.immutable(), 17);
+                        say(src, "GIANT_OK", ChatFormatting.GRAY);
+                        return 1;
+                    }
+                }
+                say(src, "GIANT_NONE", ChatFormatting.RED);
+                return 0;
+            }
+            case "beasts" -> {
+                // 시험: 투기장 몹 10종 + 끌려온 채무자를 앞에 한 줄로 세운다
+                var level = (ServerLevel) sp.level();
+                int n = com.snolred.cobblecasino.registry.ModEntities.BEASTS.size();
+                for (int i = 0; i <= n; i++) {
+                    var type = i < n ? com.snolred.cobblecasino.registry.ModEntities.BEASTS.get(i).get() : com.snolred.cobblecasino.registry.ModEntities.RUNNER.get();
+                    String name = i < n ? com.snolred.cobblecasino.game.Beasts.ALL.get(i).ko() : "끌려온 채무자";
+                    double x = pos.getX() + 0.5 + (i - n / 2.0) * 1.8, z = pos.getZ() - 5.5;
+                    com.snolred.cobblecasino.game.Shows.spawn(level, type, x, pos.getY(), z, 0F, name);
+                }
+                say(src, "BEASTS_OK", ChatFormatting.GRAY);
+            }
             default -> {
-                say(src, "baccarat · dragon · wheel · drink · bar · pass · ach · tier · office · rose", ChatFormatting.GRAY);
+                say(src, "baccarat · dragon · wheel · drink · bar · pass · ach · tier · office · rose · hilo · double · giant · beasts", ChatFormatting.GRAY);
                 return 0;
             }
         }

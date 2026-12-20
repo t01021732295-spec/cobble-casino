@@ -583,6 +583,39 @@ jobs:
             cmd "/tp @s 0.5 122 112.5 180 30"
             sleep 3
             shot casino-rope
+            cmd "/tp @s -0.5 128 72.5 180 50"
+            sleep 3
+            cmd "/casino ui8 giant"
+            sleep 2
+            shot casino-giant
+            cmd "/tp @s -0.5 133 77.5 180 15"
+            sleep 4
+            shot casino-2f
+            cmd "/tp @s -4.5 131 60.5 180 5"
+            sleep 3
+            shot casino-pierrette
+            cmd "/tp @s -8.5 110 92.5 180 10"
+            sleep 4
+            shot casino-b1
+            cmd "/tp @s -27.5 110 86.5 180 15"
+            sleep 3
+            shot casino-vault-room
+            cmd "/tp @s -27.5 110 53.5 180 15"
+            sleep 3
+            shot casino-secret
+            cmd "/tp @s 0.5 121 125.5 180 10"
+            sleep 2
+            cmd "/casino ui8 beasts"
+            sleep 3
+            shot arena-beasts
+            cmd "/casino ui8 hilo"
+            sleep 1
+            shot ui-hilo
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 double"
+            sleep 1
+            shot ui-double
+            xdotool key Escape; sleep 1.5
             cmd "/tp @s 0.5 121 94.5 180 0"
             cmd "/item replace entity @s weapon.mainhand with cobblecasino:pistol"
             sleep 2
