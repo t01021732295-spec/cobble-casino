@@ -56,7 +56,8 @@ public final class Phase2Events {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level)) return;
-        if (p.tickCount % 100 == 37) Sharks.tick(p);
+        if (p.tickCount % 100 == 37 && !com.snolred.cobblecasino.game.Labor.active(p)) Sharks.tick(p);
+        if (p.tickCount % 20 == 11) com.snolred.cobblecasino.game.Labor.tick(p);
         if (p.tickCount % 200 == 60) com.snolred.cobblecasino.game.GambleMode.tick(p);
         if (p.tickCount % 1200 == 600) Loans.collector(p);
         // 블랙 다이아몬드: 카지노 안 발밑 빨간 카펫, 들어올 때 서버 알림
@@ -120,6 +121,7 @@ public final class Phase2Events {
             Sharks.collectorKilled(level.getServer(), c);
         } else if (event.getEntity() instanceof ServerPlayer p && event.getSource().getEntity() instanceof CollectorEntity c && p.getUUID().equals(c.debtor())) {
             Sharks.debtorKilled(p);
+            com.snolred.cobblecasino.game.Labor.sentence(p);
         }
     }
 
