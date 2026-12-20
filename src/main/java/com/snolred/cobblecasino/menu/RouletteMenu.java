@@ -60,8 +60,14 @@ public class RouletteMenu extends CasinoMenu {
         return vvip;
     }
 
+    /** 0.11.0: 카지노 가운데 큰 룰렛 (가운데 기둥 블록 위치를 판으로 쓴다) */
+    private boolean giant() {
+        return pos != null && player.level().getBlockState(pos).is(com.snolred.cobblecasino.registry.ModBlocks.GIANT_ROULETTE_HUB.get());
+    }
+
     private TableRound round() {
-        return TableRound.get((ServerLevel) player.level(), pos, vvip() ? RouletteGame.VVIP_RULES : RouletteGame.RULES);
+        return TableRound.get((ServerLevel) player.level(), pos,
+                giant() ? RouletteGame.GIANT_RULES : vvip() ? RouletteGame.VVIP_RULES : RouletteGame.RULES);
     }
 
     @Override
@@ -113,6 +119,7 @@ public class RouletteMenu extends CasinoMenu {
 
     @Override
     protected void write(CompoundTag t) {
+        t.putBoolean("giant", giant());
         if (pos == null || !(player.level() instanceof ServerLevel)) return;
         TableRound r = round();
         BankData d = bank();

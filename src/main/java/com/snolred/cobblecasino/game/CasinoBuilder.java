@@ -50,13 +50,20 @@ public final class CasinoBuilder {
         b.shell();
         b.interior();
         b.lights();
+        b.upper();
+        b.lower();
         b.dealers();
-        return "카지노를 세웠어요 (" + o.getX() + ", " + o.getY() + ", " + o.getZ() + " 부터 70×70, 딜러 로제 " + b.roses + "명)";
+        return "카지노를 세웠어요 (" + o.getX() + ", " + o.getY() + ", " + o.getZ() + " 부터 70×70 · 2층 · 지하, 딜러 로제 " + b.roses
+                + "명 · 피에레트 " + b.pierrettes + "명 · 손님 " + b.gamblers + "명)";
     }
 
     // ───────── 좌표 · 방향 ─────────
+    /** 지금 짓는 층의 바닥 높이 (1층 0, 2층 UP, 지하 DOWN). 모든 좌표 도우미가 이 값을 더한다 */
+    private int yb = 0;
+    public static final int UP = 11, DOWN = -11;
+
     private BlockPos at(int lx, int ly, int lz) {
-        return origin.relative(right, lx).relative(in, lz).above(ly);
+        return origin.relative(right, lx).relative(in, lz).above(ly + yb);
     }
 
     /** 로컬 방향: 0 = 안쪽(입구에서 멀어짐), 1 = 오른쪽, 2 = 입구 쪽, 3 = 왼쪽 */
@@ -119,6 +126,26 @@ public final class CasinoBuilder {
             com.snolred.cobblecasino.entity.RoseEntity.spawn(level, t);
             roses++;
         }
+        for (BlockPos t : pierretteTables) {
+            com.snolred.cobblecasino.entity.PierretteEntity.spawn(level, t);
+            pierrettes++;
+        }
+        for (Object[] g : gamblerSpots) {
+            BlockPos m = (BlockPos) g[0], at = (BlockPos) g[1];
+            com.snolred.cobblecasino.entity.GamblerEntity.spawn(level, m, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (Float) g[2]);
+            gamblers++;
+        }
+    }
+
+    // ───────── 0.11.0: 피에레트 · 도박하는 손님 (짓고 나서 한꺼번에 세운다) ─────────
+    private final java.util.List<BlockPos> pierretteTables = new java.util.ArrayList<>();
+    private final java.util.List<Object[]> gamblerSpots = new java.util.ArrayList<>();
+    private int pierrettes, gamblers;
+
+    /** 손님이 기계(lx, lz) 앞 칸(로컬 방향 k 쪽)에 서서 기계를 본다 */
+    private void gambler(BlockPos machine, int lx, int lz, int k) {
+        BlockPos spot = at(lx, 0, lz).relative(dir(k));
+        gamblerSpots.add(new Object[]{machine, spot, dir(k).getOpposite().toYRot()});
     }
 
     /** 색 블록 (26.x 이름표가 바뀌어도 되게 아이디로 찾는다) */
@@ -128,15 +155,19 @@ public final class CasinoBuilder {
 
     /** 벨벳 로프 한 줄: 양 끝과 두 칸마다 기둥, 그 사이는 로프만. 다 놓은 뒤 이웃끼리 잇는다. */
     private void ropeLine(int x0, int z0, int x1, int z1) {
+        ropeLine(x0, z0, x1, z1, 0);
+    }
+
+    private void ropeLine(int x0, int z0, int x1, int z1, int y) {
         int n = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
         int dx = Integer.signum(x1 - x0), dz = Integer.signum(z1 - z0);
         for (int i = 0; i <= n; i++) {
             boolean post = i == 0 || i == n || i % 2 == 0;
-            set(x0 + dx * i, 0, z0 + dz * i, ModBlocks.VELVET_ROPE.get().defaultBlockState()
+            set(x0 + dx * i, y, z0 + dz * i, ModBlocks.VELVET_ROPE.get().defaultBlockState()
                     .setValue(com.snolred.cobblecasino.block.VelvetRopeBlock.POST, post));
         }
         for (int i = 0; i <= n; i++)
-            com.snolred.cobblecasino.block.VelvetRopeBlock.reconnect(level, at(x0 + dx * i, 0, z0 + dz * i), FLAGS);
+            com.snolred.cobblecasino.block.VelvetRopeBlock.reconnect(level, at(x0 + dx * i, y, z0 + dz * i), FLAGS);
     }
 
     private void deco(Block b, int lx, int ly, int lz, int k) {
@@ -183,8 +214,8 @@ public final class CasinoBuilder {
     private void clearStaff() {
         BlockPos a = at(0, 0, 0), b = at(SIZE - 1, HEIGHT, SIZE - 1);
         net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(
-                Math.min(a.getX(), b.getX()) - 1, a.getY() - 2, Math.min(a.getZ(), b.getZ()) - 1,
-                Math.max(a.getX(), b.getX()) + 2, a.getY() + HEIGHT + 2, Math.max(a.getZ(), b.getZ()) + 2);
+                Math.min(a.getX(), b.getX()) - 1, a.getY() + DOWN - 2, Math.min(a.getZ(), b.getZ()) - 1,
+                Math.max(a.getX(), b.getX()) + 2, a.getY() + UP + HEIGHT + 2, Math.max(a.getZ(), b.getZ()) + 2);
         for (DealerEntity e : level.getEntitiesOfClass(DealerEntity.class, box)) e.discard();
     }
 
@@ -289,7 +320,9 @@ public final class CasinoBuilder {
         deco(ModBlocks.POTTED_PALM.get(), 23, 0, 44, 2);
 
         plaza();
+        giantRoulette();
         tableHall();
+        floorGamblers();
 
         // 왼쪽 뒤: 동물 레이스 트랙 · 오른쪽 뒤: 몹 투기장
         raceTrack(20, 56);
@@ -556,6 +589,249 @@ public final class CasinoBuilder {
     }
 
     /** 벽으로 둘러싼 방 (왼쪽 · 오른쪽 · 입구 쪽 벽, 뒤는 건물 벽). 입구 쪽 벽의 doorX 에 커튼 2칸 문 */
+    // ═════════ 0.11.0: 카지노 가운데 큰 룰렛 ═════════
+    /** 광장 한가운데 (34, 35): 금 기둥 + 둘레 반지름 5칸 바닥 휠 + 베팅석 4개 */
+    private void giantRoulette() {
+        int cx = 34, cz = 35, R = GiantWheel.RING;
+        for (int x = cx - R - 1; x <= cx + R + 1; x++) {
+            for (int z = cz - R - 1; z <= cz + R + 1; z++) {
+                double d = Math.hypot(x - cx, z - cz);
+                int ring = (int) Math.round(d);
+                if (ring < R) set(x, -1, z, d < 1.5 ? Blocks.GOLD_BLOCK : (x + z) % 2 == 0 ? mc("green_concrete") : mc("lime_concrete"));
+                else if (ring == R + 1) set(x, -1, z, Blocks.GOLD_BLOCK);
+                set(x, 0, z, Blocks.AIR);
+            }
+        }
+        BlockPos hub = at(cx, 0, cz);
+        java.util.List<BlockPos> cells = GiantWheel.ring(hub);
+        for (int i = 0; i < cells.size(); i++) level.setBlock(cells.get(i).below(), GiantWheel.color(i).defaultBlockState(), FLAGS);
+        set(cx, 0, cz, face(ModBlocks.GIANT_ROULETTE_HUB.get().defaultBlockState(), dir(2)));
+        int[][] seats = {{cx, cz - 7, 0}, {cx, cz + 7, 2}, {cx + 7, cz, 3}, {cx - 7, cz, 1}};
+        for (int[] q : seats) one(ModBlocks.GIANT_ROULETTE_SEAT.get(), q[0], q[1], q[2]);
+    }
+
+    // ═════════ 0.11.0: 계단 ═════════
+    /** 1층 → 2층: 오른쪽 앞 (x 54~63, z 1~2) 오른쪽으로 올라간다 / 1층 → 지하: 왼쪽 앞 (x 4~14, z 1~2) 왼쪽으로 내려간다 */
+    private void stairs() {
+        BlockState up = face(Blocks.QUARTZ_STAIRS.defaultBlockState(), dir(1));
+        for (int i = 0; i <= 9; i++) {
+            for (int z = 1; z <= 2; z++) {
+                set(54 + i, i, z, up);
+                for (int y = 0; y < i; y++) set(54 + i, y, z, Blocks.QUARTZ_BLOCK);
+                set(54 + i, HEIGHT + 1, z, Blocks.AIR);   // 2층 바닥에 계단 구멍
+            }
+        }
+        for (int z = 1; z <= 2; z++) set(64, HEIGHT + 1, z, Blocks.QUARTZ_BLOCK);
+        set(59, 3, 3, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+    }
+
+    /** 지하를 판 뒤에 놓는다 (지하 파기가 계단 자리를 비우므로) */
+    private void stairsDown() {
+        yb = 0;
+        BlockState down = face(Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState(), dir(1));
+        for (int i = 0; i <= 10; i++) {
+            int x = 14 - i;
+            for (int z = 1; z <= 2; z++) {
+                for (int y = -1 - i; y <= -1; y++) set(x, y, z, Blocks.AIR);
+                set(x, -1 - i, z, down);
+                for (int y = DOWN - 1; y < -1 - i; y++) set(x, y, z, Blocks.DEEPSLATE_TILES);
+            }
+        }
+        // 1층 구멍 둘레 로프 · 표지 네온
+        ropeLine(4, 3, 14, 3);
+        set(9, 3, 1, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(0)));
+    }
+
+    // ═════════ 0.11.0: 2층 「피에레트의 서커스 홀」 ═════════
+    private void upper() {
+        yb = 0;
+        BlockState air = Blocks.AIR.defaultBlockState();
+        fill(0, HEIGHT + 2, 0, SIZE - 1, HEIGHT + 12, SIZE - 1, air);
+        // 벽 (1층과 같은 무늬) · 지붕
+        for (int i = 0; i < SIZE; i++) {
+            for (int y = HEIGHT + 2; y <= HEIGHT + 10; y++) {
+                int ry = y - (HEIGHT + 2);
+                Block wall = ry == 0 || ry == 8 ? Blocks.GOLD_BLOCK : (ry >= 2 && ry <= 4 && i % 6 >= 2 && i % 6 <= 3) ? Blocks.GLASS : mc("purple_concrete");
+                set(i, y, 0, wall);
+                set(i, y, SIZE - 1, wall);
+                set(0, y, i, wall);
+                set(SIZE - 1, y, i, wall);
+            }
+        }
+        for (int x = 0; x < SIZE; x++) for (int z = 0; z < SIZE; z++) {
+            boolean lamp = x % 4 == 2 && z % 4 == 2;
+            set(x, HEIGHT + 11, z, lamp ? Blocks.SEA_LANTERN : Blocks.POLISHED_BLACKSTONE_BRICKS);
+        }
+        stairs();
+        yb = UP;
+        // 바닥: 보라 · 검정 카펫 마름모 (계단 구멍은 비운다)
+        for (int x = 1; x < SIZE - 1; x++) for (int z = 1; z < SIZE - 1; z++) {
+            if (x >= 54 && x <= 63 && z <= 2) continue;
+            boolean line = (x + z) % 8 == 0 || (x - z + 80) % 8 == 0;
+            set(x, 0, z, line ? mc("red_carpet") : (x + z) % 2 == 0 ? mc("purple_carpet") : mc("black_carpet"));
+        }
+        ropeLine(54, 3, 63, 3);
+        // 가운데: 빅 휠 2 (딜러 피에레트)
+        for (int x : new int[]{28, 41}) {
+            BlockPos w = two(ModBlocks.BIG_WHEEL.get(), x, 30, 2, true);
+            pierretteTables.add(w);
+        }
+        // 하이로우 테이블 4 (딜러 피에레트) + 의자
+        for (int x : new int[]{22, 30, 38, 46}) {
+            one(ModBlocks.HILO_TABLE.get(), x, 40, 2);
+            pierretteTables.add(at(x, 0, 40));
+            one(ModBlocks.GOLD_STOOL.get(), x, 39, 0);
+        }
+        // 왼쪽: 슬롯 2줄 × 7대 + 손님
+        for (int row = 0; row < 2; row++) {
+            int z = 14 + row * 8;
+            for (int i = 0; i < 7; i++) {
+                int x = 3 + i * 3;
+                BlockPos m = two(ModBlocks.SLOT_MACHINE.get(), x, z, 2, true);
+                one(ModBlocks.GOLD_STOOL.get(), x, z - 1, 0);
+                if ((i + row) % 3 == 0) gambler(m, x, z, 2);
+            }
+        }
+        // 오른쪽 뒤: 서커스 바 + 칵테일 테이블
+        for (int x = 50; x <= 62; x++) one(ModBlocks.BAR_COUNTER.get(), x, 60, 2);
+        for (int x = 50; x <= 62; x += 3) one(ModBlocks.GOLD_STOOL.get(), x, 59, 0);
+        two(ModBlocks.DRINK_MACHINE.get(), 66, 55, 3, true);
+        for (int[] t : new int[][]{{52, 50}, {58, 50}, {64, 46}, {52, 44}}) {
+            deco(ModBlocks.COCKTAIL_TABLE.get(), t[0], 0, t[1], 0);
+            one(ModBlocks.GOLD_STOOL.get(), t[0] - 1, t[1], 1);
+        }
+        // 왼쪽 뒤: 무대 + 피아노
+        for (int x = 3; x <= 20; x++) for (int z = 52; z <= 66; z++) set(x, 0, z, (x + z) % 2 == 0 ? mc("red_carpet") : mc("yellow_carpet"));
+        deco(ModBlocks.GRAND_PIANO.get(), 11, 0, 60, 2);
+        deco(ModBlocks.STAGE_LIGHT.get(), 4, 0, 53, 1);
+        deco(ModBlocks.STAGE_LIGHT.get(), 19, 0, 53, 3);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 6, 0, 65, 2);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 17, 0, 65, 2);
+        // 장식: 네온 · 샹들리에 · 화분 · 잭팟 전광판
+        for (int x = 24; x <= 45; x += 3) set(x, 4, 68, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        for (int x = 8; x < SIZE; x += 14) for (int z = 10; z < SIZE; z += 14) set(x, 8, z, face(ModBlocks.CHANDELIER.get().defaultBlockState(), dir(0)));
+        for (int z = 14; z <= 54; z += 20) set(68, 4, z, face(ModBlocks.JACKPOT_BOARD.get().defaultBlockState(), dir(3)));
+        for (int[] q : new int[][]{{1, 1}, {1, 68}, {68, 68}, {48, 3}, {25, 3}}) deco(ModBlocks.POTTED_PALM.get(), q[0], 0, q[1], 0);
+        // 빛 (보이지 않는 빛 블록, 4칸 간격)
+        floorLights();
+        yb = 0;
+    }
+
+    private void floorLights() {
+        BlockState light = Blocks.LIGHT.defaultBlockState();
+        for (int x = 2; x < SIZE - 1; x += 4) for (int z = 2; z < SIZE - 1; z += 4) {
+            BlockPos p = at(x, 3, z);
+            if (level.getBlockState(p).isAir()) level.setBlock(p, light, FLAGS);
+        }
+    }
+
+    // ═════════ 0.11.0: 지하 「코블 언더그라운드」 + 비밀 방 ═════════
+    /** 지하 본층: x 0~69 · z 0~45 (바닥 = 지하 기준 y -1, 천장 = 1층 바닥 아래 돌). 비밀 방: x 0~14 · z 45~56 (VVIP 룸 책장에서만) */
+    private void lower() {
+        yb = DOWN;
+        // 본층 파기
+        for (int x = 0; x < SIZE; x++) for (int z = 0; z <= 45; z++) {
+            boolean wall = x == 0 || x == SIZE - 1 || z == 0 || z == 45;
+            for (int y = -1; y <= 8; y++) {
+                if (y == -1) set(x, y, z, (x % 5 == 0 || z % 5 == 0) ? Blocks.GOLD_BLOCK : Blocks.POLISHED_DEEPSLATE);
+                else set(x, y, z, wall ? (y == 0 || y == 8 ? Blocks.GOLD_BLOCK : Blocks.DEEPSLATE_TILES) : Blocks.AIR);
+            }
+        }
+        // 금고실 (x 2~12, z 14~22): 쇠 벽, 가운데 카지노 사장 금고 (500칩 내고 비밀번호 맞히기)
+        for (int x = 2; x <= 12; x++) for (int z = 14; z <= 22; z++) {
+            boolean edge = x == 2 || x == 12 || z == 14 || z == 22;
+            set(x, -1, z, edge ? Blocks.IRON_BLOCK : Blocks.GOLD_BLOCK);
+            if (edge) for (int y = 0; y <= 4; y++) set(x, y, z, y == 4 ? Blocks.GOLD_BLOCK : Blocks.IRON_BLOCK);
+        }
+        set(7, 0, 14, Blocks.AIR);
+        set(7, 1, 14, Blocks.AIR);
+        set(7, 0, 20, face(ModBlocks.CHIP_VAULT.get().defaultBlockState(), dir(2)));
+        if (level.getBlockEntity(at(7, 0, 20)) instanceof com.snolred.cobblecasino.block.ChipVaultBlockEntity v) {
+            v.makeHouse();
+            v.setChanged();
+        }
+        ropeLine(5, 18, 9, 18);
+        set(7, 3, 13, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        deco(ModBlocks.SECURITY_CAMERA.get(), 3, 3, 15, 1);
+        deco(ModBlocks.SECURITY_CAMERA.get(), 11, 3, 15, 3);
+        // 지하 시장 (x 20~34, z 8~18): 사채업자 · 암시장 무기상 · 음료
+        for (int x = 20; x <= 34; x++) for (int z = 8; z <= 18; z++) set(x, -1, z, (x + z) % 3 == 0 ? Blocks.CRACKED_DEEPSLATE_BRICKS : Blocks.DEEPSLATE_BRICKS);
+        one(ModBlocks.LOAN_SHARK_DESK.get(), 22, 17, 2);
+        one(ModBlocks.BLACK_MARKET.get(), 26, 17, 2);
+        one(ModBlocks.BLACK_MARKET.get(), 28, 17, 2);
+        two(ModBlocks.DRINK_MACHINE.get(), 33, 12, 3, true);
+        for (int x = 21; x <= 33; x += 4) set(x, 3, 18, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        // 지하 주사위 소굴 (x 40~60, z 8~24): 대소 주사위 · 동전 결투 · 슬롯 + 손님
+        for (int x : new int[]{42, 48}) {
+            BlockPos t = two(ModBlocks.DICE_TABLE.get(), x, 12, 2, false);
+            gambler(t, x, 12, 2);
+        }
+        one(ModBlocks.COIN_DUEL.get(), 54, 12, 2);
+        for (int i = 0; i < 5; i++) {
+            BlockPos m = two(ModBlocks.SLOT_MACHINE.get(), 42 + i * 3, 22, 2, true);
+            one(ModBlocks.GOLD_STOOL.get(), 42 + i * 3, 21, 0);
+            if (i % 2 == 0) gambler(m, 42 + i * 3, 22, 2);
+        }
+        // 지하 가운데: 바 · 칵테일 테이블
+        for (int x = 20; x <= 30; x++) one(ModBlocks.BAR_COUNTER.get(), x, 32, 2);
+        for (int[] t : new int[][]{{24, 26}, {30, 26}, {36, 30}}) deco(ModBlocks.COCKTAIL_TABLE.get(), t[0], 0, t[1], 0);
+        for (int x = 8; x < SIZE; x += 14) for (int z = 8; z < 45; z += 12) set(x, 7, z, face(ModBlocks.CHANDELIER.get().defaultBlockState(), dir(0)));
+        // 빛
+        BlockState light = Blocks.LIGHT.defaultBlockState();
+        for (int x = 2; x < SIZE - 1; x += 4) for (int z = 2; z < 45; z += 4) {
+            BlockPos p = at(x, 3, z);
+            if (level.getBlockState(p).isAir()) level.setBlock(p, light, FLAGS);
+        }
+        secretRoom();
+        stairsDown();
+        yb = 0;
+    }
+
+    /** VVIP 룸 책장 (x 2~3, z 64~66) 뒤 계단 → 지하 비밀 방 (x 1~13, z 46~55): 더블 오어 낫싱 테이블 */
+    private void secretRoom() {
+        yb = DOWN;
+        for (int x = 0; x <= 14; x++) for (int z = 45; z <= 56; z++) {
+            boolean wall = x == 0 || x == 14 || z == 45 || z == 56;
+            for (int y = -1; y <= 8; y++) {
+                if (y == -1) set(x, y, z, (x + z) % 2 == 0 ? Blocks.BLACK_CONCRETE : Blocks.GOLD_BLOCK);
+                else set(x, y, z, wall ? (y == 0 || y == 8 ? Blocks.GOLD_BLOCK : mc("black_concrete")) : Blocks.AIR);
+            }
+        }
+        for (int x = 3; x <= 11; x++) for (int z = 47; z <= 54; z++) set(x, 0, z, mc("red_carpet"));
+        for (int x : new int[]{5, 9}) {
+            one(ModBlocks.DOUBLE_TABLE.get(), x, 50, 2);
+            one(ModBlocks.GOLD_STOOL.get(), x, 49, 0);
+        }
+        one(ModBlocks.DOUBLE_TABLE.get(), 7, 53, 2);
+        one(ModBlocks.GOLD_STOOL.get(), 7, 52, 0);
+        deco(ModBlocks.BLACK_DIAMOND_TROPHY.get(), 12, 0, 46, 0);
+        deco(ModBlocks.CHAMPAGNE_TOWER.get(), 1, 0, 46, 0);
+        set(7, 7, 50, face(ModBlocks.CHANDELIER.get().defaultBlockState(), dir(0)));
+        for (int x = 4; x <= 10; x += 3) set(x, 4, 45, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(0)));
+        BlockState light = Blocks.LIGHT.defaultBlockState();
+        for (int x = 2; x <= 12; x += 4) for (int z = 47; z <= 55; z += 4) level.setBlock(at(x, 3, z), light, FLAGS);
+        // 비밀 계단: 1층 VVIP 룸 바닥(z 66)에서 -z 쪽으로 11칸 내려와 비밀 방 뒷벽(z 56) 구멍으로
+        yb = 0;
+        BlockState st = face(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS.defaultBlockState(), dir(2));
+        for (int k = 0; k <= 10; k++) {
+            int z = 66 - k, y = -1 - k;
+            for (int x = 2; x <= 3; x++) {
+                for (int h = 1; h <= 3; h++) if (y + h <= -1) set(x, y + h, z, Blocks.AIR);
+                set(x, y, z, st);
+            }
+        }
+        // 입구: VVIP 룸 안 책장 (VVIP 카드를 가진 사람만 지나간다)
+        for (int x = 2; x <= 3; x++) for (int z = 64; z <= 66; z++) for (int y = 0; y <= 2; y++) set(x, y, z, ModBlocks.SECRET_SHELF.get());
+    }
+
+    /** 1층 슬롯 홀 · 바카라 테이블 앞 손님 */
+    private void floorGamblers() {
+        for (int row = 0; row < 3; row++) {
+            int z = 29 + row * 6;
+            for (int i = 0; i < 7; i++) if ((i + row) % 3 == 1) gambler(at(3 + i * 3, 0, z), 3 + i * 3, z, 2);
+        }
+    }
+
     private void room(int x0, int z0, int x1, int z1, Block curtain, int doorX, Block wall, Block floor) {
         for (int x = x0; x <= x1; x++) for (int y = 0; y <= 4; y++) set(x, y, z0, y == 4 ? Blocks.GOLD_BLOCK : wall);
         for (int z = z0; z <= z1; z++) for (int y = 0; y <= 4; y++) {

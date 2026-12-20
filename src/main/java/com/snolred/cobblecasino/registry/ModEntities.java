@@ -32,6 +32,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.RunnerEntity>> RUNNER = ENTITIES.registerEntityType("runner",
             com.snolred.cobblecasino.entity.RunnerEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.PierretteEntity>> PIERRETTE = ENTITIES.registerEntityType("pierrette",
+            com.snolred.cobblecasino.entity.PierretteEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.GamblerEntity>> GAMBLER = ENTITIES.registerEntityType("gambler",
+            com.snolred.cobblecasino.entity.GamblerEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(8));
+
     /** 0.11.0 몹 투기장 전용 몹 10종 (game/Beasts.ALL 순서) */
     public static final java.util.List<DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.ArenaBeastEntity>>> BEASTS = beasts();
 
@@ -45,6 +50,8 @@ public final class ModEntities {
     }
 
     public static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(PIERRETTE.get(), DealerEntity.createAttributes().build());
+        event.put(GAMBLER.get(), DealerEntity.createAttributes().build());
         for (var h : BEASTS) event.put(h.get(), com.snolred.cobblecasino.entity.ArenaBeastEntity.createAttributes().build());
         event.put(ROSE.get(), DealerEntity.createAttributes().build());
         event.put(GUEST.get(), DealerEntity.createAttributes().build());

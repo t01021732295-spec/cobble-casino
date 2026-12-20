@@ -72,7 +72,13 @@ public final class Progress {
             new Ach("concierge", "VVIP 대접", "VVIP 컨시어지 선물 받기", 500, false),
             new Ach("vvip_drink", "샴페인 서비스", "VVIP 바에서 공짜 음료 받기", 300, false),
             new Ach("safe_cracker", "금고 털이 장인", "금고 비밀번호 맞히기", 800, false),
-            new Ach("safe_house", "사장님 금고", "카지노 사장 금고 털기", 2000, true));
+            new Ach("safe_house", "사장님 금고", "카지노 사장 금고 털기", 2000, true),
+            new Ach("hilo_5", "피에레트의 단골", "하이로우 5연속 맞히기", 1000, false),
+            new Ach("double_5", "간이 배 밖으로", "더블 오어 낫싱 5번 연속 두 배", 3000, true),
+            new Ach("double_million", "백만장자의 동전", "더블 오어 낫싱으로 100만 칩 챙기기", 10000, true),
+            new Ach("giant_roulette", "모두의 룰렛", "카지노 가운데 큰 룰렛에서 한 판", 300, false),
+            new Ach("secret_room", "책장 뒤의 방", "비밀 책장 뒤 비밀 방 찾기", 1500, true),
+            new Ach("arena_debtor", "인생 역전", "투기장에서 끌려온 채무자에게 걸어 이기기", 800, false));
 
     /** 서로 다른 게임으로 세는 이름 (하우스 테이블 표시는 앞부분만) */
     public static final int ALL_GAMES = 12;

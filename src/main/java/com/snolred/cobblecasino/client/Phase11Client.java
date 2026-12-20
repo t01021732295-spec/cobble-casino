@@ -19,13 +19,23 @@ public final class Phase11Client {
         return new ModelLayerLocation(Identifier.fromNamespaceAndPath(CobbleCasino.MODID, "arena_" + id), "main");
     }
 
+    public static final ModelLayerLocation PIERRETTE_LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(CobbleCasino.MODID, "pierrette"), "main");
+
+    @SubscribeEvent
+    static void onScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(com.snolred.cobblecasino.registry.ModMenus.STREAK.get(), StreakScreen::new);
+    }
+
     @SubscribeEvent
     static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(PIERRETTE_LAYER, NpcModels::pierrette);
         for (var info : Beasts.ALL) event.registerLayerDefinition(layer(info.id()), () -> BeastModels.of(info.id()));
     }
 
     @SubscribeEvent
     static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.PIERRETTE.get(), ctx -> new ModRenderers.Person<>(ctx, "pierrette_model", PIERRETTE_LAYER));
+        event.registerEntityRenderer(ModEntities.GAMBLER.get(), ctx -> new ModRenderers.Person<>(ctx, "guest"));
         for (int i = 0; i < Beasts.ALL.size(); i++) {
             var info = Beasts.ALL.get(i);
             event.registerEntityRenderer(ModEntities.BEASTS.get(i).get(),

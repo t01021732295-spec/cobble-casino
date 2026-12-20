@@ -65,6 +65,8 @@ public final class RouletteGame {
     public static final TableRound.Rules RULES = rules("룰렛", UNITS);
     /** VVIP 룸 하이리밋 룰렛 (같은 휠, 큰 칩) */
     public static final TableRound.Rules VVIP_RULES = rules("VVIP 룰렛", VVIP_UNITS);
+    /** 0.11.0 카지노 가운데 큰 룰렛 (모두가 한 판을 같이 돌린다, 바닥 휠에 공이 돈다) */
+    public static final TableRound.Rules GIANT_RULES = rules("큰 룰렛", UNITS);
 
     private static TableRound.Rules rules(String name, long[] units) {
         return new TableRound.Rules() {

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/giant_roulette_hub"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/giant_roulette_hub",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/giant_roulette_hub",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/giant_roulette_hub",
+      "y": 270
+    }
+  }
+}

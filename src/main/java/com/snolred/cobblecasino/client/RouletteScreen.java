@@ -192,7 +192,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
         vegasPanel(g, x, y, w, h);
-        header(g, x + 6, y + 5, w - 12, st().getBooleanOr("vvip", false) ? "♛ VVIP 하이리밋 룰렛 ♛" : "♦ 룰렛 · EUROPEAN ROULETTE ♦");
+        header(g, x + 6, y + 5, w - 12, st().getBooleanOr("giant", false) ? "★ 카지노 중앙 큰 룰렛 ★" : st().getBooleanOr("vvip", false) ? "♛ VVIP 하이리밋 룰렛 ♛" : "♦ 룰렛 · EUROPEAN ROULETTE ♦");
         // 휠: 나무 테 · 칸 37개 · 금색 가운데
         int cx = x + CX, cy = y + CY;
         UiKit.circle(g, cx - R - 8, cy - R - 8, (R + 8) * 2, 0xFF3A2410);

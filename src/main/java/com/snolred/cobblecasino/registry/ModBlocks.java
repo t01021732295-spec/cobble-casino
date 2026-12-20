@@ -154,6 +154,34 @@ public final class ModBlocks {
     public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> CHAMPAGNE_TOWER = deco8("champagne_tower", Blocks.GLASS, 6);
     public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> BLACK_DIAMOND_TROPHY = deco8("black_diamond_trophy", Blocks.GOLD_BLOCK, 9);
 
+    // ───────── 0.11.0: 큰 룰렛 · 하이로우 · 비밀 방 ─────────
+    public static final DeferredBlock<ServiceBlock> GIANT_ROULETTE_HUB = BLOCKS.registerBlock("giant_roulette_hub",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.RouletteMenu::open)),
+            () -> sturdy(Blocks.GOLD_BLOCK).noOcclusion().lightLevel(s -> 12));
+    public static final DeferredBlock<ServiceBlock> GIANT_ROULETTE_SEAT = BLOCKS.registerBlock("giant_roulette_seat",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone(ModBlocks::openGiantFromSeat)),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 6));
+    public static final DeferredBlock<ServiceBlock> HILO_TABLE = BLOCKS.registerBlock("hilo_table",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone((sp, pos) -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, 0))),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> DOUBLE_TABLE = BLOCKS.registerBlock("double_table",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.game.Games.inZone((sp, pos) -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, 1))),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 8));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.SecretShelfBlock> SECRET_SHELF = BLOCKS.registerBlock("secret_shelf",
+            com.snolred.cobblecasino.block.SecretShelfBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BOOKSHELF).strength(2.0F, 3_600_000.0F));
+
+    /** 큰 룰렛 의자: 가까운 가운데 기둥을 찾아 그 판을 연다 */
+    private static void openGiantFromSeat(net.minecraft.server.level.ServerPlayer sp, net.minecraft.core.BlockPos seat) {
+        int r = com.snolred.cobblecasino.game.GiantWheel.RING + 4;
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(seat.offset(-r, -2, -r), seat.offset(r, 2, r))) {
+            if (sp.level().getBlockState(p).is(GIANT_ROULETTE_HUB.get())) {
+                com.snolred.cobblecasino.menu.RouletteMenu.open(sp, p.immutable());
+                return;
+            }
+        }
+        sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("가까이에 큰 룰렛 기둥이 없어요"));
+    }
+
     private static DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> deco8(String id, net.minecraft.world.level.block.Block base, int light) {
         return BLOCKS.registerBlock(id, com.snolred.cobblecasino.block.DecoBlock::new, () -> deco(base).noOcclusion().lightLevel(s -> light));
     }

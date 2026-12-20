@@ -36,4 +36,29 @@ public final class NpcModels {
         left_leg.addOrReplaceChild("leg", CubeListBuilder.create().texOffs(30, 17).addBox(-2F, 0F, -2F, 4F, 12F, 4F, CubeDeformation.NONE), PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 128);
     }
+
+    public static LayerDefinition pierrette() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
+        PartDefinition hat = head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
+        PartDefinition right_arm = root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5F, 2F, 0F));
+        PartDefinition left_arm = root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(5F, 2F, 0F));
+        PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9F, 12F, 0F));
+        PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9F, 12F, 0F));
+        head.addOrReplaceChild("face", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -8F, -4F, 8F, 8F, 8F, CubeDeformation.NONE), PartPose.ZERO);
+        hat.addOrReplaceChild("hair", CubeListBuilder.create().texOffs(32, 0).addBox(-4F, -8F, -4F, 8F, 8F, 8F, new CubeDeformation(0.5F)), PartPose.ZERO);
+        head.addOrReplaceChild("bob_r", CubeListBuilder.create().texOffs(32, 16).addBox(-5.0F, -5F, -3.5F, 1F, 6F, 7F, CubeDeformation.NONE), PartPose.ZERO);
+        head.addOrReplaceChild("bob_l", CubeListBuilder.create().texOffs(48, 16).addBox(4.0F, -5F, -3.5F, 1F, 6F, 7F, CubeDeformation.NONE), PartPose.ZERO);
+        head.addOrReplaceChild("tophat_brim", CubeListBuilder.create().texOffs(108, 16).addBox(-2.5F, -0.5F, -2.5F, 5F, 1F, 5F, CubeDeformation.NONE), PartPose.offsetAndRotation(3F, -8.5F, 0F, 0F, 0F, 0.25F));
+        head.addOrReplaceChild("tophat", CubeListBuilder.create().texOffs(96, 16).addBox(-1.5F, -4.5F, -1.5F, 3F, 4F, 3F, CubeDeformation.NONE), PartPose.offsetAndRotation(3F, -8.5F, 0F, 0F, 0F, 0.25F));
+        body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(64, 0).addBox(-4F, 0F, -2F, 8F, 12F, 4F, CubeDeformation.NONE), PartPose.ZERO);
+        body.addOrReplaceChild("ruff", CubeListBuilder.create().texOffs(64, 16).addBox(-5F, -0.5F, -3F, 10F, 2F, 6F, CubeDeformation.NONE), PartPose.ZERO);
+        right_arm.addOrReplaceChild("arm", CubeListBuilder.create().texOffs(88, 0).addBox(-2F, -2F, -2F, 3F, 12F, 4F, CubeDeformation.NONE), PartPose.ZERO);
+        left_arm.addOrReplaceChild("arm", CubeListBuilder.create().texOffs(102, 0).addBox(-1F, -2F, -2F, 3F, 12F, 4F, CubeDeformation.NONE), PartPose.ZERO);
+        right_leg.addOrReplaceChild("leg", CubeListBuilder.create().texOffs(0, 16).addBox(-2F, 0F, -2F, 4F, 12F, 4F, CubeDeformation.NONE), PartPose.ZERO);
+        left_leg.addOrReplaceChild("leg", CubeListBuilder.create().texOffs(16, 16).addBox(-2F, 0F, -2F, 4F, 12F, 4F, CubeDeformation.NONE), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 128, 128);
+    }
 }

@@ -49,6 +49,11 @@
     "cobblecasino:grand_piano",
     "cobblecasino:stage_light",
     "cobblecasino:champagne_tower",
-    "cobblecasino:black_diamond_trophy"
+    "cobblecasino:black_diamond_trophy",
+    "cobblecasino:giant_roulette_hub",
+    "cobblecasino:giant_roulette_seat",
+    "cobblecasino:hilo_table",
+    "cobblecasino:double_table",
+    "cobblecasino:secret_shelf"
   ]
 }

@@ -196,6 +196,7 @@ public final class TableRound {
         spunAt = now();
         // 테이블 블록도 같이 돈다 (룰렛 휠 · 빅 휠)
         com.snolred.cobblecasino.block.Spinning.spin(level, pos, "빅 휠".equals(rules.game()) ? 66 : 72);
+        if ("큰 룰렛".equals(rules.game())) GiantWheel.spin(level, pos, r[0]);
         deadline = -1;
         lastResult.clear();
         lastMsg.clear();
@@ -223,6 +224,7 @@ public final class TableRound {
             for (var b : m.entrySet()) {
                 int mu = rules.mult(b.getKey(), r);
                 if (mu == 36 && rules.game().endsWith("룰렛")) Progress.unlock(sp, "roulette_number");
+                if (rules.game().equals("큰 룰렛")) Progress.unlock(sp, "giant_roulette");
                 if (mu == 9 && b.getKey().equals("tie") && rules.game().equals("바카라")) Progress.unlock(sp, "baccarat_tie");
                 if (mu == 41 && rules.game().equals("빅 휠")) Progress.unlock(sp, "wheel_40");
             }

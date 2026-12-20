@@ -720,6 +720,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase3_asset
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase4_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase5_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase8_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase11_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
@@ -803,7 +804,8 @@ CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 
         'arms': ('암시장', 'Black Market'), 'crash': ('엘리트라 크래시', 'Elytra Crash'), 'race': ('동물 레이스', 'Animal Race'),
         'arena': ('몹 투기장', 'Mob Arena'), 'lotto': ('복권 판매기', 'Lottery'), 'gacha': ('경품 뽑기', 'Capsule Machine'),
         'ore_shop': ('광석 상자', 'Ore Crate'), 'table_game': ('딜러 로제의 테이블', "Dealer Rose's Table"), 'drink': ('음료', 'Drinks'),
-        'passport': ('카지노 여권', 'Casino Passport'), 'office': ('카지노 사장실', 'Casino Office')}
+        'passport': ('카지노 여권', 'Casino Passport'), 'office': ('카지노 사장실', 'Casino Office'),
+        'streak': ('연승 게임', 'Streak Game')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
@@ -816,7 +818,13 @@ en[f'entity.{NS}.banker'] = 'Banker'
 ko[f'entity.{NS}.exchanger'] = '환전원'
 en[f'entity.{NS}.exchanger'] = 'Exchange Clerk'
 for e_, (k_, n_) in {'rose': ('딜러 로제', 'Dealer Rose'), 'guest': ('카지노 손님', 'Casino Guest'), 'robber': ('카지노 강도', 'Casino Robber'),
-                     'runner': ('도망친 채무자', 'Runaway Debtor')}.items():
+                     'runner': ('도망친 채무자', 'Runaway Debtor'), 'pierrette': ('딜러 피에레트', 'Dealer Pierrette'),
+                     'gambler': ('도박하는 손님', 'Gambling Guest'),
+                     'arena_chip_slime': ('칩 슬라임', 'Chip Slime'), 'arena_dice_golem': ('주사위 골렘', 'Dice Golem'),
+                     'arena_card_soldier': ('카드 병정', 'Card Soldier'), 'arena_slot_mimic': ('슬롯 미믹', 'Slot Mimic'),
+                     'arena_roulette_spider': ('룰렛 거미', 'Roulette Spider'), 'arena_neon_bat': ('네온 박쥐', 'Neon Bat'),
+                     'arena_vault_turtle': ('금고 거북', 'Vault Turtle'), 'arena_jackpot_goblin': ('잭팟 고블린', 'Jackpot Goblin'),
+                     'arena_coin_serpent': ('동전 뱀', 'Coin Serpent'), 'arena_bankrupt_ghost': ('파산 유령', 'Bankrupt Ghost')}.items():
     ko[f'entity.{NS}.{e_}'] = k_
     en[f'entity.{NS}.{e_}'] = n_
 w(os.path.join(A, 'lang', 'ko_kr.json'), ko)

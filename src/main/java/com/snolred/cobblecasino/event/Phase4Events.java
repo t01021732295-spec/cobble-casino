@@ -33,6 +33,7 @@ public final class Phase4Events {
         Crash.tickAll();
         Race.tickAll();
         Arena.tickAll();
+        com.snolred.cobblecasino.game.GiantWheel.tickAll();
         if (event.getServer().getTickCount() % 200 == 77) Lotto.tick(event.getServer());
     }
 

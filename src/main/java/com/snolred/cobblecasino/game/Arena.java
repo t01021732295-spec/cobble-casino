@@ -296,6 +296,7 @@ public final class Arena {
                 if (p != null && s != null) {
                     Wager.pay(p, s, back);
                     Wager.settle(p, "몹 투기장", t, back, pair[0].name() + " vs " + pair[1].name() + " → " + pair[winner].name() + " 승");
+                    if (pair[winner].kind() == DEBTOR && b[winner] > 0) Progress.unlock(p, "arena_debtor");
                 } else if (s != null) {
                     BankData.get(level.getServer()).burn(com.snolred.cobblecasino.bank.GameTime.day(level.getServer()), t);
                 }

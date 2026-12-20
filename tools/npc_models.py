@@ -241,8 +241,115 @@ def rose():
     return m
 
 
+# ───────────────────────── 피에레트 (0.11.0) ─────────────────────────
+P_W, P_W2, P_B, P_B2 = hexc('#f2efea'), hexc('#c9c3bc'), hexc('#26242d'), hexc('#111016')
+P_RED, P_RED2 = hexc('#cf2035'), hexc('#8f1424')
+
+
+def p_hair_px(x, y, w, h, left_white):
+    a, b = (P_W, P_W2) if left_white else (P_B, P_B2)
+    return mix(a, b, (0.0, 0.25, 0.1, 0.4)[(x * 3 + y) % 4])
+
+
+def pier_head(f, x, y, w, h):
+    if f != 'front':
+        return SKIN_D if f == 'bottom' else SKIN
+    eye_l = {3: {1: 'K', 2: 'K'}, 4: {1: 'W', 2: 'I'}, 5: {1: 'D', 2: 'I'}}
+    eye_r = {3: {5: 'K', 6: 'K'}, 4: {5: 'I', 6: 'W'}, 5: {5: 'I', 6: 'D'}}
+    for e in (eye_l, eye_r):
+        k = e.get(y, {}).get(x)
+        if k:
+            return {'K': hexc('#1b1a21'), 'W': WHITE, 'I': hexc('#d8283c'), 'D': hexc('#6a0d18')}[k]
+    if (x, y) in ((5, 6), (5, 7)):
+        return hexc('#1b1a21')   # 눈 밑 다이아 무늬
+    if y == 7 and x in (2, 3, 4):
+        return hexc('#c4374a') if x != 3 else hexc('#ffffff')   # 웃는 입
+    if y == 2:
+        return mix(SKIN, SKIN_D, 0.5)
+    return SKIN
+
+
+def pier_hat(f, x, y, w, h):
+    # 보는 사람 왼쪽 = 엔티티 오른쪽(-x) 흰색, 오른쪽 검정
+    if f == 'front':
+        return p_hair_px(x, y, w, h, x < 4) if y < 2 or (y < 3 and x % 3 == 1) else None
+    if f == 'right':
+        return p_hair_px(x, y, w, h, True)
+    if f == 'left':
+        return p_hair_px(x, y, w, h, False)
+    if f == 'back':
+        return p_hair_px(x, y, w, h, x >= 4)
+    if f == 'top':
+        return p_hair_px(x, y, w, h, x < 4)
+    return None
+
+
+def pier_bob(left_white):
+    def p(f, x, y, w, h):
+        return p_hair_px(x, y, w, h, left_white)
+    return p
+
+
+def pier_tophat(f, x, y, w, h):
+    if f in ('front', 'back', 'left', 'right') and y == h - 2:
+        return P_RED
+    return hexc('#1c1b22')
+
+
+def harlequin(f, x, y, w, h):
+    u, v = (x + y) // 2, (x - y + 40) // 2
+    return P_RED if (u + v) % 2 == 0 else P_B
+
+
+def pier_torso(f, x, y, w, h):
+    if y <= 1:
+        return WHITE if (x + y) % 2 == 0 else hexc('#ddd6cf')   # 주름 깃
+    if f == 'front' and y <= 4 and x in (3, 4):
+        return SKIN
+    if y == 11:
+        return GOLD
+    return harlequin(f, x, y, w, h)
+
+
+def pier_ruff(f, x, y, w, h):
+    if f == 'top':
+        return None
+    return WHITE if (x % 2 == 0) else hexc('#ddd6cf')
+
+
+def pier_arm(f, x, y, w, h):
+    if y <= 3:
+        return harlequin(f, x, y, w, h)   # 퍼프 소매
+    if y >= 10:
+        return WHITE   # 흰 장갑
+    return SKIN
+
+
+def pier_leg(f, x, y, w, h):
+    if y >= 10:
+        return hexc('#1c1b22') if y == 11 else P_RED   # 광대 신발
+    return P_RED if (y // 2) % 2 == 0 else WHITE        # 줄무늬 스타킹
+
+
+def pierrette():
+    m = Npc('pierrette')
+    m.add('head', 'face', -4, -8, -4, 8, 8, 8, pier_head)
+    m.add('hat', 'hair', -4, -8, -4, 8, 8, 8, pier_hat, grow=0.5)
+    m.add('head', 'bob_r', -5.0, -5, -3.5, 1, 6, 7, pier_bob(True))
+    m.add('head', 'bob_l', 4.0, -5, -3.5, 1, 6, 7, pier_bob(False))
+    m.add('head', 'tophat_brim', 0.5, -9.0, -2.5, 5, 1, 5, pier_tophat, pivot=(3, -8.5, 0), rot=(0, 0, 0.25))
+    m.add('head', 'tophat', 1.5, -13.0, -1.5, 3, 4, 3, pier_tophat, pivot=(3, -8.5, 0), rot=(0, 0, 0.25))
+    m.add('body', 'torso', -4, 0, -2, 8, 12, 4, pier_torso)
+    m.add('body', 'ruff', -5, -0.5, -3, 10, 2, 6, pier_ruff)
+    m.add('right_arm', 'arm', -2, -2, -2, 3, 12, 4, pier_arm)
+    m.add('left_arm', 'arm', -1, -2, -2, 3, 12, 4, pier_arm)
+    m.add('right_leg', 'leg', -2, 0, -2, 4, 12, 4, pier_leg)
+    m.add('left_leg', 'leg', -2, 0, -2, 4, 12, 4, pier_leg)
+    return m
+
+
 def main():
-    models = [rose()]
+    models = [rose(), pierrette()]
     parts = []
     for m in models:
         m.pack()
