@@ -744,10 +744,10 @@ for item in ['bat', 'nailed_bat', 'war_axe', 'pistol']:
     if item == 'pistol':
         # 권총은 총구(그림 오른쪽)가 앞을 보게: 칼 각도 그대로 쓰면 총구가 나를 본다
         m['display'] = {
-            'firstperson_righthand': {'rotation': [0, 90, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
-            'firstperson_lefthand': {'rotation': [0, 90, 0], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
-            'thirdperson_righthand': {'rotation': [0, -90, 90], 'translation': [0, 3, 1], 'scale': [0.85, 0.85, 0.85]},
-            'thirdperson_lefthand': {'rotation': [0, -90, 90], 'translation': [0, 3, 1], 'scale': [0.85, 0.85, 0.85]}}
+            'firstperson_righthand': {'rotation': [0, 90, 0], 'translation': [1.13, -0.22, -2.44], 'scale': [0.55, 0.55, 0.55]},
+            'firstperson_lefthand': {'rotation': [0, 90, 0], 'translation': [1.13, -0.22, -2.44], 'scale': [0.55, 0.55, 0.55]},
+            'thirdperson_righthand': {'rotation': [90, 0, 0], 'translation': [2.45, -1.92, 2.94], 'scale': [0.7, 0.7, 0.7]},
+            'thirdperson_lefthand': {'rotation': [90, 0, 0], 'translation': [2.45, -1.92, 2.94], 'scale': [0.7, 0.7, 0.7]}}
     w(os.path.join(A, 'models', 'item', item + '.json'), m)
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
 w(os.path.join(A, 'models', 'item', 'bullet.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/bullet'}})

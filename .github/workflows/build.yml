@@ -591,6 +591,9 @@ jobs:
             shot pistol-back
             xdotool key F5; sleep 2
             shot pistol-front
+            cmd "/item replace entity @s weapon.mainhand with minecraft:iron_sword"
+            sleep 2
+            shot sword-front
             xdotool key F5; sleep 1
             cmd "/item replace entity @s weapon.mainhand with minecraft:air"
             cmd "/tp @s -22.5 127 50.5 -90 35"
