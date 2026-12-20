@@ -196,9 +196,7 @@ public final class Race {
         public @Nullable String bet(ServerPlayer sp, int lane, long amount) {
             if (lane < 0 || lane >= LANES) return "";
             boolean all = amount == Wager.ALL_IN;
-            boolean unit = all;
-            for (long u : UNITS) unit |= u == amount;
-            if (!unit) return "";
+            if (!all && !Wager.isUnit(amount, UNITS)) return "";
             if (phase != Phase.OPEN) return "지금은 경주 중이에요. 다음 경주에 거세요";
             long max = Wager.maxBet(BankData.get(level.getServer()), sp);
             if (all) {

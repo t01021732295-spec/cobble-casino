@@ -27,6 +27,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
 
     private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
     private long unit = 10;
+    private boolean big;
     private int seenSpin = -1;
     private long animStart = -1;
     private float fromBase, toBase;
@@ -48,7 +49,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return unit + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
+        return unit + "|" + big + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
                 + "|" + t.getBooleanOr("ready", false);
     }
 
@@ -82,18 +83,29 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949};
         long max = t.getLongOr("max", 500L);
         boolean vvip = t.getBooleanOr("vvip", false);
-        long[] units = vvip ? RouletteGame.VVIP_UNITS : RouletteGame.UNITS;
+        long[] units = vvip || big ? com.snolred.cobblecasino.game.Wager.BIG_UNITS : RouletteGame.UNITS;
+        if (big && !vvip) {
+            colors = UiButton.BIG_COLORS;
+            text = UiButton.BIG_TEXT;
+        }
         if (unit != ALL && java.util.Arrays.stream(units).noneMatch(x -> x == unit)) unit = units[0];
         for (int i = 0; i < units.length; i++) {
             long u = units[i];
-            UiButton chip = button(u >= 10_000 ? (u / 1000) + "K" : fmt(u), BX + 56 + i * 28, BY + 72, 26, 18, UiButton.chip(colors[i], text[i]), () -> {
+            UiButton chip = button(UiButton.chipLabel(u), BX + 20 + i * 28, BY + 72, 26, 18, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
-        UiButton allChip = button("올인", BX + 168, BY + 72, 30, 18, UiButton.allIn(), () -> {
+        if (!vvip) {
+            UiButton tg = button(big ? "기본" : "큰칩", BX + 134, BY + 72, 28, 18, UiButton.bigToggle(), () -> {
+                big = !big;
+                rebuild();
+            });
+            tg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+        }
+        UiButton allChip = button("올인", BX + 166, BY + 72, 30, 18, UiButton.allIn(), () -> {
             unit = ALL;
             rebuild();
         });
@@ -274,7 +286,7 @@ public class RouletteScreen extends CasinoScreen<RouletteMenu> {
         }
         // 정보
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L), total = t.getLongOr("total", 0L);
-        UiKit.text(g, "한 번 누를 때", BX, BY + 77, 0xFFC9C0B3);
+        UiKit.text(g, "칩", BX + 4, BY + 77, 0xFFC9C0B3);
         UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " (더러운 " + fmt(dirty) + ")", BX + 2, 132, 0xFFFFC34D);
         UiKit.text(g, "건 칩 " + fmt(total), BX + 2, 142, total > 0 ? 0xFF7FE8F0 : 0xFFC9C0B3);
         int secs0 = t.getIntOr("secs", -1);

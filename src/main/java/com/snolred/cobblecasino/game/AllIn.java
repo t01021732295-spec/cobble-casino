@@ -85,6 +85,7 @@ public final class AllIn {
             sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z, 80, 0.6, 0.9, 0.6, 0.5);
             sl.sendParticles(ParticleTypes.FIREWORK, x, y + 0.6, z, 50, 0.5, 0.5, 0.5, 0.25);
             Progress.unlock(p, "all_in_win");
+            if (payout >= bet * 5) Progress.unlock(p, "all_in_big");
             if (bet >= ANNOUNCE) {
                 server.getPlayerList().broadcastSystemMessage(Component.literal("🔥 " + name + " 님이 " + game + "에 " + fmt(bet) + "칩 올인해서 "
                         + fmt(payout) + "칩을 받았어요!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);

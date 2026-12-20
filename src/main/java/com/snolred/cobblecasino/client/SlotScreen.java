@@ -41,6 +41,7 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
     private int stopped = 3;
     private boolean finished = true;
     private long shakeUntil;
+    private boolean big;
     private final List<UiButton> lockable = new ArrayList<>();
     private LeverButton lever;
 
@@ -55,7 +56,7 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return t.getLongOr("bet", 10L) + "|" + t.getLongOr("max", 500L) + "|" + t.getIntOr("free", 0) + "|" + t.getBooleanOr("allin", false)
+        return big + "|" + t.getLongOr("bet", 10L) + "|" + t.getLongOr("max", 500L) + "|" + t.getIntOr("free", 0) + "|" + t.getBooleanOr("allin", false)
                 + "|" + t.getBooleanOr("vvip", false);
     }
 
@@ -67,15 +68,27 @@ public class SlotScreen extends CasinoScreen<SlotMenu> {
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF2E8B45, 0xFF22262A};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949};
         boolean vvip = t.getBooleanOr("vvip", false), allIn = t.getBooleanOr("allin", false);
-        long[] bets = SlotGame.bets(vvip);
+        long[] bets = vvip || big ? SlotGame.VVIP_BETS : SlotGame.BETS;
+        if (big && !vvip) {
+            colors = UiButton.BIG_COLORS;
+            text = UiButton.BIG_TEXT;
+        }
         for (int i = 0; i < bets.length; i++) {
             long b = bets[i];
-            UiButton chip = button(b >= 10_000 ? (b / 1000) + "K" : fmt(b), 14 + i * 32, 166, 30, 22, UiButton.chip(colors[i], text[i]), () -> send(SlotMenu.A_BET, b, ""));
+            UiButton chip = button(UiButton.chipLabel(b), 14 + i * 28, 166, 26, 22, UiButton.chip(colors[i], text[i]), () -> send(SlotMenu.A_BET, b, ""));
             chip.setSelected(b == bet && !allIn);
             chip.active = b <= max;
             lockable.add(chip);
         }
-        UiButton allChip = button("올인", 142, 166, 32, 22, UiButton.allIn(), () -> send(SlotMenu.A_ALLIN));
+        if (!vvip) {
+            UiButton tg = button(big ? "기본" : "큰칩", 126, 166, 24, 22, UiButton.bigToggle(), () -> {
+                big = !big;
+                rebuild();
+            });
+            tg.setTooltip(Tooltip.create(Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+            lockable.add(tg);
+        }
+        UiButton allChip = button("올인", 152, 166, 24, 22, UiButton.allIn(), () -> send(SlotMenu.A_ALLIN));
         allChip.setSelected(allIn);
         allChip.setTooltip(Tooltip.create(Component.literal("켜면 다음 한 판에 가진 칩을 몽땅 걸어요 (한 판 최대까지)")));
         lockable.add(allChip);

@@ -26,6 +26,7 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
     private static final int PX = 244, PY = 24, PS = 80;
 
     private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
+    private boolean big;
     private long unit = -1;
     private int seenSpin = -1;
     private long animStart = -1;
@@ -109,7 +110,7 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return unit + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
+        return unit + "|" + big + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
                 + "|" + t.getBooleanOr("ready", false) + "|" + t.getBooleanOr("locked", false);
     }
 
@@ -137,25 +138,36 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
             text = new int[]{0xFFFFFFFF, 0xFFE9B949, 0xFFFFFFFF, 0xFF2A1D03};
         }
         long max = t.getLongOr("max", 500L);
-        for (int i = 0; i < us.length; i++) {
-            long u = us[i];
-            UiButton chip = button(fmt(u), 10 + i * 31, 168, 29, 16, UiButton.chip(colors[i], text[i]), () -> {
+        long[] units = big ? com.snolred.cobblecasino.game.Wager.BIG_UNITS : us;
+        if (big) {
+            colors = UiButton.BIG_COLORS;
+            text = UiButton.BIG_TEXT;
+        }
+        if (unit != ALL && java.util.Arrays.stream(units).noneMatch(x -> x == unit)) unit = units[0];
+        for (int i = 0; i < units.length; i++) {
+            long u = units[i];
+            UiButton chip = button(UiButton.chipLabel(u), 10 + i * 28, 168, 26, 16, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max && !locked;
         }
-        UiButton allChip = button("올인", 134, 168, 28, 16, UiButton.allIn(), () -> {
+        UiButton tg = button(big ? "기본" : "큰칩", 122, 168, 24, 16, UiButton.bigToggle(), () -> {
+            big = !big;
+            rebuild();
+        });
+        tg.setTooltip(Tooltip.create(Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+        UiButton allChip = button("올인", 148, 168, 24, 16, UiButton.allIn(), () -> {
             unit = ALL;
             rebuild();
         });
         allChip.setSelected(unit == ALL);
         allChip.active = !locked;
         allChip.setTooltip(Tooltip.create(Component.literal("고른 뒤 칸을 누르면 가진 칩을 몽땅 그 칸에 (한 판 최대까지)")));
-        UiButton clear = button("거두기", 165, 168, 34, 16, UiButton.DARK, () -> send(TableGameMenu.A_CLEAR));
+        UiButton clear = button("거두기", 175, 168, 30, 16, UiButton.DARK, () -> send(TableGameMenu.A_CLEAR));
         clear.active = t.getLongOr("total", 0L) > 0;
-        UiButton again = button("다시", 202, 168, 30, 16, UiButton.DARK, () -> send(TableGameMenu.A_REBET));
+        UiButton again = button("다시", 207, 168, 30, 16, UiButton.DARK, () -> send(TableGameMenu.A_REBET));
         again.active = t.getBooleanOr("has_last", false) && !locked;
         boolean ready = t.getBooleanOr("ready", false);
         String go = kind() == TableGames.BIG_WHEEL ? "돌리기" : "카드 받기";

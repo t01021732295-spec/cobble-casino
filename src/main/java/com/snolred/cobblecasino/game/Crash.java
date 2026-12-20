@@ -114,9 +114,7 @@ public final class Crash {
 
         public @Nullable String bet(ServerPlayer sp, long amount) {
             boolean all = amount == Wager.ALL_IN;
-            boolean unit = all;
-            for (long u : UNITS) unit |= u == amount;
-            if (!unit) return "";
+            if (!all && !Wager.isUnit(amount, UNITS)) return "";
             if (phase == Phase.FLYING) return "날아가는 중이에요. 다음 판에 거세요";
             BankData d = BankData.get(level.getServer());
             long max = Wager.maxBet(d, sp);

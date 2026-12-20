@@ -28,6 +28,22 @@ public class UiButton extends AbstractButton {
     public static final Style TEAL = new Style(0xFF2CC9B5, 0xFF138C7E, 0xFF06463F, 0xFFFFFFFF, true, Shape.SOFT);
     public static final Style FLAT_DARK = new Style(0xFF1C232D, 0xFF1C232D, 0xFF2E3846, 0xFFE6EDF3, false, Shape.FLAT);
 
+    /** 큰 칩 (1천 · 5천 · 1만 · 5만) 색 */
+    public static final int[] BIG_COLORS = {0xFFE9B949, 0xFFE0661A, 0xFF1F6FD1, 0xFF7A1FA2};
+    public static final int[] BIG_TEXT = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFE066};
+
+    /** 칩 글자: 1,000 → 1천, 10,000 → 1만 */
+    public static String chipLabel(long u) {
+        if (u >= 10_000 && u % 10_000 == 0) return (u / 10_000) + "만";
+        if (u >= 1_000 && u % 1_000 == 0) return (u / 1_000) + "천";
+        return String.format("%,d", u);
+    }
+
+    /** 작은 칩 ↔ 큰 칩 줄 바꾸기 버튼 */
+    public static UiButton.Style bigToggle() {
+        return chip(0xFF37414F, 0xFFFFE9A8);
+    }
+
     /** 올인 칩 (진홍 + 금빛 글자) */
     public static Style allIn() {
         return chip(0xFFB0102E, 0xFFFFE066);

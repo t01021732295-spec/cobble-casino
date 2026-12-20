@@ -18,6 +18,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
     private static final UiButton.Style RED_CELL = new UiButton.Style(0xFF9C1C2E, 0xFF9C1C2E, 0xFFE9B949, 0xFFFFFFFF, false, UiButton.Shape.FLAT);
 
     private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
+    private boolean big;
     private long unit = 10;
     private int seenSpin = -1;
     private long animStart = -1;
@@ -35,7 +36,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return unit + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
+        return unit + "|" + big + "|" + t.getCompoundOrEmpty("bets") + "|" + t.getBooleanOr("has_last", false) + "|" + t.getLongOr("max", 500L)
                 + "|" + t.getBooleanOr("ready", false);
     }
 
@@ -64,16 +65,27 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF22262A, 0xFF6B2FA3};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFE9B949, 0xFFFFFFFF};
         long max = t.getLongOr("max", 500L);
-        for (int i = 0; i < SicBo.UNITS.length; i++) {
-            long u = SicBo.UNITS[i];
-            UiButton chip = button(fmt(u), BX + 33 + i * 28, BY + 84, 26, 18, UiButton.chip(colors[i], text[i]), () -> {
+        long[] units = big ? com.snolred.cobblecasino.game.Wager.BIG_UNITS : SicBo.UNITS;
+        if (big) {
+            colors = UiButton.BIG_COLORS;
+            text = UiButton.BIG_TEXT;
+        }
+        if (unit != ALL && java.util.Arrays.stream(units).noneMatch(x -> x == unit)) unit = units[0];
+        for (int i = 0; i < units.length; i++) {
+            long u = units[i];
+            UiButton chip = button(UiButton.chipLabel(u), BX + 12 + i * 27, BY + 84, 25, 18, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
-        UiButton allChip = button("올인", BX + 146, BY + 84, 28, 18, UiButton.allIn(), () -> {
+        UiButton tg = button(big ? "기본" : "큰칩", BX + 120, BY + 84, 25, 18, UiButton.bigToggle(), () -> {
+            big = !big;
+            rebuild();
+        });
+        tg.setTooltip(Tooltip.create(Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+        UiButton allChip = button("올인", BX + 147, BY + 84, 26, 18, UiButton.allIn(), () -> {
             unit = ALL;
             rebuild();
         });
@@ -203,7 +215,7 @@ public class DiceScreen extends CasinoScreen<DiceMenu> {
                 }
             }
         }
-        UiKit.text(g, "누를 때", BX, BY + 89, 0xFFC9C0B3);
+        UiKit.text(g, "칩", BX + 2, BY + 89, 0xFFC9C0B3);
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L), total = t.getLongOr("total", 0L);
         UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " (더러운 " + fmt(dirty) + ") · 건 칩 " + fmt(total), 12, 140, 0xFFFFC34D);
         int secs = t.getIntOr("secs", -1);

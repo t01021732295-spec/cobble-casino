@@ -172,6 +172,10 @@ public final class Labor {
         BlockPos back = t.getBooleanOr(K + "_ret", false) ? new BlockPos(t.getIntOr(K + "_rx", 0), t.getIntOr(K + "_ry", 80), t.getIntOr(K + "_rz", 0))
                 : new BlockPos(0, 100, 0);
         for (String k : new String[]{"", "_built", "_ret", "_x", "_z", "_rx", "_ry", "_rz", "_left0"}) t.remove(K + k);
+        int times = t.getIntOr(K + "_times", 0) + 1;
+        t.putInt(K + "_times", times);
+        Progress.unlock(p, "labor_done");
+        if (times >= 3) Progress.unlock(p, "labor_3");
         cs.setDirty();
         p.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
         level.playSound(null, back, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 0.8F);

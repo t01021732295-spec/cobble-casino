@@ -83,6 +83,7 @@ public final class Vvip {
         }
         long gift = GIFT[Math.min(GIFT.length - 1, tier - TIER)];
         Perks.use(sp, GIFT_KEY);
+        Progress.unlock(sp, "concierge");
         Chips.give(sp, gift, true);
         var server = sp.level().getServer();
         BankData d = BankData.get(server);

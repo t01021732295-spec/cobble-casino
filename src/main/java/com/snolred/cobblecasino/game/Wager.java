@@ -35,6 +35,15 @@ public final class Wager {
 
     /** 화면이 "올인"으로 보내는 판돈 값. 서버가 실제 금액(가진 칩, 한 판 최대 베팅까지)으로 바꾼다 */
     public static final long ALL_IN = Long.MAX_VALUE;
+    /** 모든 베팅 화면의 큰 칩 (작은 칩과 같이 받는다. 한 판 최대를 넘으면 화면에서 꺼진다) */
+    public static final long[] BIG_UNITS = {1_000, 5_000, 10_000, 50_000};
+
+    /** 이 게임의 칩이거나 큰 칩이면 true */
+    public static boolean isUnit(long amount, long[] units) {
+        for (long u : units) if (u == amount) return true;
+        for (long u : BIG_UNITS) if (u == amount) return true;
+        return false;
+    }
 
     /**
      * 올인으로 더 올릴 수 있는 칩: min(가진 칩, 한 판 최대) - 이미 건 칩.

@@ -18,6 +18,8 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class ArenaScreen extends CasinoScreen<ArenaMenu> {
     private static final int AX = 10, AY = 24, AW = 280, AH = 100;
+    private static final long ALL = com.snolred.cobblecasino.game.Wager.ALL_IN;
+    private boolean big;
     private long unit = 10;
     private long recvMs = Util.getMillis();
     private int seenPhase = -1, lastHitSeen = -1;
@@ -48,7 +50,7 @@ public class ArenaScreen extends CasinoScreen<ArenaMenu> {
         CompoundTag t = st();
         StringBuilder sb = new StringBuilder();
         for (CompoundTag s : sides()) sb.append(s.getStringOr("name", "")).append(s.getLongOr("mine", 0L));
-        return phase() + "|" + unit + "|" + sb + "|" + t.getBooleanOr("ready", false) + "|" + t.getLongOr("total", 0L) + "|" + t.getLongOr("max", 500L);
+        return phase() + "|" + unit + "|" + big + "|" + sb + "|" + t.getBooleanOr("ready", false) + "|" + t.getLongOr("total", 0L) + "|" + t.getLongOr("max", 500L);
     }
 
     @Override
@@ -65,22 +67,33 @@ public class ArenaScreen extends CasinoScreen<ArenaMenu> {
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF2E8B45, 0xFF22262A};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949};
         long max = t.getLongOr("max", 500L);
-        for (int i = 0; i < Arena.UNITS.length; i++) {
-            long u = Arena.UNITS[i];
-            UiButton chip = button(fmt(u), 10 + i * 29, 176, 27, 18, UiButton.chip(colors[i], text[i]), () -> {
+        long[] units = big ? com.snolred.cobblecasino.game.Wager.BIG_UNITS : Arena.UNITS;
+        if (big) {
+            colors = UiButton.BIG_COLORS;
+            text = UiButton.BIG_TEXT;
+        }
+        if (unit != ALL && java.util.Arrays.stream(units).noneMatch(x -> x == unit)) unit = units[0];
+        for (int i = 0; i < units.length; i++) {
+            long u = units[i];
+            UiButton chip = button(UiButton.chipLabel(u), 10 + i * 27, 176, 25, 18, UiButton.chip(colors[i], text[i]), () -> {
                 unit = u;
                 rebuild();
             });
             chip.setSelected(u == unit);
             chip.active = u <= max;
         }
-        UiButton allChip = button("올인", 126, 176, 28, 18, UiButton.allIn(), () -> {
-            unit = com.snolred.cobblecasino.game.Wager.ALL_IN;
+        UiButton tg = button(big ? "기본" : "큰칩", 118, 176, 24, 18, UiButton.bigToggle(), () -> {
+            big = !big;
             rebuild();
         });
-        allChip.setSelected(unit == com.snolred.cobblecasino.game.Wager.ALL_IN);
+        tg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+        UiButton allChip = button("올인", 144, 176, 26, 18, UiButton.allIn(), () -> {
+            unit = ALL;
+            rebuild();
+        });
+        allChip.setSelected(unit == ALL);
         allChip.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("고른 뒤 걸기를 누르면 가진 칩을 몽땅 (한 판 최대까지)")));
-        UiButton clear = button("거두기", 157, 176, 39, 18, UiButton.DARK, () -> send(ArenaMenu.A_CLEAR));
+        UiButton clear = button("거두기", 172, 176, 26, 18, UiButton.DARK, () -> send(ArenaMenu.A_CLEAR));
         clear.active = open && t.getLongOr("total", 0L) > 0;
         boolean ready = t.getBooleanOr("ready", false);
         UiButton go = button(!open ? "경기 중" : ready ? "준비 완료" : "경기 시작!", 200, 174, 90, 22, ready || !open ? UiButton.DARK : UiButton.RED,

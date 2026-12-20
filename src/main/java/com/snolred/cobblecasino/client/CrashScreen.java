@@ -21,6 +21,7 @@ public class CrashScreen extends CasinoScreen<CrashMenu> {
     private int seenPhase = -1, seenRound = -1;
     private long crashMs = -1, launchMs = -1;
     private int autoIdx;
+    private boolean big;
     private long lastBeep;
 
     public CrashScreen(CrashMenu menu, Inventory inv, Component title) {
@@ -47,7 +48,7 @@ public class CrashScreen extends CasinoScreen<CrashMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return phase() + "|" + t.getLongOr("bet", 0L) + "|" + t.getIntOr("cashed", 0) + "|" + t.getBooleanOr("riding", false) + "|" + autoIdx
+        return big + "|" + phase() + "|" + t.getLongOr("bet", 0L) + "|" + t.getIntOr("cashed", 0) + "|" + t.getBooleanOr("riding", false) + "|" + autoIdx
                 + "|" + t.getBooleanOr("ready", false) + "|" + t.getLongOr("max", 500L);
     }
 
@@ -59,20 +60,30 @@ public class CrashScreen extends CasinoScreen<CrashMenu> {
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF2E8B45, 0xFF22262A, 0xFF6B2FA3};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE9B949, 0xFFFFFFFF};
         boolean canBet = ph != Crash.Phase.FLYING.ordinal();
-        for (int i = 0; i < Crash.UNITS.length; i++) {
-            long u = Crash.UNITS[i];
-            UiButton chip = button(u >= 1000 ? "1천" : fmt(u), 10 + i * 28, 160, 26, 18, UiButton.chip(colors[i], text[i]), () -> send(CrashMenu.A_BET, u, ""));
+        long[] units = big ? new long[]{500, 1_000, 5_000, 10_000, 50_000} : Crash.UNITS;
+        if (big) {
+            colors = new int[]{0xFF6B2FA3, 0xFFE9B949, 0xFFE0661A, 0xFF1F6FD1, 0xFF7A1FA2};
+            text = new int[]{0xFFFFFFFF, 0xFF2A1D03, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFE066};
+        }
+        for (int i = 0; i < units.length; i++) {
+            long u = units[i];
+            UiButton chip = button(UiButton.chipLabel(u), 10 + i * 25, 160, 23, 18, UiButton.chip(colors[i], text[i]), () -> send(CrashMenu.A_BET, u, ""));
             chip.active = canBet && u <= max;
         }
-        UiButton allChip = button("올인", 150, 160, 26, 18, UiButton.allIn(), () -> send(CrashMenu.A_BET, com.snolred.cobblecasino.game.Wager.ALL_IN, ""));
+        UiButton tg = button(big ? "기본" : "큰칩", 135, 160, 22, 18, UiButton.bigToggle(), () -> {
+            big = !big;
+            rebuild();
+        });
+        tg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+        UiButton allChip = button("올인", 159, 160, 22, 18, UiButton.allIn(), () -> send(CrashMenu.A_BET, com.snolred.cobblecasino.game.Wager.ALL_IN, ""));
         allChip.active = canBet;
         allChip.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("가진 칩을 몽땅 판돈에 (한 판 최대까지)")));
-        button("자동 착지 " + AUTO_LABEL[autoIdx], 179, 160, 70, 18, UiButton.DARK, () -> {
+        button("자동 착지 " + AUTO_LABEL[autoIdx], 184, 160, 66, 18, UiButton.DARK, () -> {
             autoIdx = (autoIdx + 1) % AUTO_LABEL.length;
             send(CrashMenu.A_AUTO, autoIdx, "");
             rebuild();
         });
-        UiButton clear = button("거두기", 252, 160, 38, 18, UiButton.DARK, () -> send(CrashMenu.A_CLEAR));
+        UiButton clear = button("거두기", 253, 160, 37, 18, UiButton.DARK, () -> send(CrashMenu.A_CLEAR));
         clear.active = canBet && t.getLongOr("bet", 0L) > 0;
         boolean riding = t.getBooleanOr("riding", false) && t.getIntOr("cashed", 0) == 0;
         if (riding) {

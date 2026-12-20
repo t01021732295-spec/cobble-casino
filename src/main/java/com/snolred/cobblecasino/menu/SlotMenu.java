@@ -80,9 +80,7 @@ public class SlotMenu extends CasinoMenu {
             }
         }
         if (action == A_BET) {
-            boolean valid = false;
-            for (long b : bets()) valid |= b == amount;
-            if (!valid) return;
+            if (!Wager.isUnit(amount, bets())) return;
             if (amount > max) {
                 fail("지금 등급은 한 판에 " + fmt(max) + "칩까지예요");
                 return;

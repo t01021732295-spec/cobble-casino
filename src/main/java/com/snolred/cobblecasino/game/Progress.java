@@ -59,7 +59,18 @@ public final class Progress {
             new Ach("black_diamond", "블랙 다이아몬드", "최고 등급 달성", 10000, true),
             new Ach("all_in_win", "배짱 승부", "가진 칩을 모두 걸고(올인) 이기기", 1000, false),
             new Ach("all_in_lose", "빈털터리", "올인했다가 몽땅 잃기 (위로금)", 300, false),
-            new Ach("vvip_room", "VVIP 손님", "VVIP 룸에서 한 판 하기", 1500, true));
+            new Ach("vvip_room", "VVIP 손님", "VVIP 룸에서 한 판 하기", 1500, true),
+            new Ach("all_in_big", "인생 역전", "올인해서 판돈의 5배 이상 받기", 3000, true),
+            new Ach("big_chip", "큰손", "한 판에 1만 칩 이상 걸기", 1500, false),
+            new Ach("whale", "고래", "한 판에 5만 칩 이상 걸기", 3000, true),
+            new Ach("bet_1m", "VIP 단골", "누적 베팅 100만 칩", 5000, true),
+            new Ach("bet_10m", "카지노의 전설", "누적 베팅 1,000만 칩", 20000, true),
+            new Ach("shark_borrow", "위험한 거래", "사채를 처음 빌리기", 100, false),
+            new Ach("shark_big", "간 큰 채무자", "사채를 한 번에 100만 칩 이상 빌리기", 500, false),
+            new Ach("labor_done", "노동의 대가", "흑요석 광산에서 풀려나기", 500, false),
+            new Ach("labor_3", "광산 단골", "강제 노동 3번 마치기", 1000, false),
+            new Ach("concierge", "VVIP 대접", "VVIP 컨시어지 선물 받기", 500, false),
+            new Ach("vvip_drink", "샴페인 서비스", "VVIP 바에서 공짜 음료 받기", 300, false));
 
     /** 서로 다른 게임으로 세는 이름 (하우스 테이블 표시는 앞부분만) */
     public static final int ALL_GAMES = 12;
@@ -119,6 +130,8 @@ public final class Progress {
         if (payout >= bet * 10) unlock(p, "x10");
         if (net >= 10_000) unlock(p, "big_win");
         if (bet >= 5_000) unlock(p, "high_roller");
+        if (bet >= 10_000) unlock(p, "big_chip");
+        if (bet >= 50_000) unlock(p, "whale");
         if (r.streakW >= 5) unlock(p, "streak5");
         if (r.streakL >= 10) unlock(p, "unlucky10");
         if (r.games.size() >= ALL_GAMES) unlock(p, "all_games");
@@ -137,6 +150,8 @@ public final class Progress {
         BankData bd = BankData.get(server);
         long total = bd.totalBet(p.getUUID());
         if (total >= 100_000) unlock(p, "bet_100k");
+        if (total >= 1_000_000) unlock(p, "bet_1m");
+        if (total >= 10_000_000) unlock(p, "bet_10m");
         int tier = bd.tierOf(p.getUUID());
         if (tier >= 6) unlock(p, "vip");
         if (tier >= 10) unlock(p, "black_diamond");

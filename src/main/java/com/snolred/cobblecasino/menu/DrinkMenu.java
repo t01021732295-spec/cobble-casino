@@ -97,6 +97,7 @@ public class DrinkMenu extends CasinoMenu {
                 }
                 if (action == A_FREE && vvipFree(sp) > 0) {
                     Perks.use(sp, com.snolred.cobblecasino.game.Vvip.DRINK_KEY);
+                    com.snolred.cobblecasino.game.Progress.unlock(sp, "vvip_drink");
                     Chips.giveStack(sp, new ItemStack(ModItems.DRINKS.get(d.id()).get()));
                     sound(SoundEvents.BOTTLE_FILL, 1.2F);
                     ok("VVIP 서비스: " + d.name() + " 한 잔! (오늘 " + vvipFree(sp) + "잔 더 공짜)");

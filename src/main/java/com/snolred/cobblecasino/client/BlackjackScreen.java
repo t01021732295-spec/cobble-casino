@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** 블랙잭 화면: 위에 딜러 카드, 아래 내 손패(스플릿하면 2개), 버튼 히트·스탠드·더블·스플릿 */
 public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
+    private boolean big;
     private int seenRound = -1;
     private int seenPhase = -1;
     private final DealAnim dealFx = new DealAnim();
@@ -20,7 +21,7 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
     @Override
     protected String layoutKey() {
         CompoundTag t = st();
-        return t.getIntOr("phase", 0) + "|" + t.getLongOr("pending", 0L) + "|" + t.getBooleanOr("can_double", false) + "|"
+        return big + "|" + t.getIntOr("phase", 0) + "|" + t.getLongOr("pending", 0L) + "|" + t.getBooleanOr("can_double", false) + "|"
                 + t.getBooleanOr("can_split", false) + "|" + t.getIntOr("active", 0) + "|" + t.getLongOr("max", 0L) + "|"
                 + t.getBooleanOr("dealer_here", true) + "|" + t.getLongOr("last_bet", 0L);
     }
@@ -45,15 +46,25 @@ public class BlackjackScreen extends CasinoScreen<BlackjackMenu> {
         int[] colors = {0xFFF2F2F2, 0xFFC8243A, 0xFF22262A, 0xFF6B2FA3};
         int[] text = {0xFF2A1D03, 0xFFFFFFFF, 0xFFE9B949, 0xFFFFFFFF};
         long max = t.getLongOr("max", 500L), pending = t.getLongOr("pending", 0L);
-        for (int i = 0; i < BlackjackMenu.UNITS.length; i++) {
-            long u = BlackjackMenu.UNITS[i];
-            UiButton chip = button(fmt(u), 10 + i * 29, 184, 27, 22, UiButton.chip(colors[i], text[i]), () -> send(BlackjackMenu.A_ADD, u, ""));
+        long[] units = big ? com.snolred.cobblecasino.game.Wager.BIG_UNITS : BlackjackMenu.UNITS;
+        if (big) {
+            colors = UiButton.BIG_COLORS;
+            text = UiButton.BIG_TEXT;
+        }
+        for (int i = 0; i < units.length; i++) {
+            long u = units[i];
+            UiButton chip = button(UiButton.chipLabel(u), 10 + i * 26, 184, 24, 22, UiButton.chip(colors[i], text[i]), () -> send(BlackjackMenu.A_ADD, u, ""));
             chip.active = pending + u <= max;
         }
-        UiButton allChip = button("올인", 126, 184, 28, 22, UiButton.allIn(), () -> send(BlackjackMenu.A_ADD, com.snolred.cobblecasino.game.Wager.ALL_IN, ""));
+        UiButton tg = button(big ? "기본" : "큰칩", 114, 184, 24, 22, UiButton.bigToggle(), () -> {
+            big = !big;
+            rebuild();
+        });
+        tg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("작은 칩 ↔ 큰 칩 (1천 · 5천 · 1만 · 5만)")));
+        UiButton allChip = button("올인", 140, 184, 26, 22, UiButton.allIn(), () -> send(BlackjackMenu.A_ADD, com.snolred.cobblecasino.game.Wager.ALL_IN, ""));
         allChip.active = pending < max;
         allChip.setTooltip(net.minecraft.client.gui.components.Tooltip.create(net.minecraft.network.chat.Component.literal("가진 칩을 몽땅 판돈에 (한 판 최대까지)")));
-        UiButton clear = button("거두기", 157, 184, 36, 22, UiButton.DARK, () -> send(BlackjackMenu.A_CLEAR));
+        UiButton clear = button("거두기", 168, 184, 26, 22, UiButton.DARK, () -> send(BlackjackMenu.A_CLEAR));
         clear.active = pending > 0;
         long last = t.getLongOr("last_bet", 0L);
         UiButton deal = button(pending > 0 ? "딜 · " + fmt(pending) : last > 0 ? "같은 판돈 딜" : "딜", 196, 184, 94, 22, UiButton.RED,

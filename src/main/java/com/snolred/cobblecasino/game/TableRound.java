@@ -121,9 +121,7 @@ public final class TableRound {
     public @Nullable String bet(ServerPlayer sp, String k, long amount) {
         if (!rules.validKey(k)) return "";
         if (amount != Wager.ALL_IN) {
-            boolean unitOk = false;
-            for (long u : rules.units()) unitOk |= u == amount;
-            if (!unitOk) return "";
+            if (!Wager.isUnit(amount, rules.units())) return "";
         }
         if (animating()) return "지난 판 결과가 나오는 중이에요";
         CasinoState.House h = house();

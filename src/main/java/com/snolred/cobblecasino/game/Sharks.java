@@ -76,6 +76,8 @@ public final class Sharks {
                     amount - chips, "코블 사채"));
         }
         bd.mint(day, amount);
+        Progress.unlock(sp, "shark_borrow");
+        if (amount >= 1_000_000) Progress.unlock(sp, "shark_big");
         return new Result(true, GameTime.fmt(amount) + "칩. 게임 " + (s.dueDay + 1) + "일까지 " + GameTime.fmt(s.owed) + "칩 가져와. 늦으면… 사람 보낸다");
     }
 

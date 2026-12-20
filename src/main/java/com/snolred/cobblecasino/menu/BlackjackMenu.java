@@ -94,9 +94,7 @@ public class BlackjackMenu extends CasinoMenu {
             case A_ADD -> {
                 if (phase == 1) return;
                 boolean all = amount == Wager.ALL_IN;
-                boolean ok = all;
-                for (long u : UNITS) ok |= u == amount;
-                if (!ok) return;
+                if (!all && !Wager.isUnit(amount, UNITS)) return;
                 long max = House.maxBetAt(d, sp, h);
                 if (all) {
                     amount = Wager.allInRoom(sp, max, pending);

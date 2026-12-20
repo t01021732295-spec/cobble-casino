@@ -164,9 +164,7 @@ public final class Arena {
         public @Nullable String bet(ServerPlayer sp, int side, long amount) {
             if (side < 0 || side > 1) return "";
             boolean all = amount == Wager.ALL_IN;
-            boolean unit = all;
-            for (long u : UNITS) unit |= u == amount;
-            if (!unit) return "";
+            if (!all && !Wager.isUnit(amount, UNITS)) return "";
             if (phase != Phase.OPEN) return "지금은 싸우는 중이에요. 다음 경기에 거세요";
             long max = Wager.maxBet(BankData.get(level.getServer()), sp);
             if (all) {
