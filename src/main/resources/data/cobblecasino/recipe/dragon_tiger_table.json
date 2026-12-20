@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "PGP",
+    "P P"
+  ],
+  "key": {
+    "W": "minecraft:red_wool",
+    "P": "minecraft:dark_oak_planks",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:dragon_tiger_table",
+    "count": 1
+  }
+}

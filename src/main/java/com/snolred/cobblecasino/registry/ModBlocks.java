@@ -37,10 +37,10 @@ public final class ModBlocks {
 
     // ───────── 1단계: 게임 블록 ─────────
     public static final DeferredBlock<TwoPartBlock> SLOT_MACHINE = BLOCKS.registerBlock("slot_machine",
-            p -> new TwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.SlotMenu::open), true),
+            p -> new com.snolred.cobblecasino.block.SpinTwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.SlotMenu::open), true),
             () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 9));
     public static final DeferredBlock<com.snolred.cobblecasino.block.QuadBlock> ROULETTE_TABLE = BLOCKS.registerBlock("roulette_table",
-            p -> new com.snolred.cobblecasino.block.QuadBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.RouletteMenu::open),
+            p -> new com.snolred.cobblecasino.block.SpinQuadBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.RouletteMenu::open),
                     net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 14, 16)),
             () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
     public static final DeferredBlock<TwoPartBlock> PRIZE_SHELF = BLOCKS.registerBlock("prize_shelf",
@@ -115,6 +115,47 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.Block> MYSTERY_ORE = BLOCKS.registerBlock("mystery_ore",
             net.minecraft.world.level.block.Block::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(s -> 4));
+
+    // ───────── 0.8.0: 새 테이블 게임 · 음료 · 목표 · 경영 · 장식 ─────────
+    public static final DeferredBlock<TwoPartBlock> BACCARAT_TABLE = BLOCKS.registerBlock("baccarat_table",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.entity.RoseEntity.wrap(com.snolred.cobblecasino.game.TableGames.BACCARAT), false),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<TwoPartBlock> DRAGON_TIGER_TABLE = BLOCKS.registerBlock("dragon_tiger_table",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.entity.RoseEntity.wrap(com.snolred.cobblecasino.game.TableGames.DRAGON_TIGER), false),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion());
+    public static final DeferredBlock<TwoPartBlock> BIG_WHEEL = BLOCKS.registerBlock("big_wheel",
+            p -> new com.snolred.cobblecasino.block.SpinTwoPartBlock(p, com.snolred.cobblecasino.entity.RoseEntity.wrap(com.snolred.cobblecasino.game.TableGames.BIG_WHEEL), true),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 10));
+    public static final DeferredBlock<TwoPartBlock> DRINK_MACHINE = BLOCKS.registerBlock("drink_machine",
+            p -> new TwoPartBlock(p, com.snolred.cobblecasino.menu.DrinkMenu.opener(com.snolred.cobblecasino.game.Drinks.MACHINE), true),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 10));
+    public static final DeferredBlock<ServiceBlock> COFFEE_MACHINE = BLOCKS.registerBlock("coffee_machine",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.menu.DrinkMenu.opener(com.snolred.cobblecasino.game.Drinks.COFFEE)),
+            () -> sturdy(Blocks.IRON_BLOCK).noOcclusion());
+    public static final DeferredBlock<ServiceBlock> BAR_COUNTER = BLOCKS.registerBlock("bar_counter",
+            p -> new ServiceBlock(p, com.snolred.cobblecasino.menu.DrinkMenu.opener(com.snolred.cobblecasino.game.Drinks.BAR)),
+            () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 5));
+    public static final DeferredBlock<ServiceBlock> HALL_OF_FAME = BLOCKS.registerBlock("hall_of_fame",
+            p -> new ServiceBlock(p, (sp, pos) -> com.snolred.cobblecasino.menu.PassportMenu.open(sp, pos, 0)),
+            () -> sturdy(Blocks.GOLD_BLOCK).noOcclusion().lightLevel(s -> 12));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.OfficeBlock> CASINO_OFFICE = BLOCKS.registerBlock("casino_office",
+            com.snolred.cobblecasino.block.OfficeBlock::new, () -> sturdy(Blocks.DARK_OAK_PLANKS).noOcclusion().lightLevel(s -> 6));
+    public static final DeferredBlock<com.snolred.cobblecasino.block.VipCurtainBlock> HIGHROLLER_CURTAIN = BLOCKS.registerBlock("highroller_curtain",
+            p -> new com.snolred.cobblecasino.block.VipCurtainBlock(p, 9), () -> curtain());
+
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> VELVET_ROPE = deco8("velvet_rope", Blocks.GOLD_BLOCK, 0);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> POTTED_PALM = deco8("potted_palm", Blocks.OAK_LEAVES, 0);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> SECURITY_CAMERA = deco8("security_camera", Blocks.IRON_BLOCK, 3);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> CHIP_STACK = deco8("chip_stack", Blocks.POLISHED_DIORITE, 0);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> COCKTAIL_TABLE = deco8("cocktail_table", Blocks.DARK_OAK_PLANKS, 0);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> GRAND_PIANO = deco8("grand_piano", Blocks.DARK_OAK_PLANKS, 0);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> STAGE_LIGHT = deco8("stage_light", Blocks.IRON_BLOCK, 15);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> CHAMPAGNE_TOWER = deco8("champagne_tower", Blocks.GLASS, 6);
+    public static final DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> BLACK_DIAMOND_TROPHY = deco8("black_diamond_trophy", Blocks.GOLD_BLOCK, 9);
+
+    private static DeferredBlock<com.snolred.cobblecasino.block.DecoBlock> deco8(String id, net.minecraft.world.level.block.Block base, int light) {
+        return BLOCKS.registerBlock(id, com.snolred.cobblecasino.block.DecoBlock::new, () -> deco(base).noOcclusion().lightLevel(s -> light));
+    }
 
     private static BlockBehaviour.Properties curtain() {
         return BlockBehaviour.Properties.of().sound(net.minecraft.world.level.block.SoundType.WOOL).strength(2.0F, 3_600_000.0F).noOcclusion();

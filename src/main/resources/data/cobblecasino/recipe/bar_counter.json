@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QQQ",
+    "PBP",
+    "PPP"
+  ],
+  "key": {
+    "Q": "minecraft:quartz_slab",
+    "B": "minecraft:glass_bottle",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:bar_counter",
+    "count": 3
+  }
+}

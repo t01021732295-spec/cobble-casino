@@ -719,6 +719,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase2_asset
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase3_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase4_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase5_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase8_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
@@ -729,11 +730,12 @@ BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_cou
                'loan_shark_desk': 'loan_shark_desk', 'jackpot_board': 'jackpot_board', 'black_market': 'black_market', 'vip_curtain': 'vip_curtain', 'vvip_curtain': 'vvip_curtain',
                'crash_launcher': 'crash_launcher', 'race_gate': 'race_gate', 'arena_cage': 'arena_cage', 'lotto_machine': 'lotto_machine',
                'gacha_machine': 'gacha_machine', 'ore_crate': 'ore_crate', 'mystery_ore': 'mystery_ore'}
+BLOCK_ITEMS.update(NEW_ITEMS)
 for item, model in BLOCK_ITEMS.items():
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{model}'}})
 
 SIMPLE_ITEMS = [c[0] for c in CHIPS] + ['dirty_' + c[0] for c in CHIPS] + ['check'] + [c[0] + '_card' for c in CARDS] + \
-    ['casino_map', 'lucky_rabbit_foot', 'neon_jacket', 'gold_party_hat']
+    ['casino_map', 'lucky_rabbit_foot', 'neon_jacket', 'gold_party_hat'] + list(DRINK_NAMES) + ROSE_ITEMS
 for item in SIMPLE_ITEMS:
     w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{item}'}})
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
@@ -770,10 +772,15 @@ BLOCKS = {'exchange_counter': ('환전소 카운터', 'Exchange Counter'), 'bank
           'crash_launcher': ('크래시 발사대', 'Crash Launcher'), 'race_gate': ('레이스 출발대', 'Race Starting Gate'),
           'arena_cage': ('투기장 우리', 'Arena Cage'), 'lotto_machine': ('복권 판매기', 'Lottery Machine'),
           'gacha_machine': ('뽑기 머신', 'Capsule Machine'), 'ore_crate': ('광석 상자', 'Ore Crate'), 'mystery_ore': ('미확인 광석', 'Mystery Ore')}
+BLOCKS.update(NEW_BLOCKS)
 PRIZE_ITEMS = {'casino_map': ('카지노 지도', 'Casino Map'), 'lucky_rabbit_foot': ('행운의 토끼발', 'Lucky Rabbit Foot'),
                'neon_jacket': ('네온 재킷', 'Neon Jacket'), 'gold_party_hat': ('금빛 파티 모자', 'Golden Party Hat'),
                'bat': ('빠따', 'Baseball Bat'), 'nailed_bat': ('못 박은 빠따', 'Nailed Bat'), 'war_axe': ('무기용 도끼', 'War Axe'),
                'pistol': ('권총', 'Pistol'), 'bullet': ('탄환', 'Bullet')}
+PRIZE_ITEMS.update(DRINK_NAMES)
+for r_, (k_, e_) in zip(ROSE_ITEMS, [('기본', 'Calm'), ('기쁨', 'Happy'), ('자신만만', 'Confident'), ('비웃음', 'Smug'), ('실망', 'Disappointed'),
+                                       ('깜짝 놀람', 'Surprised')]):
+    PRIZE_ITEMS[r_] = ('딜러 로제 초상 (' + k_ + ')', 'Dealer Rose Portrait (' + e_ + ')')
 for i, (k, e) in PRIZE_ITEMS.items():
     ko[f'item.{NS}.{i}'] = k
     en[f'item.{NS}.{i}'] = e
@@ -787,7 +794,8 @@ CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 
         'coin_duel': ('동전 결투', 'Coin Duel'), 'vault_door': ('금고 털기', 'Vault Heist'), 'loan_shark': ('사채업자', 'Loan Shark'),
         'arms': ('암시장', 'Black Market'), 'crash': ('엘리트라 크래시', 'Elytra Crash'), 'race': ('동물 레이스', 'Animal Race'),
         'arena': ('몹 투기장', 'Mob Arena'), 'lotto': ('복권 판매기', 'Lottery'), 'gacha': ('경품 뽑기', 'Capsule Machine'),
-        'ore_shop': ('광석 상자', 'Ore Crate')}
+        'ore_shop': ('광석 상자', 'Ore Crate'), 'table_game': ('딜러 로제의 테이블', "Dealer Rose's Table"), 'drink': ('음료', 'Drinks'),
+        'passport': ('카지노 여권', 'Casino Passport'), 'office': ('카지노 사장실', 'Casino Office')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
@@ -799,6 +807,10 @@ ko[f'entity.{NS}.banker'] = '은행원'
 en[f'entity.{NS}.banker'] = 'Banker'
 ko[f'entity.{NS}.exchanger'] = '환전원'
 en[f'entity.{NS}.exchanger'] = 'Exchange Clerk'
+for e_, (k_, n_) in {'rose': ('딜러 로제', 'Dealer Rose'), 'guest': ('카지노 손님', 'Casino Guest'), 'robber': ('카지노 강도', 'Casino Robber'),
+                     'runner': ('도망친 채무자', 'Runaway Debtor')}.items():
+    ko[f'entity.{NS}.{e_}'] = k_
+    en[f'entity.{NS}.{e_}'] = n_
 w(os.path.join(A, 'lang', 'ko_kr.json'), ko)
 w(os.path.join(A, 'lang', 'en_us.json'), en)
 
@@ -819,7 +831,8 @@ for b in BLOCKS:
         # 캐면 event.Phase4Events 가 광물을 뿌린다 (블록 자체는 안 나옴)
         w(os.path.join(D, 'loot_table', 'blocks', b + '.json'), {'type': 'minecraft:block', 'pools': [], 'random_sequence': f'{NS}:blocks/{b}'})
         continue
-    loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf', 'card_table', 'dice_table'), b in ('roulette_table', 'vault_door'))
+    loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf', 'card_table', 'dice_table', 'baccarat_table', 'dragon_tiger_table',
+                  'big_wheel', 'drink_machine'), b in ('roulette_table', 'vault_door'))
 
 # ───────── 레시피 ─────────
 def shaped(name, pattern, key, count=1):
@@ -863,6 +876,24 @@ shaped('lotto_machine', ['GPG', 'RCR', 'IRI'], {'G': 'minecraft:gold_ingot', 'P'
 shaped('gacha_machine', ['GGG', 'GCG', 'RIR'], {'G': 'minecraft:glass', 'C': 'minecraft:chest', 'R': 'minecraft:red_concrete', 'I': 'minecraft:iron_ingot'})
 shaped('ore_crate', ['PSP', 'PCP', 'PPP'], {'P': 'minecraft:dark_oak_planks', 'S': 'minecraft:stone', 'C': 'minecraft:chest'})
 shaped('bat', ['  L', ' L ', 'S  '], {'L': '#minecraft:logs', 'S': 'minecraft:string'})
+# 0.9.0
+shaped('baccarat_table', ['WWW', 'PGP', 'P P'], {'W': 'minecraft:blue_wool', 'P': 'minecraft:dark_oak_planks', 'G': 'minecraft:gold_ingot'})
+shaped('dragon_tiger_table', ['WWW', 'PGP', 'P P'], {'W': 'minecraft:red_wool', 'P': 'minecraft:dark_oak_planks', 'G': 'minecraft:gold_ingot'})
+shaped('big_wheel', ['GCG', 'CWC', 'PPP'], {'G': 'minecraft:gold_ingot', 'C': 'minecraft:clock', 'W': 'minecraft:white_wool', 'P': 'minecraft:dark_oak_planks'})
+shaped('drink_machine', ['IGI', 'IBI', 'IRI'], {'I': 'minecraft:iron_ingot', 'G': 'minecraft:glass_pane', 'B': 'minecraft:glass_bottle', 'R': 'minecraft:redstone'})
+shaped('coffee_machine', ['III', 'BCB', 'PPP'], {'I': 'minecraft:iron_ingot', 'B': 'minecraft:bucket', 'C': 'minecraft:cocoa_beans', 'P': 'minecraft:dark_oak_planks'})
+shaped('bar_counter', ['QQQ', 'PBP', 'PPP'], {'Q': 'minecraft:quartz_slab', 'B': 'minecraft:glass_bottle', 'P': 'minecraft:dark_oak_planks'}, 3)
+shaped('hall_of_fame', ['GGG', 'GTG', 'GGG'], {'G': 'minecraft:gold_ingot', 'T': 'minecraft:item_frame'})
+shaped('casino_office', ['BIG', 'PPP', 'P P'], {'B': 'minecraft:book', 'I': 'minecraft:ink_sac', 'G': 'minecraft:gold_ingot', 'P': 'minecraft:dark_oak_planks'})
+shaped('highroller_curtain', ['GKG', 'KKK', 'KKK'], {'G': 'minecraft:gold_block', 'K': 'minecraft:black_wool'}, 6)
+shaped('velvet_rope', [' G ', ' G ', 'GRG'], {'G': 'minecraft:gold_ingot', 'R': 'minecraft:red_wool'}, 2)
+shaped('potted_palm', ['LLL', ' S ', ' F '], {'L': 'minecraft:jungle_leaves', 'S': 'minecraft:jungle_log', 'F': 'minecraft:flower_pot'})
+shaped('security_camera', ['III', 'IGR', ' I '], {'I': 'minecraft:iron_ingot', 'G': 'minecraft:glass_pane', 'R': 'minecraft:redstone'})
+shaped('chip_stack', ['CC', 'CC'], {'C': f'{NS}:white_chip'})
+shaped('cocktail_table', ['QQQ', ' G ', ' G '], {'Q': 'minecraft:quartz_slab', 'G': 'minecraft:gold_ingot'})
+shaped('grand_piano', ['BBB', 'BNB', 'B B'], {'B': 'minecraft:black_concrete', 'N': 'minecraft:note_block'})
+shaped('stage_light', ['IGI', ' I ', ' I '], {'I': 'minecraft:iron_ingot', 'G': 'minecraft:glowstone'})
+shaped('champagne_tower', [' G ', 'GGG', 'GGG'], {'G': 'minecraft:glass_bottle'})
 w(os.path.join(D, 'recipe', 'bullet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
                                              'ingredients': ['minecraft:iron_ingot', 'minecraft:gunpowder'],
                                              'result': {'id': f'{NS}:bullet', 'count': 6}})

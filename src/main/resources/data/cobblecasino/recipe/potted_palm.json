@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    " S ",
+    " F "
+  ],
+  "key": {
+    "L": "minecraft:jungle_leaves",
+    "S": "minecraft:jungle_log",
+    "F": "minecraft:flower_pot"
+  },
+  "result": {
+    "id": "cobblecasino:potted_palm",
+    "count": 1
+  }
+}

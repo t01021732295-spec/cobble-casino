@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GKG",
+    "KKK",
+    "KKK"
+  ],
+  "key": {
+    "G": "minecraft:gold_block",
+    "K": "minecraft:black_wool"
+  },
+  "result": {
+    "id": "cobblecasino:highroller_curtain",
+    "count": 6
+  }
+}

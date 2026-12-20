@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "PGP",
+    "P P"
+  ],
+  "key": {
+    "W": "minecraft:blue_wool",
+    "P": "minecraft:dark_oak_planks",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:baccarat_table",
+    "count": 1
+  }
+}

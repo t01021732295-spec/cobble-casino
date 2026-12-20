@@ -23,7 +23,20 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.StaffEntity>> EXCHANGER = ENTITIES.registerEntityType("exchanger",
             com.snolred.cobblecasino.entity.StaffEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.RoseEntity>> ROSE = ENTITIES.registerEntityType("rose",
+            com.snolred.cobblecasino.entity.RoseEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.GuestEntity>> GUEST = ENTITIES.registerEntityType("guest",
+            com.snolred.cobblecasino.entity.GuestEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.RobberEntity>> ROBBER = ENTITIES.registerEntityType("robber",
+            com.snolred.cobblecasino.entity.RobberEntity::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.snolred.cobblecasino.entity.RunnerEntity>> RUNNER = ENTITIES.registerEntityType("runner",
+            com.snolred.cobblecasino.entity.RunnerEntity::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).clientTrackingRange(10));
+
     public static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(ROSE.get(), DealerEntity.createAttributes().build());
+        event.put(GUEST.get(), DealerEntity.createAttributes().build());
+        event.put(ROBBER.get(), com.snolred.cobblecasino.entity.RobberEntity.createAttributes().build());
+        event.put(RUNNER.get(), com.snolred.cobblecasino.entity.RunnerEntity.createAttributes().build());
         event.put(DEALER.get(), DealerEntity.createAttributes().build());
         event.put(COLLECTOR.get(), CollectorEntity.createAttributes().build());
         event.put(BANKER.get(), DealerEntity.createAttributes().build());

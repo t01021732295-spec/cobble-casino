@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QQQ",
+    " G ",
+    " G "
+  ],
+  "key": {
+    "Q": "minecraft:quartz_slab",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "cobblecasino:cocktail_table",
+    "count": 1
+  }
+}

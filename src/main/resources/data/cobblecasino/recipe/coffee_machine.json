@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "BCB",
+    "PPP"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:bucket",
+    "C": "minecraft:cocoa_beans",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:coffee_machine",
+    "count": 1
+  }
+}

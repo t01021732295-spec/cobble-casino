@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/grand_piano"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/grand_piano",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/grand_piano",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/grand_piano",
+      "y": 270
+    }
+  }
+}

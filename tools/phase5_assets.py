@@ -194,28 +194,32 @@ SHAPES['chandelier'] = {0: [[2, 4, 2, 14, 16, 14]]}
 SHAPES['rabbit_statue'] = {0: [[3, 0, 3, 13, 16, 13]]}
 
 
-lines = []
-for key in sorted(SHAPES):
-    parts = SHAPES[key]
-    arr = ', '.join('{' + ', '.join('{' + ', '.join('%gD' % v for v in b) + '}' for b in parts.get(p, [])) + '}' for p in range(max(parts) + 1))
-    lines.append(f'        m.put("{key}", new double[][][]{{{arr}}});')
-JAVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'snolred', 'cobblecasino', 'block', 'ShapeData.java')
-with open(JAVA, 'w', encoding='utf-8') as fh:
-    fh.write('''package com.snolred.cobblecasino.block;
+def write_shapes():
+    lines = []
+    for key in sorted(SHAPES):
+        parts = SHAPES[key]
+        arr = ', '.join('{' + ', '.join('{' + ', '.join('%gD' % v for v in b) + '}' for b in parts.get(p, [])) + '}' for p in range(max(parts) + 1))
+        lines.append(f'        m.put("{key}", new double[][][]{{{arr}}});')
+    JAVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'snolred', 'cobblecasino', 'block', 'ShapeData.java')
+    with open(JAVA, 'w', encoding='utf-8') as fh:
+        fh.write('''package com.snolred.cobblecasino.block;
 
-import java.util.HashMap;
-import java.util.Map;
+    import java.util.HashMap;
+    import java.util.Map;
 
-/** tools/phase5_assets.py 가 만든 표: 블록 이름 → 부분 → 상자들 (북쪽을 보는 모델 좌표, 픽셀). 직접 고치지 말 것. */
-final class ShapeData {
-    private ShapeData() {}
+    /** tools/phase5_assets.py 가 만든 표: 블록 이름 → 부분 → 상자들 (북쪽을 보는 모델 좌표, 픽셀). 직접 고치지 말 것. */
+    final class ShapeData {
+        private ShapeData() {}
 
-    static final Map<String, double[][][]> BOXES = build();
+        static final Map<String, double[][][]> BOXES = build();
 
-    private static Map<String, double[][][]> build() {
-        Map<String, double[][][]> m = new HashMap<>();
-''' + '\n'.join(lines) + '''
-        return m;
+        private static Map<String, double[][][]> build() {
+            Map<String, double[][][]> m = new HashMap<>();
+    ''' + '\n'.join(lines) + '''
+            return m;
+        }
     }
-}
-''')
+    ''')
+
+
+write_shapes()

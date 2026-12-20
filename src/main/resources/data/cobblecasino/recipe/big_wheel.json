@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "CWC",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:clock",
+    "W": "minecraft:white_wool",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:big_wheel",
+    "count": 1
+  }
+}

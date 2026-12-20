@@ -71,6 +71,10 @@ public class VaultDoorMenu extends CasinoMenu {
             Perks.use(sp, Perks.VAULT);
         }
         int[] code = {Wager.RNG.nextInt(10), Wager.RNG.nextInt(10), Wager.RNG.nextInt(10)};
+        // 금고 개방 사건 중에는 번호가 우연히 맞을 확률이 5배 (1,000분의 1 → 200분의 1)
+        if (com.snolred.cobblecasino.game.Happenings.vaultOpen() && Wager.RNG.nextInt(250) == 0) {
+            for (int i = 0; i < 3; i++) code[i] = text.charAt(i) - '0';
+        }
         int hit = 0;
         for (int i = 0; i < 3; i++) if (text.charAt(i) - '0' == code[i]) hit++;
         clicks = hit;
@@ -93,6 +97,7 @@ public class VaultDoorMenu extends CasinoMenu {
             level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("🚨 " + sp.getName().getString() + " 님이 잃은 칩 금고를 털었어요! "
                     + fmt(win) + "칩 (전부 더러운 칩)").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
             ok("금고가 열렸어요! " + fmt(win) + "칩을 쓸어 담았어요 (더러운 칩)");
+            com.snolred.cobblecasino.game.Progress.unlock(sp, "vault");
         } else {
             d.record(day(), sp.getName().getString(), "금고 털기", cost, 0, detail);
             for (int i = 0; i < hit; i++) sound(SoundEvents.TRIPWIRE_CLICK_ON, 1.4F + i * 0.2F);

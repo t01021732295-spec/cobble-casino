@@ -15,7 +15,9 @@ public final class ModTabs {
             .title(Component.translatable("itemGroup.cobblecasino"))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             .icon(() -> ModItems.CHIPS.get(5).get().getDefaultInstance())
-            .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(item -> {
+                if (!ModItems.hidden(item.get())) output.accept(item.get());
+            }))
             .build());
 
     private ModTabs() {}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIG",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "B": "minecraft:book",
+    "I": "minecraft:ink_sac",
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "cobblecasino:casino_office",
+    "count": 1
+  }
+}

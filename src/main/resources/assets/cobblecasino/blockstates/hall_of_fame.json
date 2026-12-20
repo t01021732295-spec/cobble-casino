@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cobblecasino:block/hall_of_fame"
+    },
+    "facing=east": {
+      "model": "cobblecasino:block/hall_of_fame",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cobblecasino:block/hall_of_fame",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cobblecasino:block/hall_of_fame",
+      "y": 270
+    }
+  }
+}
