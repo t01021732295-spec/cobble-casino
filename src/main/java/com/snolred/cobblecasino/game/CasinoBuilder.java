@@ -121,6 +121,11 @@ public final class CasinoBuilder {
         }
     }
 
+    /** 색 블록 (26.x 이름표가 바뀌어도 되게 아이디로 찾는다) */
+    private static Block mc(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
+    }
+
     private void deco(Block b, int lx, int ly, int lz, int k) {
         set(lx, ly, lz, face(b.defaultBlockState(), dir(k)));
     }
@@ -352,7 +357,7 @@ public final class CasinoBuilder {
     private void stage() {
         for (int x = 49; x <= 68; x++) for (int z = 16; z <= 24; z++) {
             boolean edge = x == 49 || z == 16;
-            set(x, -1, z, edge ? Blocks.GOLD_BLOCK : (x + z) % 2 == 0 ? Blocks.RED_CONCRETE : Blocks.RED_TERRACOTTA);
+            set(x, -1, z, edge ? Blocks.GOLD_BLOCK : (x + z) % 2 == 0 ? mc("red_concrete") : mc("red_terracotta"));
         }
         deco(ModBlocks.GRAND_PIANO.get(), 58, 0, 20, 2);
         one(ModBlocks.GOLD_STOOL.get(), 58, 19, 0);
@@ -392,8 +397,8 @@ public final class CasinoBuilder {
 
     /** 오른쪽 가운데: 테이블 홀 (x 47~68, z 27~45). 룰렛 3 · 바카라 2 · 드래곤 타이거 2 · 블랙잭 · 홀덤 */
     private void tableHall() {
-        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 == 0) set(x, -1, z, Blocks.RED_CARPET);
-        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 != 0) set(x, -1, z, Blocks.GREEN_TERRACOTTA);
+        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 == 0) set(x, -1, z, mc("red_carpet"));
+        for (int x = 47; x <= 68; x++) for (int z = 27; z <= 45; z++) if ((x + z) % 7 != 0) set(x, -1, z, mc("green_terracotta"));
         for (int i = 0; i < 3; i++) roulette(49 + i * 6, 28, 2);
         // 바카라 · 드래곤 타이거: 딜러 로제가 테이블 뒤에 선다
         int[][] rt = {{49, 34, 0}, {55, 34, 0}, {61, 34, 1}, {49, 40, 1}};
@@ -429,7 +434,7 @@ public final class CasinoBuilder {
         one(ModBlocks.COFFEE_MACHINE.get(), 21, 67, 2);
         for (int x = 15; x <= 20; x += 2) one(ModBlocks.GOLD_STOOL.get(), x, 66, 0);
         deco(ModBlocks.POTTED_PALM.get(), 21, 0, 59, 0);
-        room(1, 64, 7, 68, ModBlocks.VVIP_CURTAIN.get(), 3, Blocks.QUARTZ_BLOCK, Blocks.PURPLE_CARPET);
+        room(1, 64, 7, 68, ModBlocks.VVIP_CURTAIN.get(), 3, Blocks.QUARTZ_BLOCK, mc("purple_carpet"));
         one(ModBlocks.GOLD_STOOL.get(), 3, 66, 0);
         deco(ModBlocks.CHAMPAGNE_TOWER.get(), 5, 0, 67, 2);
         deco(ModBlocks.CHIP_STACK.get(), 2, 0, 67, 2);
@@ -446,7 +451,7 @@ public final class CasinoBuilder {
         }
 
         // 오른쪽 가운데: 하이롤러 룸 (x 44~55, 블랙 다이아몬드 카드만)
-        room(44, 58, 55, 68, ModBlocks.HIGHROLLER_CURTAIN.get(), 49, Blocks.BLACK_CONCRETE, Blocks.BLACK_CARPET);
+        room(44, 58, 55, 68, ModBlocks.HIGHROLLER_CURTAIN.get(), 49, mc("black_concrete"), mc("black_carpet"));
         for (int x = 45; x <= 54; x++) set(x, -1, 63, Blocks.GOLD_BLOCK);
         BlockPos hb = two(ModBlocks.BACCARAT_TABLE.get(), 47, 62, 2, false);
         rose(hb);
