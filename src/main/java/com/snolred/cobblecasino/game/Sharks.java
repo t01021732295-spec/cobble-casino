@@ -43,7 +43,8 @@ public final class Sharks {
     public static int stage(MinecraftServer server, CasinoState.Shark s) {
         long late = daysLate(server, s);
         if (late <= 0) return 0;
-        return (int) Math.min(8, late + s.kills);
+        // 0.10.0: 단계 제한 없음 (연체 하루 + 수금꾼을 쓰러뜨린 수만큼 계속 오른다)
+        return (int) Math.min(1_000_000, late + s.kills);
     }
 
     public static Result borrow(ServerPlayer sp, long amount) {

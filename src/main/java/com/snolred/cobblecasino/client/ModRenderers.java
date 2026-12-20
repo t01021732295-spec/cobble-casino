@@ -31,7 +31,12 @@ public final class ModRenderers {
         private final Identifier tex;
 
         public Person(EntityRendererProvider.Context ctx, String name) {
-            super(ctx, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+            this(ctx, name, ModelLayers.PLAYER);
+        }
+
+        /** 전용 모델 층을 쓰는 사람 (예: 로제) */
+        public Person(EntityRendererProvider.Context ctx, String name, net.minecraft.client.model.geom.ModelLayerLocation layer) {
+            super(ctx, new HumanoidModel<>(ctx.bakeLayer(layer)), 0.5F);
             this.tex = Identifier.fromNamespaceAndPath(CobbleCasino.MODID, "textures/entity/" + name + ".png");
         }
 

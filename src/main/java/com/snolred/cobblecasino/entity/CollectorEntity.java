@@ -69,10 +69,13 @@ public class CollectorEntity extends Vindicator {
     public void setup(ServerPlayer target, int stage) {
         this.getPersistentData().putString(DEBTOR, target.getUUID().toString());
         this.getPersistentData().putInt(STAGE, stage);
-        set(Attributes.MAX_HEALTH, 30 + stage * 15);
-        set(Attributes.ATTACK_DAMAGE, 5 + stage * 1.5);
+        // 단계 제한 없음: 체력 · 공격력 · 방어 강도가 계속 오른다 (게임 속성 최댓값에서 멈춤)
+        set(Attributes.MAX_HEALTH, Math.min(1024.0, 30 + stage * 15.0));
+        set(Attributes.ATTACK_DAMAGE, Math.min(2048.0, 5 + stage * 1.5));
         set(Attributes.MOVEMENT_SPEED, Math.min(0.5, 0.36 + stage * 0.02));
-        set(Attributes.ARMOR, Math.min(20, stage * 3));
+        set(Attributes.ARMOR, Math.min(30.0, stage * 3.0));
+        set(Attributes.ARMOR_TOUGHNESS, Math.min(20.0, Math.max(0, stage - 8) * 1.0));
+        set(Attributes.KNOCKBACK_RESISTANCE, Math.min(1.0, 0.4 + Math.max(0, stage - 8) * 0.05));
         this.setHealth(this.getMaxHealth());
         ItemStack weapon = new ItemStack(stage >= 3 ? ModItems.PISTOL.get() : stage == 2 ? ModItems.WAR_AXE.get() : ModItems.BAT.get());
         this.setItemSlot(EquipmentSlot.MAINHAND, weapon);
@@ -131,7 +134,7 @@ public class CollectorEntity extends Vindicator {
                     Vec3 q = from.add(step.scale(i));
                     level.sendParticles(ParticleTypes.SMOKE, q.x, q.y, q.z, 1, 0, 0, 0, 0);
                 }
-                if (this.random.nextFloat() < 0.7F) t.hurtServer(level, level.damageSources().mobAttack(this), 4.0F + stage());
+                if (this.random.nextFloat() < 0.7F) t.hurtServer(level, level.damageSources().mobAttack(this), 4.0F + Math.min(1000, stage()));
             }
         }
     }

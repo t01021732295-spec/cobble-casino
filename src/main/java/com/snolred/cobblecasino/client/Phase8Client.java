@@ -22,9 +22,18 @@ public final class Phase8Client {
         event.register(ModMenus.OFFICE.get(), OfficeScreen::new);
     }
 
+    /** 0.10.0: 로제 전용 모델 (머리카락 · 드레스 상자를 덧붙인 단순한 모델) */
+    public static final net.minecraft.client.model.geom.ModelLayerLocation ROSE_LAYER = new net.minecraft.client.model.geom.ModelLayerLocation(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(CobbleCasino.MODID, "rose"), "main");
+
+    @SubscribeEvent
+    static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ROSE_LAYER, NpcModels::rose);
+    }
+
     @SubscribeEvent
     static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.ROSE.get(), ctx -> new ModRenderers.Person<>(ctx, "rose"));
+        event.registerEntityRenderer(ModEntities.ROSE.get(), ctx -> new ModRenderers.Person<>(ctx, "rose_model", ROSE_LAYER));
         event.registerEntityRenderer(ModEntities.GUEST.get(), ctx -> new ModRenderers.Person<>(ctx, "guest"));
         event.registerEntityRenderer(ModEntities.ROBBER.get(), ctx -> new ModRenderers.Person<>(ctx, "robber"));
         event.registerEntityRenderer(ModEntities.RUNNER.get(), ctx -> new ModRenderers.Person<>(ctx, "runner"));
