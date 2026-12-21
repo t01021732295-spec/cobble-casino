@@ -1,0 +1,69 @@
+[05:03:56] [main/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates cobblecasino%%/home/runner/work/cobble-casino/cobble-casino/build/classes/java/main:cobblecasino%%/home/runner/work/cobble-casino/cobble-casino/build/resources/main from env
+[05:03:56] [main/DEBUG] [ne.ne.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file main with {cobblecasino} mods - versions {0.11.1}
+		Cobble Casino 0.11.1 (cobblecasino)
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/anvil/error.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/cartography_table/error.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/grindstone/error.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/loom/error.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/smithing/error.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/icon/ping_unknown.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/world_list/error.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/world_list/error_highlighted.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/misc/unknown_pack.png since it's from a different Minecraft distribution.
+[05:03:56] [ForkJoinPool.commonPool-worker-1/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/misc/unknown_server.png since it's from a different Minecraft distribution.
+ - cobblecasino (composite(folder(/home/runner/work/cobble-casino/cobble-casino/build/classes/java/main), folder(/home/runner/work/cobble-casino/cobble-casino/build/resources/main)))
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/anvil/error.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/cartography_table/error.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/grindstone/error.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/loom/error.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/container/smithing/error.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/icon/ping_unknown.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/world_list/error.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/gui/sprites/world_list/error_highlighted.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/misc/unknown_pack.png since it's from a different Minecraft distribution.
+[05:03:58] [background-scan-handler-2/DEBUG] [ne.ne.fm.lo.mo.lo.GameLocator/]: Masking access to assets/minecraft/textures/misc/unknown_server.png since it's from a different Minecraft distribution.
+[05:04:04] [main/DEBUG] [ne.ne.fm.ja.FMLModContainer/LOADING]: Creating FMLModContainer instance for cobblecasino with entrypoints [com.snolred.cobblecasino.CobbleCasino]
+[05:04:04] [modloading-worker-0/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Config file cobblecasino-synced.toml for cobblecasino tracking
+[05:04:04] [modloading-worker-0/DEBUG] [ne.ne.fm.ja.AutomaticEventSubscriber/LOADING]: Attempting to inject @EventBusSubscriber classes into the eventbus for cobblecasino
+[05:04:07] [Server thread/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Loaded TOML config file /home/runner/work/cobble-casino/cobble-casino/run/config/cobblecasino-synced.toml
+[05:04:07] [Server thread/DEBUG] [ne.ne.fm.co.ConfigTracker/CONFIG]: Watching TOML config file /home/runner/work/cobble-casino/cobble-casino/run/config/cobblecasino-synced.toml for changes
+[05:04:10] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.943s)! For help, type "help"
+[05:04:26] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] BLOCKS_OK
+[05:04:28] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] ATM_PAIR_OK
+[05:04:34] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Cobble Bank ATM has the following entity data: {count: 1, id: "cobblecasino:atm"}
+[05:04:40] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Cobble Bank ATM has the following entity data: {count: 1, id: "cobblecasino:atm"}
+[05:04:53] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] GAMES_OK
+[05:04:56] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] ROULETTE_QUAD_OK
+[05:05:03] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Roulette Table has the following entity data: {count: 1, id: "cobblecasino:roulette_table"}
+[05:05:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] ROULETTE_BREAK_OK
+[05:05:20] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] GAMES2_OK
+[05:05:21] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Dealer] DEALER_SPAWN_OK
+[05:05:22] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Debt Collector] COLLECTOR_SPAWN_OK
+[05:05:23] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Banker] BANKER_SPAWN_OK
+[05:05:24] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Exchange Clerk] EXCHANGER_SPAWN_OK
+[05:05:25] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] JACKPOT_BOARD_OK
+[05:05:29] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] VAULT_BIG_OK
+[05:05:30] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Lost Chip Vault Door has the following entity data: {count: 1, id: "cobblecasino:vault_door"}
+[05:05:38] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] NEW_BLOCKS_OK
+[05:05:53] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Block cobblecasino:velvet_rope does not have property 'facing'
+[05:06:00] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] NEW09_BLOCKS_OK
+[05:06:01] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Dealer Rose] ROSE_SUMMON_OK
+[05:06:02] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Casino Robber] ROBBER_SUMMON_OK
+[05:06:03] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Runaway Debtor] RUNNER_SUMMON_OK
+[05:06:04] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Casino Guest] GUEST_SUMMON_OK
+[05:06:09] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 도박 전용 모드 켜짐: 처음 들어오면 시작 칩 5,000칩, 칩이 100 아래면 하루 한 번 1,000칩 (GAMBLE_MODE_ON)
+[05:06:09] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 도박 전용 모드 꺼짐: 칩은 자원 환전으로만 들어와요 (GAMBLE_MODE_OFF)
+[05:06:11] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: POKER_EVAL_OK 9175040 7340037 4390912
+[05:06:11] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: WAGER_SPLIT_OK 30/170 30/20
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: NEWGAMES_OK
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: ── 코블 카지노 경제 (게임 1일째) ──
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 서버 칩 총량 0 (만든 0 · 없앤 0)
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 세탁 중 0명 · 찾아갈 칩 0
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 공유 잭팟 5,000 · 잃은 칩 금고 0 · 게임 기록 0건
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Dropped 1 [Exchange Counter] from loot table cobblecasino:blocks/exchange_counter
+[05:06:18] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Exchange Counter has the following entity data: {count: 1, id: "cobblecasino:exchange_counter"}
+[05:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: ── 코블 카지노 경제 (게임 1일째) ──
+[05:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 서버 칩 총량 0 (만든 0 · 없앤 0)
+[05:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 세탁 중 0명 · 찾아갈 칩 0
+[05:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: 공유 잭팟 5,000 · 잃은 칩 금고 0 · 게임 기록 0건
+[05:06:21] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Incorrect argument for command
