@@ -113,6 +113,13 @@ public final class Phase8Events {
             case "baccarat" -> com.snolred.cobblecasino.menu.TableGameMenu.open(sp, pos, com.snolred.cobblecasino.game.TableGames.BACCARAT);
             case "dragon" -> com.snolred.cobblecasino.menu.TableGameMenu.open(sp, pos, com.snolred.cobblecasino.game.TableGames.DRAGON_TIGER);
             case "wheel" -> com.snolred.cobblecasino.menu.TableGameMenu.open(sp, pos, com.snolred.cobblecasino.game.TableGames.BIG_WHEEL);
+            case "wheel2" -> {
+                // 2층처럼 피에레트가 맡은 빅 휠: 발밑 한 칸 앞에 빅 휠을 놓고 피에레트를 세운 뒤 연다
+                var at = pos.relative(sp.getDirection());
+                sp.level().setBlockAndUpdate(at, com.snolred.cobblecasino.registry.ModBlocks.BIG_WHEEL.get().defaultBlockState());
+                com.snolred.cobblecasino.entity.PierretteEntity.spawn(sp.level(), at);
+                com.snolred.cobblecasino.menu.TableGameMenu.open(sp, at, com.snolred.cobblecasino.game.TableGames.BIG_WHEEL);
+            }
             case "drink" -> com.snolred.cobblecasino.menu.DrinkMenu.opener(com.snolred.cobblecasino.game.Drinks.MACHINE).accept(sp, pos);
             case "bar" -> com.snolred.cobblecasino.menu.DrinkMenu.opener(com.snolred.cobblecasino.game.Drinks.BAR).accept(sp, pos);
             case "pass" -> com.snolred.cobblecasino.menu.PassportMenu.open(sp, pos, 0);

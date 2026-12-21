@@ -619,6 +619,12 @@ jobs:
             cmd "/casino ui8 hilo"
             sleep 1
             shot ui-hilo
+            sleep 5
+            shot ui-hilo-idle
+            xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 wheel2"
+            sleep 2
+            shot ui-wheel-pierrette
             xdotool key Escape; sleep 1.5
             cmd "/casino ui8 double"
             sleep 1

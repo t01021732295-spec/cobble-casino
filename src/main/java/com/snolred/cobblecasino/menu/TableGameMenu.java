@@ -110,6 +110,21 @@ public class TableGameMenu extends CasinoMenu {
         }
     }
 
+    private int pierretteCheck = -1;
+    private boolean pierrette;
+
+    /** 이 테이블 뒤에 선 딜러가 피에레트인지 (2층 빅 휠). 1초에 한 번만 찾는다 */
+    private boolean pierrette() {
+        BlockPos at = pos;
+        if (player == null || at == null) return false;
+        if (pierretteCheck < 0 || player.tickCount - pierretteCheck >= 20) {
+            pierretteCheck = player.tickCount;
+            pierrette = !player.level().getEntitiesOfClass(com.snolred.cobblecasino.entity.PierretteEntity.class,
+                    new net.minecraft.world.phys.AABB(at).inflate(3), e -> at.equals(e.table())).isEmpty();
+        }
+        return pierrette;
+    }
+
     @Override
     protected void write(CompoundTag t) {
         if (pos == null || !(player.level() instanceof ServerLevel)) return;
@@ -117,6 +132,7 @@ public class TableGameMenu extends CasinoMenu {
         BankData d = bank();
         var me = player.getUUID();
         t.putInt("kind", kind);
+        t.putBoolean("pierrette", pierrette());
         CompoundTag b = new CompoundTag();
         var mine = r.bets.get(me);
         if (mine != null) mine.forEach(b::putLong);

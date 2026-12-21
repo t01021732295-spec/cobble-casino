@@ -13,11 +13,12 @@ import net.minecraft.world.item.ItemStack;
  * 그림은 textures/gui/rose/*.png (160×160, 흰 배경을 뺀 감정 컷)를 화면에 바로 그린다. PNG 만 바꾸면 그림이 바뀐다.
  * 연출 (화면 안에서만, 가벼움): 표정이 바뀔 때 부드럽게 넘어가기, 숨 쉬듯 살짝 움직이기, 손님이 이기면 금빛 반짝임과 카드 무늬가 흩날리고,
  * 손님이 지면 초상 둘레가 잠깐 어두워진다. 입자는 최대 40개.
+ * 0.11.1: 같은 틀로 딜러 피에레트(2층 하이로우 · 빅 휠)도 그린다 ({@link #pierrette()}). 그림은 textures/gui/pierrette/*.png.
  */
 public final class Rose {
     public enum Mood { IDLE, HAPPY, DEAL, SMUG, SULK, SHOCK }
 
-    private static final String[][] LINES = {
+    private static final String[][] ROSE_LINES = {
             {"자, 걸어 보세요. 운은 대담한 사람을 좋아하거든요", "오늘은 누가 저를 이겨 볼까요?", "카드는 거짓말을 안 해요. 저는 가끔 하지만요"},
             {"어서 와요. 오늘 운이 좋아 보이는데요?", "또 오셨네요. 반가워요", "본전이네요. 한 판 더 할까요?"},
             {"카드 나갑니다", "숨 참으세요", "자, 갑니다"},
@@ -25,10 +26,35 @@ public final class Rose {
             {"흥, 운이 좋으시네요", "다음 판은 안 봐줘요", "이번엔 제가 졌네요"},
             {"잠깐, 이게 맞아요?!", "말도 안 돼… 대박이네요", "어머, 제 테이블이 털렸어요!"}};
 
-    private static final net.minecraft.resources.Identifier[] TEX = new net.minecraft.resources.Identifier[Mood.values().length];
+    private static final String[][] PIERRETTE_LINES = {
+            {"자, 다음 묘기는 손님 차례예요", "높을까, 낮을까? 무대는 준비됐어요", "피에레트의 서커스에 어서 오세요"},
+            {"어서 와요! 관객이 와야 공연이 시작되죠", "또 오셨네요? 반가워요!", "본전이에요. 앙코르 한 번 더?"},
+            {"자, 막이 오릅니다!", "두구두구두구…", "눈 떼지 마세요!"},
+            {"에헤, 이번 막은 제 승리!", "아깝다~ 다음 공연도 보러 오세요", "광대는 웃고, 칩은 제 거예요"},
+            {"흥, 오늘 관객이 너무 잘하잖아요", "다음 막에선 안 봐줄 거예요", "치… 박수는 쳐 드릴게요"},
+            {"에엑?! 이건 각본에 없었는데요!", "말도 안 돼! 최고의 묘기예요!", "제 무대가 뒤집혔어요!"}};
 
-    static {
-        for (Mood m : Mood.values()) TEX[m.ordinal()] = com.snolred.cobblecasino.CobbleCasino.id("textures/gui/rose/" + m.name().toLowerCase(java.util.Locale.ROOT) + ".png");
+    private final String name;
+    private final String[][] lines;
+    private final int frameTop, frameBottom;
+    private final net.minecraft.resources.Identifier[] tex = new net.minecraft.resources.Identifier[Mood.values().length];
+
+    private Rose(String folder, String name, String[][] lines, int frameTop, int frameBottom) {
+        this.name = name;
+        this.lines = lines;
+        this.frameTop = frameTop;
+        this.frameBottom = frameBottom;
+        for (Mood m : Mood.values()) tex[m.ordinal()] = com.snolred.cobblecasino.CobbleCasino.id("textures/gui/" + folder + "/" + m.name().toLowerCase(java.util.Locale.ROOT) + ".png");
+    }
+
+    /** 딜러 로제 (1층 바카라 · 드래곤 타이거 · 빅 휠) */
+    public Rose() {
+        this("rose", "딜러 로제", ROSE_LINES, 0xFF4A1020, 0xFF1C0A12);
+    }
+
+    /** 딜러 피에레트 (2층 하이로우 · 빅 휠): 보라 · 검정 서커스 천 틀 */
+    public static Rose pierrette() {
+        return new Rose("pierrette", "딜러 피에레트", PIERRETTE_LINES, 0xFF3A2456, 0xFF120E1C);
     }
 
     /** 160×160 그림 (화면 비율 2 에서 한 점 = 한 픽셀) */
@@ -45,8 +71,8 @@ public final class Rose {
         });
     }
 
-    public static String line(Mood m, int seed) {
-        String[] l = LINES[m.ordinal()];
+    public String line(Mood m, int seed) {
+        String[] l = lines[m.ordinal()];
         return l[Math.floorMod(seed, l.length)];
     }
 
@@ -68,7 +94,7 @@ public final class Rose {
         }
         float t = Math.min(1F, (now - changedAt) / 260F);
         UiKit.round(g, x - 2, y - 2, size + 4, size + 4, 3, 0xFF0B0A0D);
-        UiKit.roundGradient(g, x - 1, y - 1, size + 2, size + 2, 3, 0xFF4A1020, 0xFF1C0A12);
+        UiKit.roundGradient(g, x - 1, y - 1, size + 2, size + 2, 3, frameTop, frameBottom);
         // 숨 쉬기: 아주 조금 오르내리고 커졌다 작아진다
         float br = (float) Math.sin(now / 900.0);
         float sc = size / 16F * (1F + 0.012F * br);
@@ -95,7 +121,7 @@ public final class Rose {
         UiKit.outline(g, x - 1, y - 1, size + 2, size + 2, m == Mood.SHOCK || m == Mood.SULK ? pulseGold(now) : 0xFF8A6A1E);
         drawBits(g, now);
         UiKit.round(g, x + 4, y + size - 9, size - 8, 11, 2, 0xE01B0A10);
-        UiKit.center(g, "딜러 로제", x + size / 2, y + size - 7, 0xFFFFE9A8);
+        UiKit.center(g, name, x + size / 2, y + size - 7, 0xFFFFE9A8);
     }
 
     private static int pulseGold(long now) {
@@ -103,14 +129,14 @@ public final class Rose {
         return UiKit.mix(0xFF8A6A1E, 0xFFFFE9A8, k);
     }
 
-    private static void drawTex(GuiGraphicsExtractor g, Mood m, int x, float y, float scale, int size, float alpha) {
+    private void drawTex(GuiGraphicsExtractor g, Mood m, int x, float y, float scale, int size, float alpha) {
         if (alpha <= 0.01F) return;
         float off = (size - TS * scale) / 2F;
         int a = Math.max(0, Math.min(255, (int) (alpha * 255)));
         g.pose().pushMatrix();
         g.pose().translate(x + off, y + off);
         g.pose().scale(scale, scale);
-        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEX[m.ordinal()], 0, 0, 0F, 0F, TS, TS, TS, TS, TS, TS, (a << 24) | 0xFFFFFF);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex[m.ordinal()], 0, 0, 0F, 0F, TS, TS, TS, TS, TS, TS, (a << 24) | 0xFFFFFF);
         g.pose().popMatrix();
     }
 

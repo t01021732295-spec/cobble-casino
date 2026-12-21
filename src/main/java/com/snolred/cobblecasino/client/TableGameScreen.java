@@ -13,7 +13,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 바카라 · 드래곤 타이거 · 빅 휠 화면. 왼쪽은 테이블(카드나 바퀴), 아래는 배팅 칸, 오른쪽은 딜러 로제 초상과 한마디.
+ * 바카라 · 드래곤 타이거 · 빅 휠 화면. 왼쪽은 테이블(카드나 바퀴), 아래는 배팅 칸, 오른쪽은 딜러 초상과 한마디 (1층 로제, 2층 빅 휠은 피에레트).
  * 결과는 서버가 보낸 값만 쓰고, 화면은 그 결과까지 카드를 한 장씩 뒤집거나 바퀴를 돌리는 연출만 한다.
  */
 public class TableGameScreen extends CasinoScreen<TableGameMenu> {
@@ -219,7 +219,12 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
         }
     }
 
-    private final Rose rose = new Rose();
+    private final Rose rose = new Rose(), pierrette = Rose.pierrette();
+
+    /** 2층 빅 휠은 피에레트가 맡는다 (서버가 테이블 뒤 딜러를 보고 알려 준다) */
+    private Rose dealer() {
+        return st().getBooleanOr("pierrette", false) ? pierrette : rose;
+    }
     private final long openedAt = Util.getMillis();
 
     private Rose.Mood mood() {
@@ -249,7 +254,7 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
         UiKit.outline(g, x + 9, y + 25, 220, 86, 0xFF8A6A1E);
         UiKit.round(g, x + PX - 4, y + PY + PS + 6, PS + 8, 52, 3, FELT2);
         UiKit.round(g, x + 6, y + 188, w - 12, 20, 2, FELT);
-        rose.draw(g, x + PX, y + PY, PS, mood());
+        dealer().draw(g, x + PX, y + PY, PS, mood());
     }
 
     @Override
@@ -279,9 +284,9 @@ public class TableGameScreen extends CasinoScreen<TableGameMenu> {
                 UiKit.outline(g, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, c);
             }
         }
-        // 로제
+        // 딜러 (로제 · 피에레트)
         Rose.Mood m = mood();
-        List<FormattedCharSequence> lines = font.split(Component.literal(Rose.line(m, lineSeed)), PS + 2);
+        List<FormattedCharSequence> lines = font.split(Component.literal(dealer().line(m, lineSeed)), PS + 2);
         for (int i = 0; i < Math.min(4, lines.size()); i++) g.text(font, lines.get(i), PX - 1, PY + PS + 10 + i * 10, 0xFFF4EFE6, false);
         long clean = t.getLongOr("clean", 0L), dirty = t.getLongOr("dirty", 0L), total = t.getLongOr("total", 0L);
         UiKit.text(g, "가진 칩 " + fmt(clean + dirty) + " · 건 칩 " + fmt(total), 10, 192, 0xFFFFC34D);

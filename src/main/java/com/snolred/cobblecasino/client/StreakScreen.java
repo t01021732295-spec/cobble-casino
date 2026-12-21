@@ -6,10 +6,42 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** 하이로우(카드 한 장 크게) · 더블 오어 낫싱(동전 크게): 위에 판돈, 아래 버튼 줄 */
+/**
+ * 하이로우(카드 한 장 크게) · 더블 오어 낫싱(동전 크게): 위에 판돈, 아래 버튼 줄.
+ * 0.11.1: 하이로우는 오른쪽에 딜러 피에레트 초상과 한마디 (표정 6가지, 로제와 같은 틀).
+ */
 public class StreakScreen extends CasinoScreen<StreakMenu> {
+    /** 왼쪽 게임 판 너비 (하이로우는 오른쪽에 초상 칸이 더 붙는다) */
+    private static final int BODY = 262;
+    private static final int PX = 268, PY = 24, PS = 80;
+    private final Rose pierrette = Rose.pierrette();
+    private final long openedAt = net.minecraft.util.Util.getMillis();
+    private final int lineSeed = (int) (Math.random() * 100);
+    private int seenSteps = -1;
+    private long stepAt;
+
     public StreakScreen(StreakMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, 262, 200);
+        super(menu, inv, title, menu.kind() == StreakMenu.HILO ? 356 : BODY, 200);
+    }
+
+    /** 피에레트 표정: 판이 돌면 진행, 손님이 맞히면 잠깐 실망, 크게 불어나면 깜짝, 손님이 지면 비웃음 */
+    private Rose.Mood mood() {
+        CompoundTag t = st();
+        long now = net.minecraft.util.Util.getMillis();
+        int steps = t.getIntOr("steps", 0);
+        if (steps != seenSteps) {
+            if (seenSteps >= 0 && steps > seenSteps) stepAt = now;
+            seenSteps = steps;
+        }
+        long bet = Math.max(1L, t.getLongOr("bet", 0L)), pot = t.getLongOr("pot", 0L);
+        if (t.getBooleanOr("playing", false)) {
+            if (pot >= bet * 5) return Rose.Mood.SHOCK;
+            return steps > 0 && now - stepAt < 1500 ? Rose.Mood.SULK : Rose.Mood.DEAL;
+        }
+        int result = t.getIntOr("result", 0);
+        if (result == 2) return Rose.Mood.SMUG;
+        if (result == 1) return pot >= bet * 5 ? Rose.Mood.SHOCK : pot > bet ? Rose.Mood.SULK : Rose.Mood.HAPPY;
+        return now - openedAt < 4000 ? Rose.Mood.HAPPY : Rose.Mood.IDLE;
     }
 
     private boolean hilo() {
@@ -57,8 +89,12 @@ public class StreakScreen extends CasinoScreen<StreakMenu> {
         int x = leftPos, y = topPos;
         if (hilo()) UiKit.device(g, x, y, w, h, 0xFF2B1F3A, 0xFF15101E);   // 피에레트의 보라 · 검정 서커스 천
         else UiKit.device(g, x, y, w, h, 0xFF1A1A1F, 0xFF060608);        // 비밀 방: 검정 + 금
-        UiKit.round(g, x + 10, y + 24, w - 20, 108, 4, hilo() ? 0xFF1B4D35 : 0xFF101014);
-        UiKit.outline(g, x + 10, y + 24, w - 20, 108, 0xFFD9A22E);
+        UiKit.round(g, x + 10, y + 24, BODY - 20, 108, 4, hilo() ? 0xFF1B4D35 : 0xFF101014);
+        UiKit.outline(g, x + 10, y + 24, BODY - 20, 108, 0xFFD9A22E);
+        if (hilo()) {
+            UiKit.round(g, x + PX - 4, y + PY + PS + 6, PS + 8, 52, 3, 0xFF1B1428);
+            pierrette.draw(g, x + PX, y + PY, PS, mood());
+        }
         CompoundTag t = st();
         boolean playing = t.getBooleanOr("playing", false);
         if (hilo()) {
@@ -124,5 +160,9 @@ public class StreakScreen extends CasinoScreen<StreakMenu> {
         for (int v : h) sb.append(hilo ? faceOf(v) : (v == 1 ? "앞" : "뒤")).append(' ');
         UiKit.text(g, sb.toString().trim(), 14, 118, 0xFFE6EDF3);
         message(g, 10, 168, w - 20);
+        if (hilo) {
+            var lines = font.split(Component.literal(pierrette.line(mood(), lineSeed)), PS + 2);
+            for (int i = 0; i < Math.min(4, lines.size()); i++) g.text(font, lines.get(i), PX - 1, PY + PS + 10 + i * 10, 0xFFF4EFE6, false);
+        }
     }
 }
