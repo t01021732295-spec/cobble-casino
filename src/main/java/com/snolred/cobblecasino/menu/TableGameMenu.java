@@ -51,7 +51,7 @@ public class TableGameMenu extends CasinoMenu {
             if (kind == TableGames.BACCARAT && !Perks.has(sp, BACCARAT_TIER)) {
                 m.message = "바카라는 " + Tiers.NAME[BACCARAT_TIER - 1] + " 등급부터 앉을 수 있어요. 구경은 자유예요";
                 m.messageColor = 1;
-            } else m.ok("로제: 어서 와요. 칸에 칩을 올리고 시작을 누르세요");
+            } else m.ok(m.pierrette() ? "피에레트: 쇼 타임! 칸에 칩을 올리고 시작을 누르세요" : "로제: 어서 와요. 칸에 칩을 올리고 시작을 누르세요");
             m.sync();
         }
     }
