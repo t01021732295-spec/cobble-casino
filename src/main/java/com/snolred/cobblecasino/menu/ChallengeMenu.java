@@ -35,7 +35,7 @@ public class ChallengeMenu extends CasinoMenu {
     }
 
     public static void open(ServerPlayer sp) {
-        sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new ChallengeMenu(id, inv, null), Component.literal("챌린지 기록지")), buf -> {});
+        sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new ChallengeMenu(id, inv, (BlockPos) null), Component.literal("챌린지 기록지")), buf -> {});
         if (sp.containerMenu instanceof ChallengeMenu m) {
             ProgressData.Ch c = Challenge.of(sp);
             m.ok(c.active ? c.stage + "단계 도전 중이에요" : "기한 안에 목표 칩을 모으면 통과, 못 모으면 실패예요");
