@@ -653,6 +653,33 @@ jobs:
             cmd "/tp @s 23.5 131.5 85.5 180 12"
             sleep 3
             shot casino-endless
+            cmd "/challenge"
+            sleep 1
+            shot ui-challenge-idle
+            click 640 506
+            sleep 1
+            shot ui-challenge-start
+            xdotool key Escape; sleep 1.5
+            cmd "/give @s cobblecasino:gold_chip 2"
+            sleep 2.5
+            import -window root shot-challenge-pass.png || true
+            sleep 3
+            cmd "/challenge"
+            sleep 1
+            shot ui-challenge-stage2
+            click 566 210
+            shot ui-challenge-log
+            click 706 210
+            shot ui-challenge-hist
+            click 426 210
+            click 838 530
+            shot ui-challenge-armed
+            click 838 530
+            sleep 0.3
+            shot ui-challenge-giveup
+            click 566 210
+            shot ui-challenge-log2
+            xdotool key Escape; sleep 1.5
             cmd "/tp @s 0.5 121 94.5 180 0"
             cmd "/item replace entity @s weapon.mainhand with cobblecasino:pistol"
             sleep 2

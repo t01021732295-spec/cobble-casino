@@ -718,7 +718,7 @@ public final class CasinoBuilder {
         yb = 0;
     }
 
-    /** 0.12.0 2층 오른쪽 앞 「엔드리스 챌린지 존」 (x 50~66 · z 8~30): 기계 4대 + 의자 · 도전의 탑 기둥 · 명예의 전당 */
+    /** 0.12.0 2층 오른쪽 앞 「무한의 탑 존」 (x 50~66 · z 8~30): 기계 4대 + 의자 · 도전의 탑 기둥 · 명예의 전당 */
     private void endlessZone() {
         for (int x = 50; x <= 66; x++) for (int z = 8; z <= 30; z++) {
             boolean edge = x == 50 || x == 66 || z == 8 || z == 30;

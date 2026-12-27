@@ -69,6 +69,9 @@ public final class ModItems {
             p -> p.rarity(Rarity.UNCOMMON));
     public static final DeferredItem<com.snolred.cobblecasino.item.CasinoMapItem> CASINO_MAP = ITEMS.registerItem("casino_map",
             p -> new com.snolred.cobblecasino.item.CasinoMapItem(p.stacksTo(1)));
+    /** 0.13.0 엔드리스 챌린지 기록지 */
+    public static final DeferredItem<com.snolred.cobblecasino.item.ChallengeSheetItem> CHALLENGE_SHEET = ITEMS.registerItem("challenge_sheet",
+            p -> new com.snolred.cobblecasino.item.ChallengeSheetItem(p.stacksTo(1)));
     /** 들고 있으면 행운 I (낚시 보물 확률이 조금 오름). 효과는 event.PrizeEffects */
     public static final DeferredItem<net.minecraft.world.item.Item> LUCKY_RABBIT_FOOT = ITEMS.registerSimpleItem("lucky_rabbit_foot",
             p -> p.stacksTo(1).rarity(Rarity.RARE));

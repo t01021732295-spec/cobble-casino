@@ -9,7 +9,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * 0.12.0 엔드리스 챌린지 화면.
+ * 0.12.0 무한의 탑 화면.
  * 왼쪽: 끝없는 탑 (층이 오르면 부드럽게 위로 스크롤, 떨어지면 표시가 아래로 추락).
  * 가운데: 이번 층의 선택지 (문 · 카드 · 컵 · 상자 · 보스 금고). 고르면 고른 것이 떨리다가 전부 열리고
  * 안전하면 금화 · 반짝임, 함정이면 해골 · 화면 흔들림 · 붉은 번쩍임. 연출이 끝나야 다음 층 버튼이 나온다.
@@ -382,8 +382,8 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
         long since = now() - revealAt;
         boolean rev = since < REVEAL;
         boolean playing = t.getBooleanOr("playing", false);
-        UiKit.bold(g, "엔드리스 챌린지", 10, 7, 0xFFF2F4F6);
-        UiKit.text(g, "· 끝없는 탑", 92, 7, 0xFFB7BEC6);
+        UiKit.bold(g, "무한의 탑", 10, 7, 0xFFF2F4F6);
+        UiKit.text(g, "· 층마다 하나 고르기", 62, 7, 0xFFB7BEC6);
         UiKit.right(g, "가진 칩 " + fmt(t.getLongOr("chips", 0L)), w - 10, 7, 0xFFB08A7A);
         int fl = rev ? rFloor : t.getIntOr("floor", 1);
         if (playing || rev) {

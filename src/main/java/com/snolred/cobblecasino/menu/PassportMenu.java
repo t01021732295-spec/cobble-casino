@@ -49,7 +49,7 @@ public class PassportMenu extends CasinoMenu {
                 ok("");
             }
             case A_RANK -> {
-                rank = (int) Math.max(0, Math.min(3, amount));
+                rank = (int) Math.max(0, Math.min(4, amount));
                 ok("");
             }
             case A_PAGE -> page = (int) Math.max(0, Math.min((com.snolred.cobblecasino.game.Progress.ACH.size() - 1) / 8, amount));

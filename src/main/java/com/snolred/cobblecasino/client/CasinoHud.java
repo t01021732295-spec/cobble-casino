@@ -39,11 +39,26 @@ public final class CasinoHud {
     private static int panelW = 0;
     private static boolean night;
 
+    // 0.13.0 엔드리스 챌린지 (단계 0 = 도전 안 함)
+    private static int chStage;
+    private static long chGot, chGoal, chLeft, chAt;
+    private static String line5 = "";
+
     /** 서버 → 클라이언트 (CasinoNet.Hud) */
-    public static void receive(boolean has, long bal) {
+    public static void receive(boolean has, long bal, int stage, long got, long goal, long left) {
         hasAccount = has;
         balance = bal;
+        chStage = stage;
+        chGot = got;
+        chGoal = goal;
+        chLeft = left;
+        chAt = net.minecraft.util.Util.getMillis();
         dirtyInfo = true;
+    }
+
+    /** 남은 틱 (받은 뒤 흐른 만큼 줄인다) */
+    private static long chLeftNow() {
+        return Math.max(0, chLeft - (net.minecraft.util.Util.getMillis() - chAt) / 50);
     }
 
     @SubscribeEvent
@@ -69,11 +84,19 @@ public final class CasinoHud {
         line3 = "칩 " + CasinoScreen.fmt(clean);
         line3b = dirty > 0 ? "  더러운 칩 " + CasinoScreen.fmt(dirty) : "";
         line4 = hasAccount ? "계좌 " + CasinoScreen.fmt(balance) + "칩" : "";
+        if (chStage > 0) {
+            long sec = chLeftNow() / 20;
+            line5 = "챌린지 " + chStage + "단계  " + (chGot >= 0 ? "+" : "") + CasinoScreen.fmt(chGot) + " / +" + CasinoScreen.fmt(chGoal)
+                    + "  남은 " + (sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
+        } else {
+            line5 = "";
+        }
 
         var f = mc.font;
         int wMax = Math.max(f.width(line1), f.width(line2));
         wMax = Math.max(wMax, 9 + f.width(line3) + f.width(line3b));
         if (!line4.isEmpty()) wMax = Math.max(wMax, 9 + f.width(line4));
+        if (!line5.isEmpty()) wMax = Math.max(wMax, 9 + f.width(line5));
         panelW = wMax + 10;
         dirtyInfo = false;
     }
@@ -96,8 +119,8 @@ public final class CasinoHud {
 
         var f = mc.font;
         int x = 4, y = 4, lh = 11;
-        int lines = line4.isEmpty() ? 3 : 4;
-        int ph = 6 + lines * lh - 2;
+        int lines = (line4.isEmpty() ? 3 : 4) + (line5.isEmpty() ? 0 : 1);
+        int ph = 6 + lines * lh - 2 + (line5.isEmpty() ? 0 : 4);
         // 판: 반투명 검정 + 금색 왼쪽 띠
         UiKit.round(g, x, y, panelW, ph, 2, 0x88101216);
         g.fill(x, y + 2, x + 1, y + ph - 2, 0xCCE9B949);
@@ -114,6 +137,20 @@ public final class CasinoHud {
             ty += lh;
             chip(g, tx, ty, 0xFF22A35A);
             g.text(f, Component.literal(line4), tx + 9, ty, 0xFFA8F0C4, true);
+        }
+        if (!line5.isEmpty()) {
+            ty += lh;
+            boolean hurry = chLeftNow() < 6000;   // 5분 안 남음
+            int flag = hurry && (System.currentTimeMillis() / 400) % 2 == 0 ? 0xFFFF5A5A : 0xFFFF9AD5;
+            // 작은 깃발
+            g.fill(tx + 1, ty, tx + 2, ty + 8, 0xFFE6E6E6);
+            g.fill(tx + 2, ty, tx + 7, ty + 4, flag);
+            g.text(f, Component.literal(line5), tx + 9, ty, hurry ? 0xFFFF9A9A : 0xFFFFD6EE, true);
+            // 진행 막대
+            int bw = panelW - 14;
+            float fr = chGoal <= 0 ? 0F : Math.max(0F, Math.min(1F, chGot / (float) chGoal));
+            g.fill(tx + 9, ty + 10, tx + 9 + bw - 9, ty + 12, 0x66000000);
+            g.fill(tx + 9, ty + 10, tx + 9 + (int) ((bw - 9) * fr), ty + 12, 0xFF5CD07A);
         }
     }
 

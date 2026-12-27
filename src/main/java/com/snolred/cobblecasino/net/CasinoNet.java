@@ -46,13 +46,20 @@ public final class CasinoNet {
         }
     }
 
-    /** 서버 → 화면 왼쪽 위 정보판: 계좌 잔액 (바뀔 때만 보냄) */
-    public record Hud(boolean hasAccount, long balance) implements CustomPacketPayload {
+    /**
+     * 서버 → 화면 왼쪽 위 정보판: 계좌 잔액 (바뀔 때만 보냄).
+     * 0.13.0: 엔드리스 챌린지 단계(0 = 도전 안 함) · 번 칩 · 목표 · 남은 틱 (남은 시간은 화면이 1초마다 줄여 그린다)
+     */
+    public record Hud(boolean hasAccount, long balance, int chStage, long chGot, long chGoal, long chLeft) implements CustomPacketPayload {
         public static final Type<Hud> TYPE = new Type<>(CobbleCasino.id("hud"));
         public static final StreamCodec<FriendlyByteBuf, Hud> CODEC = StreamCodec.of((b, p) -> {
             b.writeBoolean(p.hasAccount);
             b.writeVarLong(p.balance);
-        }, b -> new Hud(b.readBoolean(), b.readVarLong()));
+            b.writeVarInt(p.chStage);
+            b.writeLong(p.chGot);
+            b.writeVarLong(p.chGoal);
+            b.writeVarLong(p.chLeft);
+        }, b -> new Hud(b.readBoolean(), b.readVarLong(), b.readVarInt(), b.readLong(), b.readVarLong(), b.readVarLong()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -86,7 +93,7 @@ public final class CasinoNet {
         }
 
         static void hud(Hud p) {
-            com.snolred.cobblecasino.client.CasinoHud.receive(p.hasAccount(), p.balance());
+            com.snolred.cobblecasino.client.CasinoHud.receive(p.hasAccount(), p.balance(), p.chStage(), p.chGot(), p.chGoal(), p.chLeft());
         }
     }
 }

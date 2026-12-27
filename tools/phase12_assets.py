@@ -1,4 +1,4 @@
-"""0.12.0 리소스: 엔드리스 챌린지 기계 (세로 2칸, 위칸 화면에 끝없는 탑 · 누가 도전 중이면 불빛이 탑을 타고 올라간다).
+"""0.12.0 리소스: 무한의 탑 기계 (세로 2칸, 위칸 화면에 끝없는 탑 · 누가 도전 중이면 불빛이 탑을 타고 올라간다).
 gen_assets.py 안에서 phase11_assets.py 다음에 exec 로 불린다 (el · model · two_part_state · anim · add_spin · write_shapes 등을 그대로 쓴다)."""
 
 # 옆면: 짙은 보라 + 양쪽 금 테두리 + 가운데 네온 줄
@@ -67,6 +67,6 @@ model('endless_tower_upper', {'front': T('endless_screen'), 'side': T('endless_s
 two_part_state('endless_tower', 'endless_tower_lower', 'endless_tower_upper')
 add_spin('endless_tower')
 NEW_ITEMS['endless_tower'] = 'endless_tower_lower'
-NEW_BLOCKS['endless_tower'] = ('엔드리스 챌린지 기계', 'Endless Challenge Machine')
+NEW_BLOCKS['endless_tower'] = ('무한의 탑 기계', 'Infinite Tower Machine')
 
 write_shapes()

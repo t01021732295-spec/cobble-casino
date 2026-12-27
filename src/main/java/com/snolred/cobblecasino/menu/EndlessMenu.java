@@ -20,18 +20,19 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 0.12.0 엔드리스 챌린지: 한 판 걸고 끝없는 탑을 오른다.
+ * 0.12.0 무한의 탑 (0.13.0에서 이름 바꿈, 처음 이름은 엔드리스 챌린지): 한 판 걸고 끝없는 탑을 오른다.
+ * 플레이 방식 모드 '엔드리스 챌린지'는 game.Challenge.
  * 층마다 문 · 카드 · 컵 · 상자 중 하나를 고른다. 몇 개는 안전(다음 층), 나머지는 함정(판돈 전부 잃음).
  * 높이 오를수록 안전한 것이 줄고(어려워지고) 그만큼 배당이 커진다. 10층마다 보스 금고(안전 1개).
  * 한 층을 깰 때마다 판돈 × (0.97 × 선택지 수 ÷ 안전 수). 언제든 챙기면 끝 (닫아도 챙김).
- * 판돈은 1억 칩에서 더 안 오르지만 층은 끝없이 올라가고, 깬 층은 엔드리스 랭킹(카지노 수첩)에 남는다.
+ * 판돈은 1억 칩에서 더 안 오르지만 층은 끝없이 올라가고, 깬 층은 무한의 탑 랭킹(카지노 수첩)에 남는다.
  */
 public class EndlessMenu extends CasinoMenu {
     public static final int A_UNIT = 1, A_START = 2, A_PICK = 3, A_CASH = 4;
     public static final long[] UNITS = {100, 1_000, 5_000, 10_000};
     public static final double RTP = 0.97;
     public static final long POT_CAP = 100_000_000L;
-    public static final String GAME = "엔드리스 챌린지";
+    public static final String GAME = "무한의 탑";
     /** 테마: 0 문 · 1 카드 · 2 컵 · 3 상자 · 4 보스 금고 */
     public static final String[] THEME = {"문", "카드", "컵", "상자", "보스 금고"};
     public static final int BOSS = 4;
@@ -164,7 +165,7 @@ public class EndlessMenu extends CasinoMenu {
                 sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F);
                 sound(SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.0F);
                 if (cleared >= 20) {
-                    sp.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal("🗼 " + sp.getName().getString() + " 님이 엔드리스 챌린지 "
+                    sp.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal("🗼 " + sp.getName().getString() + " 님이 무한의 탑 "
                             + cleared + "층 보스 금고를 깼어요! (판돈 " + fmt(pot) + "칩)").withStyle(ChatFormatting.LIGHT_PURPLE), false);
                 }
             } else {

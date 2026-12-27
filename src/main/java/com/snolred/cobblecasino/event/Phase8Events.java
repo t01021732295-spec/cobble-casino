@@ -84,10 +84,27 @@ public final class Phase8Events {
                                 .then(Commands.literal("off").executes(ctx -> auto(ctx.getSource(), false)))))
                 .then(Commands.literal("ui8").then(Commands.argument("what", StringArgumentType.word())
                         .executes(ctx -> ui8(ctx.getSource(), StringArgumentType.getString(ctx, "what"))))));
+        dis.register(Commands.literal("challenge")
+                .executes(ctx -> {
+                    var sp = ctx.getSource().getPlayerOrException();
+                    com.snolred.cobblecasino.menu.ChallengeMenu.open(sp);
+                    return 1;
+                })
+                .then(Commands.literal("start").executes(ctx -> challenge(ctx.getSource(), true)))
+                .then(Commands.literal("giveup").executes(ctx -> challenge(ctx.getSource(), false))));
         dis.register(Commands.literal("cc").executes(ctx -> {
             com.snolred.cobblecasino.menu.PassportMenu.open(ctx.getSource().getPlayerOrException(), null, 0);
             return 1;
         }));
+    }
+
+    /** /challenge start · giveup (누구나) */
+    private static int challenge(CommandSourceStack src, boolean start) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var sp = src.getPlayerOrException();
+        String r = start ? com.snolred.cobblecasino.game.Challenge.start(sp) : com.snolred.cobblecasino.game.Challenge.giveUp(sp);
+        boolean bad = r.startsWith("!");
+        say(src, (bad ? r.substring(1) : "🏁 " + r) + (bad ? "" : start ? " (CHALLENGE_START_OK)" : " (CHALLENGE_END_OK)"), bad ? ChatFormatting.RED : ChatFormatting.GOLD);
+        return bad ? 0 : 1;
     }
 
     private static int ev(CommandSourceStack src, int k) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -154,6 +171,7 @@ public final class Phase8Events {
             case "hilo" -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, com.snolred.cobblecasino.menu.StreakMenu.HILO);
             case "double" -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, com.snolred.cobblecasino.menu.StreakMenu.DOUBLE);
             case "endless" -> com.snolred.cobblecasino.menu.EndlessMenu.open(sp, pos);
+            case "challenge" -> com.snolred.cobblecasino.menu.ChallengeMenu.open(sp);
             case "giant" -> {
                 // 시험: 가까운 큰 룰렛 기둥을 찾아 바닥 휠 공을 돌린다
                 for (BlockPos p : BlockPos.betweenClosed(pos.offset(-14, -4, -14), pos.offset(14, 4, 14))) {
@@ -179,7 +197,7 @@ public final class Phase8Events {
                 say(src, "BEASTS_OK", ChatFormatting.GRAY);
             }
             default -> {
-                say(src, "baccarat · dragon · wheel · drink · bar · pass · ach · tier · office · rose · hilo · double · endless · giant · beasts", ChatFormatting.GRAY);
+                say(src, "baccarat · dragon · wheel · drink · bar · pass · ach · tier · office · rose · hilo · double · endless · challenge · giant · beasts", ChatFormatting.GRAY);
                 return 0;
             }
         }

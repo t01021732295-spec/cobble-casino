@@ -722,6 +722,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase5_asset
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase8_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase11_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase12_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase13_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
@@ -737,7 +738,7 @@ for item, model in BLOCK_ITEMS.items():
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{model}'}})
 
 SIMPLE_ITEMS = [c[0] for c in CHIPS] + ['dirty_' + c[0] for c in CHIPS] + ['check'] + [c[0] + '_card' for c in CARDS] + \
-    ['casino_map', 'lucky_rabbit_foot', 'neon_jacket', 'gold_party_hat'] + list(DRINK_NAMES) + ROSE_ITEMS
+    ['casino_map', 'lucky_rabbit_foot', 'neon_jacket', 'gold_party_hat', 'challenge_sheet'] + list(DRINK_NAMES) + ROSE_ITEMS
 for item in SIMPLE_ITEMS:
     w(os.path.join(A, 'models', 'item', item + '.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{item}'}})
     w(os.path.join(A, 'items', item + '.json'), {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{item}'}})
@@ -786,7 +787,7 @@ BLOCKS.update(NEW_BLOCKS)
 PRIZE_ITEMS = {'casino_map': ('카지노 지도', 'Casino Map'), 'lucky_rabbit_foot': ('행운의 토끼발', 'Lucky Rabbit Foot'),
                'neon_jacket': ('네온 재킷', 'Neon Jacket'), 'gold_party_hat': ('금빛 파티 모자', 'Golden Party Hat'),
                'bat': ('빠따', 'Baseball Bat'), 'nailed_bat': ('못 박은 빠따', 'Nailed Bat'), 'war_axe': ('무기용 도끼', 'War Axe'),
-               'pistol': ('권총', 'Pistol'), 'bullet': ('탄환', 'Bullet')}
+               'pistol': ('권총', 'Pistol'), 'bullet': ('탄환', 'Bullet'), 'challenge_sheet': ('챌린지 기록지', 'Challenge Record Sheet')}
 PRIZE_ITEMS.update(DRINK_NAMES)
 for r_, (k_, e_) in zip(ROSE_ITEMS, [('기본', 'Calm'), ('기쁨', 'Happy'), ('자신만만', 'Confident'), ('비웃음', 'Smug'), ('실망', 'Disappointed'),
                                        ('깜짝 놀람', 'Surprised')]):
@@ -806,7 +807,7 @@ CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 
         'arena': ('몹 투기장', 'Mob Arena'), 'lotto': ('복권 판매기', 'Lottery'), 'gacha': ('경품 뽑기', 'Capsule Machine'),
         'ore_shop': ('광석 상자', 'Ore Crate'), 'table_game': ('딜러 로제의 테이블', "Dealer Rose's Table"), 'drink': ('음료', 'Drinks'),
         'passport': ('카지노 여권', 'Casino Passport'), 'office': ('카지노 사장실', 'Casino Office'),
-        'streak': ('연승 게임', 'Streak Game'), 'endless': ('엔드리스 챌린지', 'Endless Challenge')}
+        'streak': ('연승 게임', 'Streak Game'), 'endless': ('무한의 탑', 'Infinite Tower'), 'challenge': ('챌린지 기록지', 'Challenge Record Sheet')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
@@ -913,6 +914,9 @@ shaped('stage_light', ['IGI', ' I ', ' I '], {'I': 'minecraft:iron_ingot', 'G': 
 shaped('champagne_tower', [' G ', 'GGG', 'GGG'], {'G': 'minecraft:glass_bottle'})
 shaped('endless_tower', ['GSG', 'PLP', 'PRP'], {'G': 'minecraft:gold_ingot', 'S': 'minecraft:ender_eye', 'P': 'minecraft:purple_concrete',
                                                'L': 'minecraft:glass_pane', 'R': 'minecraft:redstone_block'})
+w(os.path.join(D, 'recipe', 'challenge_sheet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+                                                      'ingredients': ['minecraft:paper', 'minecraft:ink_sac', 'minecraft:gold_nugget'],
+                                                      'result': {'id': f'{NS}:challenge_sheet', 'count': 1}})
 w(os.path.join(D, 'recipe', 'bullet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
                                              'ingredients': ['minecraft:iron_ingot', 'minecraft:gunpowder'],
                                              'result': {'id': f'{NS}:bullet', 'count': 6}})

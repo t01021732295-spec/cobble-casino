@@ -170,7 +170,7 @@ public final class ModBlocks {
     public static final DeferredBlock<com.snolred.cobblecasino.block.SecretShelfBlock> SECRET_SHELF = BLOCKS.registerBlock("secret_shelf",
             com.snolred.cobblecasino.block.SecretShelfBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BOOKSHELF).strength(2.0F, 3_600_000.0F));
 
-    // ───────── 0.12.0: 엔드리스 챌린지 기계 (세로 2칸, 도전 중엔 화면 불빛이 탑을 타고 오른다) ─────────
+    // ───────── 0.12.0: 무한의 탑 기계 (세로 2칸, 도전 중엔 화면 불빛이 탑을 타고 오른다) ─────────
     public static final DeferredBlock<TwoPartBlock> ENDLESS_TOWER = BLOCKS.registerBlock("endless_tower",
             p -> new com.snolred.cobblecasino.block.SpinTwoPartBlock(p, com.snolred.cobblecasino.game.Games.inZone(com.snolred.cobblecasino.menu.EndlessMenu::open), true),
             () -> sturdy(Blocks.IRON_BLOCK).noOcclusion().lightLevel(s -> 10));

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:ink_sac",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "cobblecasino:challenge_sheet",
+    "count": 1
+  }
+}
