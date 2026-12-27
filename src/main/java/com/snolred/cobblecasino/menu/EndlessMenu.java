@@ -229,7 +229,9 @@ public class EndlessMenu extends CasinoMenu {
         stake = null;
         sound(SoundEvents.ANVIL_LAND, 0.6F);
         sound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F);
-        fail((c + 1) + "층 " + THEME[lastTheme] + "… 함정이었어요. " + fmt(pot) + "칩을 잃었어요 (기록 " + c + "층)");
+        // fail() 은 화면 아래 알림줄에도 바로 띄워 연출보다 결과가 먼저 보이므로, 화면 안 안내만 붉게 바꾼다
+        message = (c + 1) + "층 " + THEME[lastTheme] + "… 함정이었어요. " + fmt(pot) + "칩을 잃었어요 (기록 " + c + "층)";
+        messageColor = 1;
     }
 
     @Override
