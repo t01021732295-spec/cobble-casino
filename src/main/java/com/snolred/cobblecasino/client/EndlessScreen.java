@@ -29,6 +29,8 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
     private long revealAt = -100_000;
     private int rK, rMask, rPick = -1, rTheme, rFloor;
     private boolean rOk;
+    /** 연출 중에 보여 줄 판돈 (고르기 전 값) · 마지막으로 받은 판돈 */
+    private long rPot, seenPot;
     private boolean wasRevealing;
     /** 탑 카메라 (몇 층을 가운데에 둘지) */
     private float cam = 1F;
@@ -59,6 +61,7 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
                 rTheme = t.getIntOr("last_theme", 0);
                 rFloor = t.getIntOr("last_floor", 1);
                 rOk = t.getBooleanOr("last_ok", false);
+                rPot = seenPot;
                 wasRevealing = true;
                 rebuild();
             } else if (seenSeq < 0) {
@@ -66,6 +69,7 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
             }
             seenSeq = seq;
         }
+        seenPot = t.getLongOr("pot", 0L);
     }
 
     @Override
@@ -182,11 +186,12 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
             int fy = (int) (baseY - (f - cam) * FLOOR_H);
             int inset = 6 + Math.min(10, (f % 10 == 0) ? 0 : 3);
             boolean bossF = f % 10 == 0;
-            boolean done = f < floor || (!playing && result == 1 && f <= floor - 1);
-            boolean cur = playing && f == floor;
+            boolean opened = rev && now - revealAt >= SHAKE + OPEN / 2;
+            boolean done = rev ? f < rFloor || (opened && rOk && f == rFloor) : f < floor || (!playing && result == 1 && f <= floor - 1);
+            boolean cur = rev ? f == rFloor && !opened : playing && f == floor;
             int c = done ? 0xFFE9B949 : bossF ? 0xFF7A1F2E : 0xFF3A2258;
             if (cur) c = (now / 300) % 2 == 0 ? 0xFFFF4FA3 : 0xFFC03A85;
-            if (rev && f == rFloor) c = rOk ? 0xFFFFDE85 : 0xFFE5484D;
+            if (opened && f == rFloor) c = rOk ? 0xFFFFDE85 : 0xFFE5484D;
             UiKit.round(g, x + inset, fy, TW - inset * 2, FLOOR_H - 3, 1, c);
             g.fill(x + inset, fy + FLOOR_H - 4, x + TW - inset, fy + FLOOR_H - 3, 0x55000000);
             String n = bossF ? "B" + f : String.valueOf(f);
@@ -386,7 +391,8 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
             boolean boss = fl % 10 == 0;
             UiKit.big(g, fs, SX + 2, 28, 2, boss ? 0xFFFF7A7A : 0xFFFFE9A8);
             int ox = SX + 6 + UiKit.bigWidth(fs, 2);
-            UiKit.text(g, "판돈 " + fmt(t.getLongOr("pot", 0L)) + "칩", ox, 28, 0xFFFFC34D);
+            long potShown = rev && (since < SHAKE + OPEN / 2 || !rOk) ? rPot : t.getLongOr("pot", 0L);
+            UiKit.text(g, "판돈 " + fmt(potShown) + "칩", ox, 28, 0xFFFFC34D);
             if (!rev) {
                 UiKit.text(g, "깨면 " + fmt(t.getLongOr("next", 0L)) + " (×" + String.format("%.2f", t.getDoubleOr("mult", 1)) + ")", ox, 39, 0xFF7CFF9E);
                 int k = t.getIntOr("k", 3), safe = t.getIntOr("safe", 1);
@@ -433,6 +439,6 @@ public class EndlessScreen extends CasinoScreen<EndlessMenu> {
         UiKit.text(g, fmt(t.getLongOr("best_cash", 0L)), RX + 3, TY + 122, 0xFFFFC34D);
         // 탑 아래 글
         UiKit.center(g, playing ? "깬 층 " + t.getIntOr("cleared", 0) : "최고 " + t.getIntOr("best", 0) + "층", TX + TW / 2, TY + TH + 4, 0xFFC9C0B3);
-        message(g, 10, 180, w - 20);
+        if (!rev || since >= SHAKE + OPEN / 2) message(g, 10, 180, w - 20);   // 결과 글은 열린 뒤에
     }
 }
