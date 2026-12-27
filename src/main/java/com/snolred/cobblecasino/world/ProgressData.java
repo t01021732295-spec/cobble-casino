@@ -44,6 +44,9 @@ public class ProgressData extends SavedData {
         public int drinks, robbers, runners;
         /** 받은 등급 보상 중 가장 높은 등급 (1 = 아직 없음) */
         public int tierClaimed = 1;
+        /** 0.12.0 엔드리스 챌린지: 가장 높이 깬 층 · 가장 많이 챙긴 칩 · 도전 횟수 */
+        public int endlessBest;
+        public long endlessCash, endlessRuns;
     }
 
     /** 플레이어 카지노 (사무실 블록 하나) */
@@ -99,6 +102,9 @@ public class ProgressData extends SavedData {
             t.putInt("rb", p.robbers);
             t.putInt("rn", p.runners);
             t.putInt("tc", p.tierClaimed);
+            t.putInt("eb", p.endlessBest);
+            t.putLong("ec", p.endlessCash);
+            t.putLong("er", p.endlessRuns);
             ps.put(k.toString(), t);
         });
         root.put("players", ps);
@@ -167,6 +173,9 @@ public class ProgressData extends SavedData {
             p.robbers = t.getIntOr("rb", 0);
             p.runners = t.getIntOr("rn", 0);
             p.tierClaimed = Math.max(1, t.getIntOr("tc", 1));
+            p.endlessBest = t.getIntOr("eb", 0);
+            p.endlessCash = t.getLongOr("ec", 0L);
+            p.endlessRuns = t.getLongOr("er", 0L);
             d.players.put(id, p);
         }
         for (Tag x : root.getListOrEmpty("biz")) {

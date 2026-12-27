@@ -72,6 +72,8 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.StreakMenu>> STREAK =
             MENUS.register("streak", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.StreakMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.snolred.cobblecasino.menu.EndlessMenu>> ENDLESS =
+            MENUS.register("endless", () -> IMenuTypeExtension.create(com.snolred.cobblecasino.menu.EndlessMenu::new));
 
     private ModMenus() {}
 }

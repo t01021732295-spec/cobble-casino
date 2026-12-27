@@ -13,7 +13,7 @@ public class PassportScreen extends CasinoScreen<PassportMenu> {
     private static final UiButton.Style TAB = new UiButton.Style(0xFF2A2330, 0xFF2A2330, 0xFF5A4D62, 0xFFF4EFE6, false, UiButton.Shape.FLAT);
     private static final UiButton.Style TAB_SEL = new UiButton.Style(0xFFE9B949, 0xFFE9B949, 0xFFFFF1A8, 0xFF2A1D03, false, UiButton.Shape.FLAT);
     private static final String[] TABS = {"랭킹", "업적", "등급 보상"};
-    private static final String[] RANKS = {"이번 주 순이익", "최고 한 판", "누적 베팅"};
+    private static final String[] RANKS = {"주간 순이익", "최고 한 판", "누적 베팅", "엔드리스 층"};
     private static final int PER_PAGE = 8;
 
     public PassportScreen(PassportMenu menu, Inventory inv, Component title) {
@@ -38,7 +38,7 @@ public class PassportScreen extends CasinoScreen<PassportMenu> {
             int rank = t.getIntOr("rank", 0);
             for (int i = 0; i < RANKS.length; i++) {
                 int k = i;
-                button(RANKS[i], 10 + i * 94, 42, 90, 14, i == rank ? TAB_SEL : TAB, () -> send(PassportMenu.A_RANK, k, ""));
+                button(RANKS[i], 10 + i * 70, 42, 66, 14, i == rank ? TAB_SEL : TAB, () -> send(PassportMenu.A_RANK, k, ""));
             }
         } else if (tab == 1) {
             int page = t.getIntOr("page", 0);
@@ -80,7 +80,7 @@ public class PassportScreen extends CasinoScreen<PassportMenu> {
                 UiKit.text(g, (i + 1) + "위", 16, yy, col);
                 UiKit.text(g, c.getStringOr("n", "?"), 44, yy, me ? 0xFFFFE9A8 : 0xFFF4EFE6);
                 long v = c.getLongOr("v", 0L);
-                UiKit.right(g, (rank == 0 && v > 0 ? "+" : "") + fmt(v) + "칩", w - 16, yy, v < 0 ? 0xFFFF8A9B : col);
+                UiKit.right(g, rank == 3 ? fmt(v) + "층" : (rank == 0 && v > 0 ? "+" : "") + fmt(v) + "칩", w - 16, yy, v < 0 ? 0xFFFF8A9B : col);
             }
             int my = t.getIntOr("my_rank", -1);
             UiKit.text(g, my > 0 ? "내 순위 " + my + "위" : "내 순위 없음", 12, 192, 0xFFFFC34D);

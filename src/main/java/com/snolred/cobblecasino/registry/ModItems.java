@@ -141,6 +141,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GIANT_ROULETTE_HUB = ITEMS.registerSimpleBlockItem("giant_roulette_hub", ModBlocks.GIANT_ROULETTE_HUB);
     public static final DeferredItem<BlockItem> GIANT_ROULETTE_SEAT = ITEMS.registerSimpleBlockItem("giant_roulette_seat", ModBlocks.GIANT_ROULETTE_SEAT);
     public static final DeferredItem<BlockItem> HILO_TABLE = ITEMS.registerSimpleBlockItem("hilo_table", ModBlocks.HILO_TABLE);
+    public static final DeferredItem<BlockItem> ENDLESS_TOWER = ITEMS.registerSimpleBlockItem("endless_tower", ModBlocks.ENDLESS_TOWER);
     public static final DeferredItem<BlockItem> DOUBLE_TABLE = ITEMS.registerSimpleBlockItem("double_table", ModBlocks.DOUBLE_TABLE);
     public static final DeferredItem<BlockItem> SECRET_SHELF = ITEMS.registerSimpleBlockItem("secret_shelf", ModBlocks.SECRET_SHELF);
     public static final DeferredItem<BlockItem> HALL_OF_FAME = ITEMS.registerSimpleBlockItem("hall_of_fame", ModBlocks.HALL_OF_FAME);

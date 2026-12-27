@@ -682,6 +682,7 @@ public final class CasinoBuilder {
             pierretteTables.add(at(x, 0, 40));
             one(ModBlocks.GOLD_STOOL.get(), x, 39, 0);
         }
+        endlessZone();
         // 왼쪽: 슬롯 2줄 × 7대 + 손님
         for (int row = 0; row < 2; row++) {
             int z = 14 + row * 8;
@@ -715,6 +716,30 @@ public final class CasinoBuilder {
         // 빛 (보이지 않는 빛 블록, 4칸 간격)
         floorLights();
         yb = 0;
+    }
+
+    /** 0.12.0 2층 오른쪽 앞 「엔드리스 챌린지 존」 (x 50~66 · z 8~30): 기계 4대 + 의자 · 도전의 탑 기둥 · 명예의 전당 */
+    private void endlessZone() {
+        for (int x = 50; x <= 66; x++) for (int z = 8; z <= 30; z++) {
+            boolean edge = x == 50 || x == 66 || z == 8 || z == 30;
+            set(x, 0, z, edge ? mc("yellow_carpet") : (x + z) % 2 == 0 ? mc("black_carpet") : mc("purple_carpet"));
+        }
+        for (int i = 0; i < 4; i++) {
+            int x = 52 + i * 4;
+            BlockPos m = two(ModBlocks.ENDLESS_TOWER.get(), x, 22, 2, true);
+            one(ModBlocks.GOLD_STOOL.get(), x, 21, 0);
+            if (i == 3) gambler(m, x, 22, 2);
+        }
+        // 도전의 탑: 금 · 보라 · 바다 랜턴이 번갈아 쌓인 2×2 기둥 (바닥 ~ 천장 아래)
+        for (int y = 0; y <= 8; y++) {
+            Block b = y % 3 == 2 ? Blocks.SEA_LANTERN : y % 3 == 0 ? Blocks.GOLD_BLOCK : mc("purple_concrete");
+            for (int x = 57; x <= 58; x++) for (int z = 26; z <= 27; z++) set(x, y, z, b);
+        }
+        set(57, 4, 25, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        set(58, 4, 25, face(ModBlocks.NEON_SIGN.get().defaultBlockState(), dir(2)));
+        one(ModBlocks.HALL_OF_FAME.get(), 53, 27, 2);
+        deco(ModBlocks.POTTED_PALM.get(), 51, 0, 29, 0);
+        deco(ModBlocks.POTTED_PALM.get(), 65, 0, 29, 0);
     }
 
     private void floorLights() {

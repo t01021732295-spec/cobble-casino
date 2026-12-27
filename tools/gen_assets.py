@@ -721,6 +721,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase4_asset
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase5_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase8_assets.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase11_assets.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phase12_assets.py'), encoding='utf-8').read())
 
 BLOCK_ITEMS = {'exchange_counter': 'exchange_counter', 'bank_counter': 'bank_counter_left', 'atm': 'atm_lower',
                'chip_vault': 'chip_vault', 'laundry_counter': 'laundry_counter', 'casino_seal': 'casino_seal',
@@ -805,7 +806,7 @@ CONT = {'exchange': ('환전소', 'Exchange'), 'bank': ('코블 은행 창구', 
         'arena': ('몹 투기장', 'Mob Arena'), 'lotto': ('복권 판매기', 'Lottery'), 'gacha': ('경품 뽑기', 'Capsule Machine'),
         'ore_shop': ('광석 상자', 'Ore Crate'), 'table_game': ('딜러 로제의 테이블', "Dealer Rose's Table"), 'drink': ('음료', 'Drinks'),
         'passport': ('카지노 여권', 'Casino Passport'), 'office': ('카지노 사장실', 'Casino Office'),
-        'streak': ('연승 게임', 'Streak Game')}
+        'streak': ('연승 게임', 'Streak Game'), 'endless': ('엔드리스 챌린지', 'Endless Challenge')}
 for c, (k, e) in CONT.items():
     ko[f'container.{NS}.{c}'] = k
     en[f'container.{NS}.{c}'] = e
@@ -848,7 +849,7 @@ for b in BLOCKS:
         w(os.path.join(D, 'loot_table', 'blocks', b + '.json'), {'type': 'minecraft:block', 'pools': [], 'random_sequence': f'{NS}:blocks/{b}'})
         continue
     loot(b, b in ('atm', 'bank_counter', 'slot_machine', 'prize_shelf', 'card_table', 'dice_table', 'baccarat_table', 'dragon_tiger_table',
-                  'big_wheel', 'drink_machine'), b in ('roulette_table', 'vault_door'))
+                  'big_wheel', 'drink_machine', 'endless_tower'), b in ('roulette_table', 'vault_door'))
 
 # ───────── 레시피 ─────────
 def shaped(name, pattern, key, count=1):
@@ -910,6 +911,8 @@ shaped('cocktail_table', ['QQQ', ' G ', ' G '], {'Q': 'minecraft:quartz_slab', '
 shaped('grand_piano', ['BBB', 'BNB', 'B B'], {'B': 'minecraft:black_concrete', 'N': 'minecraft:note_block'})
 shaped('stage_light', ['IGI', ' I ', ' I '], {'I': 'minecraft:iron_ingot', 'G': 'minecraft:glowstone'})
 shaped('champagne_tower', [' G ', 'GGG', 'GGG'], {'G': 'minecraft:glass_bottle'})
+shaped('endless_tower', ['GSG', 'PLP', 'PRP'], {'G': 'minecraft:gold_ingot', 'S': 'minecraft:ender_eye', 'P': 'minecraft:purple_concrete',
+                                               'L': 'minecraft:glass_pane', 'R': 'minecraft:redstone_block'})
 w(os.path.join(D, 'recipe', 'bullet.json'), {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
                                              'ingredients': ['minecraft:iron_ingot', 'minecraft:gunpowder'],
                                              'result': {'id': f'{NS}:bullet', 'count': 6}})

@@ -153,6 +153,7 @@ public final class Phase8Events {
             }
             case "hilo" -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, com.snolred.cobblecasino.menu.StreakMenu.HILO);
             case "double" -> com.snolred.cobblecasino.menu.StreakMenu.open(sp, pos, com.snolred.cobblecasino.menu.StreakMenu.DOUBLE);
+            case "endless" -> com.snolred.cobblecasino.menu.EndlessMenu.open(sp, pos);
             case "giant" -> {
                 // 시험: 가까운 큰 룰렛 기둥을 찾아 바닥 휠 공을 돌린다
                 for (BlockPos p : BlockPos.betweenClosed(pos.offset(-14, -4, -14), pos.offset(14, 4, 14))) {
@@ -178,7 +179,7 @@ public final class Phase8Events {
                 say(src, "BEASTS_OK", ChatFormatting.GRAY);
             }
             default -> {
-                say(src, "baccarat · dragon · wheel · drink · bar · pass · ach · tier · office · rose · hilo · double · giant · beasts", ChatFormatting.GRAY);
+                say(src, "baccarat · dragon · wheel · drink · bar · pass · ach · tier · office · rose · hilo · double · endless · giant · beasts", ChatFormatting.GRAY);
                 return 0;
             }
         }

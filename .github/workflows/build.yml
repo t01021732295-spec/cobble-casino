@@ -164,6 +164,9 @@ jobs:
             run "setblock 7 120 14 cobblecasino:champagne_tower[facing=north]"
             run "setblock 8 120 14 cobblecasino:black_diamond_trophy[facing=north]"
             run "execute if block 0 120 12 cobblecasino:baccarat_table if block 4 121 12 cobblecasino:big_wheel[spin=false] if block 5 121 12 cobblecasino:drink_machine if block 9 120 12 cobblecasino:casino_office if block 8 120 14 cobblecasino:black_diamond_trophy if block 12 121 0 cobblecasino:slot_machine[spin=false] run say NEW09_BLOCKS_OK"
+            run "setblock 10 120 14 cobblecasino:endless_tower[facing=north,extra=false]"
+            run "setblock 10 121 14 cobblecasino:endless_tower[facing=north,extra=true]"
+            run "execute if block 10 120 14 cobblecasino:endless_tower[spin=false] if block 10 121 14 cobblecasino:endless_tower[extra=true] run say ENDLESS_BLOCK_OK"
             run "execute summon cobblecasino:rose run say ROSE_SUMMON_OK"
             run "execute summon cobblecasino:robber run say ROBBER_SUMMON_OK"
             run "execute summon cobblecasino:runner run say RUNNER_SUMMON_OK"
@@ -198,6 +201,7 @@ jobs:
           grep -q 'BANKER_SPAWN_OK' server.log
           grep -q 'POKER_EVAL_OK' server.log
           grep -q 'NEW_BLOCKS_OK' server.log
+          grep -q 'ENDLESS_BLOCK_OK' server.log
           grep -q 'NEWGAMES_OK' server.log
           grep -q 'NEW09_BLOCKS_OK' server.log
           grep -q 'ROSE_SUMMON_OK' server.log
@@ -630,6 +634,25 @@ jobs:
             sleep 1
             shot ui-double
             xdotool key Escape; sleep 1.5
+            cmd "/casino ui8 endless"
+            sleep 1
+            shot ui-endless
+            click 466 476
+            click 786 476
+            sleep 1
+            shot ui-endless-floor1
+            xdotool mousemove 506 408; sleep 0.4; xdotool click 1; sleep 0.45
+            import -window root shot-ui-endless-reveal.png || true
+            sleep 2
+            shot ui-endless-after
+            xdotool mousemove 506 408; sleep 0.4; xdotool click 1; sleep 0.3
+            import -window root shot-ui-endless-reveal2.png || true
+            sleep 2
+            shot ui-endless-after2
+            xdotool key Escape; sleep 1.5
+            cmd "/tp @s 23.5 131.5 85.5 180 12"
+            sleep 3
+            shot casino-endless
             cmd "/tp @s 0.5 121 94.5 180 0"
             cmd "/item replace entity @s weapon.mainhand with cobblecasino:pistol"
             sleep 2

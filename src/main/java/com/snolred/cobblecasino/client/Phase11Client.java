@@ -24,6 +24,7 @@ public final class Phase11Client {
     @SubscribeEvent
     static void onScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
         event.register(com.snolred.cobblecasino.registry.ModMenus.STREAK.get(), StreakScreen::new);
+        event.register(com.snolred.cobblecasino.registry.ModMenus.ENDLESS.get(), EndlessScreen::new);
     }
 
     @SubscribeEvent

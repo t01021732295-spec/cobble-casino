@@ -92,7 +92,7 @@ public class GamblerEntity extends DealerEntity {
         }
         if (resultAt < 0 && now >= nextPlay) {
             this.setCustomName(Component.literal("손님 " + baseName()).withStyle(ChatFormatting.GRAY));
-            boolean slot = level.getBlockState(t).is(ModBlocks.SLOT_MACHINE.get());
+            boolean slot = level.getBlockState(t).is(ModBlocks.SLOT_MACHINE.get()) || level.getBlockState(t).is(ModBlocks.ENDLESS_TOWER.get());
             if (slot) com.snolred.cobblecasino.block.Spinning.spin(level, t, 50);
             level.playSound(null, t, slot ? SoundEvents.LEVER_CLICK : SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.4F, 1.2F);
             resultAt = now + 60;

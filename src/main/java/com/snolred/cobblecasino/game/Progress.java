@@ -78,7 +78,12 @@ public final class Progress {
             new Ach("double_million", "백만장자의 동전", "더블 오어 낫싱으로 100만 칩 챙기기", 10000, true),
             new Ach("giant_roulette", "모두의 룰렛", "카지노 가운데 큰 룰렛에서 한 판", 300, false),
             new Ach("secret_room", "책장 뒤의 방", "비밀 책장 뒤 비밀 방 찾기", 1500, true),
-            new Ach("arena_debtor", "인생 역전", "투기장에서 끌려온 채무자에게 걸어 이기기", 800, false));
+            new Ach("arena_debtor", "인생 역전", "투기장에서 끌려온 채무자에게 걸어 이기기", 800, false),
+            new Ach("endless_5", "탑 오르기", "엔드리스 챌린지 5층 깨기", 500, false),
+            new Ach("endless_10", "첫 보스 격파", "엔드리스 챌린지 10층 보스 금고 깨기", 1500, true),
+            new Ach("endless_20", "끝없는 도전자", "엔드리스 챌린지 20층 깨기", 5000, true),
+            new Ach("endless_30", "탑의 주인", "엔드리스 챌린지 30층 깨기", 20000, true),
+            new Ach("endless_home", "무사 귀환", "엔드리스 챌린지 5층 이상에서 챙겨 나오기", 300, false));
 
     /** 서로 다른 게임으로 세는 이름 (하우스 테이블 표시는 앞부분만) */
     public static final int ALL_GAMES = 12;
@@ -241,7 +246,7 @@ public final class Progress {
     // ───────── 랭킹 ─────────
     public record Row(String name, long value, boolean me) {}
 
-    /** kind 0 = 이번 주 순이익, 1 = 최고 한 판 이익, 2 = 누적 베팅 */
+    /** kind 0 = 이번 주 순이익, 1 = 최고 한 판 이익, 2 = 누적 베팅, 3 = 엔드리스 챌린지 최고 층 (0층은 빼고) */
     public static List<Row> ranking(MinecraftServer server, int kind, UUID me, int limit) {
         ProgressData d = ProgressData.get(server);
         BankData bd = BankData.get(server);
@@ -252,8 +257,10 @@ public final class Progress {
             long v = switch (kind) {
                 case 0 -> r.week == w ? r.weekNet : 0;
                 case 1 -> r.bestWin;
+                case 3 -> r.endlessBest;
                 default -> bd.totalBet(e.getKey());
             };
+            if (kind == 3 && v <= 0) continue;
             rows.add(new Row(r.name, v, e.getKey().equals(me)));
         }
         rows.sort(Comparator.comparingLong(Row::value).reversed());
